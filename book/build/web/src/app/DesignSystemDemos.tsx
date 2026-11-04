@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { CopyTextButton } from "@/components/common/CopyTextButton";
 import { StatusIndicator } from "@/components/common/StatusIndicator";
 import { Alert } from "@/components/ui/alert";
 import {
@@ -7,7 +8,7 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { Separator } from "@/components/ui/separator";
-import { ClosableTabsTrigger, Tabs, TabsList } from "@/components/ui/tabs";
+import { ClosableTabsTrigger, Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="text-sm font-semibold">{children}</h2>;
@@ -84,6 +85,22 @@ export function DesignSystemDemos() {
               右侧面板
             </ResizablePanel>
           </ResizablePanelGroup>
+        </div>
+      </section>
+
+      <Separator />
+
+      <section className="space-y-3">
+        <SectionTitle>标签内容头原语（视图切换 · 复制）</SectionTitle>
+        <div className="flex flex-wrap items-center gap-3">
+          <Tabs defaultValue="preview" className="gap-0">
+            <TabsList className="h-8 p-0.5">
+              <TabsTrigger value="preview" className="h-7 px-2 text-[11px]">预览</TabsTrigger>
+              <TabsTrigger value="source" className="h-7 px-2 text-[11px]">源文件</TabsTrigger>
+              <TabsTrigger value="compare" className="h-7 px-2 text-[11px]">对比</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <CopyTextButton text='{"title":"示例"}' label="复制 JSON" />
         </div>
       </section>
     </>

@@ -1,6 +1,4 @@
-import { useState } from "react";
-import { Copy, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CopyTextButton } from "@/components/common/CopyTextButton";
 import { splitFinalPrompt } from "./prompt-split";
 
 export function BoardPromptSection({
@@ -12,43 +10,17 @@ export function BoardPromptSection({
   shotPart: string;
   finalPrompt: string;
 }) {
-  const [copied, setCopied] = useState(false);
   const { modelPart, injectedPart } = splitFinalPrompt(finalPrompt, shotPart);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(finalPrompt);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  }
 
   return (
     <div className="space-y-2 pt-1 border-t border-border/60">
       <div className="flex items-center justify-between gap-2">
         <h4 className="text-xs font-semibold text-foreground">画面提示词</h4>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="h-7 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground"
-          aria-label={`复制 ${shotId} 提示词`}
-          onClick={() => void handleCopy()}
-        >
-          {copied ? (
-            <>
-              <Check className="size-3 text-success shrink-0" />
-              <span className="text-success font-medium">已复制</span>
-            </>
-          ) : (
-            <>
-              <Copy className="size-3 shrink-0" />
-              <span>复制提示词</span>
-            </>
-          )}
-        </Button>
+        <CopyTextButton
+          text={finalPrompt}
+          label="复制提示词"
+          ariaLabel={`复制 ${shotId} 提示词`}
+        />
       </div>
 
       <div className="space-y-2 text-xs">

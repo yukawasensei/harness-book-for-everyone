@@ -3,6 +3,7 @@ import { AlertTriangle } from "lucide-react";
 import type { RunResult } from "../../../../../src/server/protocol.js";
 import { stageNames } from "../lib/presentation.js";
 import { formatLocalDateTime } from "@/lib/format/date-time.js";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -20,15 +21,15 @@ export { ReworkActions } from "./ReworkActions";
 export function InterruptedRunNotice({ run }: { run: RunResult | null | undefined }) {
   if (run?.stop_reason !== "interrupted") return null;
   return (
-    <div className="bg-warning/15 text-warning flex items-start gap-2 rounded-md p-2.5 text-xs" role="status">
-      <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+    <Alert variant="warning" className="flex items-start gap-2 [&>svg]:static [&>svg]:left-auto [&>svg]:top-auto [&>svg+div]:translate-y-0">
+      <AlertTriangle className="size-4 shrink-0" />
       <div className="space-y-0.5">
-        <p className="font-medium">上次运行被中断 · {stageNames[run.stage]}</p>
-        <p className="text-muted-foreground">
+        <AlertTitle>上次运行被中断 · {stageNames[run.stage]}</AlertTitle>
+        <AlertDescription className="text-muted-foreground">
           运行开始：<time dateTime={run.started_at}>{formatLocalDateTime(run.started_at)}</time>。可选择从暂存继续或重新开始。
-        </p>
+        </AlertDescription>
       </div>
-    </div>
+    </Alert>
   );
 }
 
