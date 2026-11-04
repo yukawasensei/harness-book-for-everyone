@@ -20,11 +20,15 @@ test("故事预览合并七个字段，导航只保留四道工序", async () =>
   const html = renderToStaticMarkup(createElement(ArtifactPreview, { stage: "story", value: story }));
   for (const text of [story.title, story.logline, story.genre, story.audience, story.tone, ...story.beats]) assert.ok(html.includes(text), text);
   assert.match(html, /目标时长：3 分钟/);
-  const { StageNav } = await import(new URL("../web/src/features/artifacts/components/StageNav.tsx", import.meta.url).href);
-  const nav = renderToStaticMarkup(createElement(StageNav, { project: null, stage: "story", running: null, runnableStages: ["story", "script", "bible", "board"], onStageChange: () => {} }));
+  const { OverviewTab } = await import(new URL("../web/src/features/workbench/components/OverviewTab.tsx", import.meta.url).href);
+  const nav = renderToStaticMarkup(createElement(OverviewTab, {
+    project: null,
+    runnableStages: ["story", "script", "bible", "board"],
+    onOpenStage: () => {},
+  }));
   assert.equal((nav.match(/[1-4]\. (?:故事|剧本|设定集|分镜板)/g) ?? []).length, 4);
   assert.ok(!nav.includes("6. "));
-  assert.match(nav, /四阶段导航/);
+  assert.match(nav, /工序总览/);
 });
 
 test("真实单场错误显示场、行和中文原因；原始工具结果不被改写", () => {

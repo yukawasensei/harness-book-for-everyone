@@ -1,0 +1,66 @@
+import {
+  Group,
+  Panel,
+  Separator,
+  usePanelRef,
+  type GroupProps,
+  type PanelProps,
+  type SeparatorProps,
+} from "react-resizable-panels";
+import { cn } from "@/lib/utils";
+
+function ResizablePanelGroup({ className, ...props }: GroupProps) {
+  return (
+    <Group
+      data-slot="resizable-panel-group"
+      className={cn("flex h-full w-full", className)}
+      {...props}
+    />
+  );
+}
+
+function ResizablePanel({ className, ...props }: PanelProps) {
+  return (
+    <Panel
+      data-slot="resizable-panel"
+      className={cn("min-h-0 min-w-0", className)}
+      {...props}
+    />
+  );
+}
+
+function ResizableHandle({
+  withHandle = false,
+  className,
+  ...props
+}: SeparatorProps & { withHandle?: boolean }) {
+  return (
+    <Separator
+      data-slot="resizable-handle"
+      className={cn(
+        "bg-border relative flex items-center justify-center",
+        "data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full",
+        "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px",
+        "after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2",
+        "focus-visible:ring-ring focus-visible:ring-1 focus-visible:outline-none",
+        "data-[orientation=horizontal]:after:left-0 data-[orientation=horizontal]:after:h-1 data-[orientation=horizontal]:after:w-full data-[orientation=horizontal]:after:translate-x-0 data-[orientation=horizontal]:after:-translate-y-1/2 data-[orientation=horizontal]:after:top-1/2",
+        className,
+      )}
+      {...props}
+    >
+      {withHandle ? (
+        <div
+          className="bg-border z-10 flex h-4 w-3 items-center justify-center rounded-sm border border-border"
+          aria-hidden
+        />
+      ) : null}
+    </Separator>
+  );
+}
+
+export {
+  ResizablePanelGroup,
+  ResizablePanel,
+  ResizableHandle,
+  usePanelRef,
+};

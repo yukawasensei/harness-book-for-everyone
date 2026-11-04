@@ -24,12 +24,11 @@ export { RatingDialog } from "./components/RatingDialog";
 export { MoreActionsMenu } from "./components/MoreActionsMenu";
 export { StatusHelp } from "./components/StatusHelp";
 export {
-  StageNav,
   allStagesAdopted,
   progressChip,
   processStatusLabel,
   PROCESS_STAGES,
-} from "./components/StageNav";
+} from "./lib/process-status.js";
 export { VersionPicker } from "./components/VersionPicker";
 export { useProjectArtifacts } from "./hooks/use-project-artifacts";
 export { useArtifactPreview } from "./hooks/use-artifact-preview";

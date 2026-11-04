@@ -1,8 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { ServerConfig } from "../../../../../src/server/protocol.js";
 import { ArtifactPanel, useProjectArtifacts } from "@/features/artifacts";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+  usePanelRef,
+} from "@/components/ui/resizable";
 import { useWorkbenchTabs } from "../hooks/use-workbench-tabs";
 import type { OpenArtifactTabInput } from "../lib/tabs";
+import { ArtifactTree } from "./ArtifactTree";
 import { OverviewTab } from "./OverviewTab";
 import { WorkbenchTabBar } from "./WorkbenchTabBar";
 
@@ -18,6 +25,8 @@ export function Workbench({
 }) {
   const a = useProjectArtifacts(id, config);
   const tabs = useWorkbenchTabs(id);
+  const treeRef = usePanelRef();
+  const [treeCollapsed, setTreeCollapsed] = useState(false);
   const { setStage, setVersion } = a;
   const { openArtifactTab, setActiveArtifactMeta, activeTab } = tabs;
 
@@ -32,6 +41,16 @@ export function Workbench({
     if (activeTab.version !== null) setVersion(activeTab.version);
   }, [activeTab, setStage, setVersion]);
 
+  function setTreeOpen(open: boolean) {
+    const panel = treeRef.current;
+    if (!panel) {
+      setTreeCollapsed(!open);
+      return;
+    }
+    if (open) panel.expand();
+    else panel.collapse();
+  }
+
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" aria-label="工作台">
       <WorkbenchTabBar
@@ -40,35 +59,61 @@ export function Workbench({
         onFocus={tabs.focusTab}
         onClose={tabs.closeTab}
       />
-      <div className="min-h-0 flex-1 overflow-hidden">
-        {activeTab.kind === "overview" ? (
-          <OverviewTab
+      <ResizablePanelGroup
+        id="workbench-split"
+        orientation="horizontal"
+        className="min-h-0 flex-1"
+      >
+        <ResizablePanel id="workbench-content" minSize={240} className="min-h-0">
+          {activeTab.kind === "overview" ? (
+            <OverviewTab
+              project={a.project}
+              runnableStages={config.runnable_stages}
+              onOpenStage={stage => openArtifactTab({ stage })}
+            />
+          ) : (
+            <ArtifactPanel
+              id={id}
+              project={a.project}
+              config={config}
+              stage={a.stage}
+              version={a.version}
+              onVersionChange={version => {
+                setVersion(version);
+                setActiveArtifactMeta(activeTab.stage, { version });
+              }}
+              rows={a.rows}
+              runningBusy={a.runningBusy}
+              submitting={a.submitting}
+              error={a.error}
+              demo={a.demo}
+              onAction={a.action}
+              onExecuteRun={a.executeRun}
+              anchor={activeTab.anchor}
+            />
+          )}
+        </ResizablePanel>
+        <ResizableHandle />
+        <ResizablePanel
+          id="workbench-tree"
+          panelRef={treeRef}
+          collapsible
+          collapsedSize={40}
+          defaultSize={240}
+          minSize={160}
+          className="bg-background"
+          onResize={() => setTreeCollapsed(treeRef.current?.isCollapsed() ?? false)}
+        >
+          <ArtifactTree
+            projectId={id}
             project={a.project}
-            runnableStages={config.runnable_stages}
-            onOpenStage={stage => openArtifactTab({ stage })}
+            activeTab={activeTab}
+            collapsed={treeCollapsed}
+            onCollapsedChange={collapsed => setTreeOpen(!collapsed)}
+            onOpen={openArtifactTab}
           />
-        ) : (
-          <ArtifactPanel
-            id={id}
-            project={a.project}
-            config={config}
-            stage={a.stage}
-            version={a.version}
-            onVersionChange={version => {
-              setVersion(version);
-              setActiveArtifactMeta(activeTab.stage, { version });
-            }}
-            rows={a.rows}
-            runningBusy={a.runningBusy}
-            submitting={a.submitting}
-            error={a.error}
-            demo={a.demo}
-            onAction={a.action}
-            onExecuteRun={a.executeRun}
-            anchor={activeTab.anchor}
-          />
-        )}
-      </div>
+        </ResizablePanel>
+      </ResizablePanelGroup>
     </div>
   );
 }

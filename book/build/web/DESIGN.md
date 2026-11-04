@@ -26,11 +26,17 @@ Light + dark 跟随 `prefers-color-scheme`（另有 `.dark` 变体钩子）。�
 
 ## 原语（`components/ui`）
 
-button、card、badge、dialog、alert-dialog、dropdown-menu、tabs、tooltip、popover、textarea、input、scroll-area、sheet、collapsible、separator、skeleton、sonner、switch。
+button、card、badge、dialog、alert-dialog、dropdown-menu、tabs、tooltip、popover、textarea、input、scroll-area、sheet、collapsible、separator、skeleton、sonner、switch、resizable。
 
 - 交互容器优先用这些原语；变体用 `cva`。
 - 一文件一组件，单文件必须 ≤200 行（ESLint `max-lines`）。
 - 图标只用 `lucide-react`，禁止 emoji 当图标。
+- **resizable**：封装 `react-resizable-panels` 的 `Group` / `Panel` / 带 border token 的拖拽手柄（`ResizableHandle`）；工作台内容区与文件树分栏使用；AppShell 三栏外壳后续再迁入。
+
+## 通用组件（`components/common`）
+
+- **StatusIndicator**：小圆点 + 可选中文文案。输入为状态枚举（工序 `StageStatus | "running"`，审阅 `ReviewStatus`），内部映射到 `success` / `warning` / `primary` / `muted` / `destructive` 与现有中文标签；文件树已用，OverviewTab / ReviewCard 后续迁移。
+- BrandMark、TechnicalDetails。
 
 ## 文案语气
 
@@ -41,14 +47,15 @@ button、card、badge、dialog、alert-dialog、dropdown-menu、tabs、tooltip�
 路径：`features/chat` 时间线卡片；`features/artifacts` 右栏产物；`features/sessions` 会话列表。跨 feature 只经对方 `index.ts`。
 
 1. **EmptyState（空状态）**：居中引导；标题「你想拍一部什么样的短片？」；内嵌 Composer；三张示例（深空孤舰、老钟表店、雨夜古渡）；底注六阶段交稿说明。
-2. **PlanCard（计划卡，已废弃删除）**：v2 全面重构为四道工序（故事 → 剧本 → 设定集 → 分镜板），工序进度与状态统一收敛至顶部/右栏 StageNav 与对话流交稿卡，废弃旧版六工序纵向计划卡。
+2. **PlanCard（计划卡，已废弃删除）**：v2 全面重构为四道工序（故事 → 剧本 → 设定集 → 分镜板），工序进度与状态统一收敛至工作台标签栏 + 总览标签与对话流交稿卡，废弃旧版六工序纵向计划卡。
 3. **ReviewCard（交稿卡）**：时间线内交稿摘要 +「查看并审阅」；签字只在右栏 ReviewPanel。
 4. **ToolCallCard（工具调用卡）**：工具中文名；running / success / error；折叠参数与结果。
 5. **SystemNotice（系统提示卡）**：error / quota / stale / info 四型；可选操作按钮。
 6. **RunStatusBar（运行状态条）**：「正在写{阶段}…」+ 可选「中断」。
-7. **StageNav（阶段导航）**：四阶段纵列；状态点（success / primary / warning / 灰）；标注当前与「下一步」。
+7. **工作台标签栏 + 总览标签**：右栏多标签；固定「总览」展示四工序状态、当前版本与下一步；每道工序一个可关标签（再次打开则聚焦并更新版本/锚点）。
 8. **ArtifactPreview（产物预览）与 BoardPreview（分镜板）**：按阶段结构化渲染；强制换行防横向滚动。分镜板按场分组，展示场次小标题（场号、地点、时间）、镜号、景别、运镜、动作与画面、对白与声音、时长、设定引用名称与等宽 ID；画面提示词分蓝色镜头描写（model）与绿色设定注入（injected），配图例与单镜复制；顶部支持 Markdown 导出；待更新状态下提供黄色横幅与零模型重新拼装。
 9. **RunSummaryCard（运行摘要）**：当前/最近运行文案、开始时间、耗时与用量、错误明细。
+10. **ArtifactTree（产物文件树）**：工作台内容区右侧可拖拽收起的文件树（`resizable`）；按工序/版本/场次·设定·镜头展开；筛选用 `input`、滚动用 `scroll-area`、折叠用 `collapsible`；状态用 `StatusIndicator`；单击打开对应工序标签并定位锚点。
 
 相关配套（非上列九卡）：SessionList、Composer、VersionPicker、MoreActionsMenu、ReviewPanel、RatingDialog / RatingPanel。
 

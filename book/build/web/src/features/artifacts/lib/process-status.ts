@@ -27,6 +27,10 @@ export function processStatusLabel(
   }
 }
 
+export function allStagesAdopted(project: ProjectDetail): boolean {
+  return PROCESS_STAGES.every(({ stage }) => project.stages[stage].status === "adopted");
+}
+
 /** 窄屏进度小标签文案，例如「2/4 剧本 · 待审阅」 */
 export function progressChip(
   project: Pick<ProjectDetail, "stages" | "running">,
