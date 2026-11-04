@@ -100,12 +100,19 @@ button、card、badge、dialog、alert-dialog、alert、dropdown-menu、tabs（�
 6. **SystemNotice（系统提示卡）**：error / quota / stale / info 四型；可选操作按钮。
 7. **RunStatusBar（运行状态条）**：「正在写{阶段}…」+ 可选「中断」。
 8. **工作台标签栏 + 总览标签**：右栏多标签；固定「总览」展示四工序状态、当前版本与下一步；每道工序一个可关标签（再次打开则聚焦并更新版本/锚点）。`OpenArtifactTabInput.view` 可选初始视图（预览/源文件/对比），不持久化。
-9. **ArtifactTabHeader（标签内容头）**：面包屑（工序 / 版本 / 锚点）+ `StatusIndicator` + 视图切换「预览 | 源文件 | 对比」（`tabs`）+ 紧凑 `VersionPicker` + 审阅入口（采用 / 要求修改；窄宽收进 `MoreActionsMenu`）+ 更多菜单。读取 `initialView` + `viewEpoch` 应用外部打开请求的初始视图。源文件为只读格式化 JSON（`SourceView` + `CopyTextButton`）；对比为所选版本 vs 来源/上一版的按行 JSON diff（`lib/json-diff` + `diff` 包，`CompareView` 可「只看变化」）。
+9. **ArtifactTabHeader（标签内容头）**：面包屑（工序 / 版本 / 锚点）+ `StatusIndicator` + 视图切换「预览 | 源文件 | 对比」（`tabs`）+ 紧凑 `VersionPicker` + 审阅入口（采用 / 要求修改；窄宽收进 `MoreActionsMenu`）+ 更多菜单。读取 `initialView` + `viewEpoch` 应用外部打开请求的初始视图。源文件为只读格式化 JSON（`SourceView` + `CopyTextButton`）；`CompareView` 对比所选版本与来源/上一版，默认可读正文，支持「正文 / JSON」与「只看变化」（规则见下文）。
 10. **ArtifactPreview（产物预览）与 BoardPreview（分镜板）**：按阶段结构化渲染；强制换行防横向滚动。分镜板按场分组，展示场次小标题（场号、地点、时间）、镜号、景别、运镜、动作与画面、对白与声音、时长、设定引用名称与等宽 ID；画面提示词分蓝色镜头描写（model）与绿色设定注入（injected），配图例与单镜复制；顶部支持 Markdown 导出；待更新状态下提供黄色横幅与零模型重新拼装。
 11. **RunSummaryCard（运行摘要）**：当前/最近运行文案、开始时间、耗时与用量、错误明细。
 12. **ArtifactTree（产物文件树）**：工作台内容区右侧可拖拽收起的文件树（`resizable`）；按工序/版本/场次·设定·镜头展开；筛选用 `input`、滚动用 `scroll-area`、折叠用 `collapsible`；状态用 `StatusIndicator`；单击打开对应工序标签并定位锚点。
 
 相关配套：SessionList、Composer、VersionPicker、MoreActionsMenu、ReviewPanel / ReviewActions、RatingDialog / RatingPanel。
+
+### 版本对比
+
+- **CompareView / CompareContent**：沿用 `Tabs` / `Switch`；正文按场次或设定条目展示变化，未变化项汇总为一行（如「S01、S03 未变化」），使用 `Collapsible` + `Button` 展开；「只看变化」同时隐藏未变化汇总与相同行。正文换行，JSON 使用等宽字体；新增/删除行及行内字符使用 `success` / `destructive` 浅底，配 `+` / `-` 标记。`CompareContent` 是对比视图内部的纯展示子组件。
+- **文本化放在 `features/artifacts/lib/readable-text.ts`**：这些规则依赖四道工序的领域结构；通用的逐行算法保留在 `web/src/lib/json-diff.ts`。正文与 JSON 共用 `diffTextLines`，JSON 仍经 `diffFormattedJson` 格式化；`readable-diff` 以稳定 ID 对齐分组，条目移动按删除与新增显示，中文行内用 `diffChars` 标亮。
+- **故事**：片名、一句话冲突、类型、受众、目标时长、起承转合、基调；保留已有幕名前缀。**剧本**：每场标题「场号 · 场景」、概要、动作「（动作）」、对白「角色：台词」。**设定集**：角色 / 道具 / 场景分类，编号与名称、固定外观、出场场次；角色还保留别名、定位与性格，避免这些字段的变化被隐藏。
+- **分镜板**：读取两份指定版本的既有 Markdown 导出接口（复用 `renderBoardMarkdown`），仅提取导出的镜头正文并按场分组；不比较文档版本头、项目标题与来源版本元数据。保留运镜、动作、对白、引用、时长和完整提示词；围栏内原文不作为标题解析，不重新拼装、不读取当前采用上游。导出失败时展示错误，仍可切到 JSON 对比。
 
 ## 预览
 

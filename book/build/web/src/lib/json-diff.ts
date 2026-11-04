@@ -35,7 +35,12 @@ export function resolveDiffBaseVersion(
 
 /** 对两份值做格式化 JSON 的按行统一 diff。 */
 export function diffFormattedJson(before: unknown, after: unknown): DiffLine[] {
-  const changes = diffLines(formatJson(before), formatJson(after));
+  return diffTextLines(formatJson(before), formatJson(after));
+}
+
+/** 正文与 JSON 共用的逐行 diff；空文本表示零行。 */
+export function diffTextLines(before: string, after: string): DiffLine[] {
+  const changes = diffLines(before, after);
   const lines: DiffLine[] = [];
   let left = 0;
   let right = 0;
