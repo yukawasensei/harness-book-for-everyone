@@ -133,6 +133,7 @@ test("运行、改稿与采用自动推进属于发起会话，其他会话每�
     const main = await f.timeline(), other = await f.timeline(b.id), own = await f.timeline(a.id);
     assert.deepEqual(main.map(i => i.kind), ["assistant_note"]);
     assert.deepEqual(other.map(i => i.kind), ["assistant_note"]);
+    assert.ok(other.every(i => i.kind === "assistant_note" && i.notice_kind === "info"));
     assert.match((other[0] as { text: string }).text, /故事 v1.*另一会话交稿/);
     assert.ok(own.some(i => i.kind === "run" && i.status === "done" && i.version === 1));
     assert.ok(own.some(i => i.kind === "review_request"));
@@ -212,6 +213,7 @@ for (const hosted of [false, true]) test(`会话更新时间与重启恢复归�
       const timeline = (await response.json() as TimelineResponse).items;
       assert.ok(timeline.some(i => i.kind === "run" && i.status === "interrupted" && i.thread_id === thread.id));
       assert.equal(timeline.filter(i => i.kind === "assistant_note").length, 1);
+      assert.ok(timeline.some(i => i.kind === "assistant_note" && i.notice_kind === "interrupted"));
       assert.equal((await f.timeline()).length, 0);
       const detail = await (await fetch(`${base}${f.path}`, { headers })).json() as ProjectDetail;
       assert.equal(detail.last_run?.thread_id, thread.id);
@@ -258,6 +260,7 @@ test("会话初始化失败也留在发起会话，其他会话只收到一次�
   assert.ok(own.some(i => i.kind === "run" && i.status === "failed"));
   assert.deepEqual(other.map(i => i.kind), ["assistant_note"]);
   assert.match((other[0] as { text: string }).text, /另一会话.*初始化失败/);
+  assert.ok(other.every(i => i.kind === "assistant_note" && i.notice_kind === "error"));
   const detail = await f.ended(); assert.equal(detail.running, null); assert.equal(detail.last_run?.thread_id, thread.id);
 });
 

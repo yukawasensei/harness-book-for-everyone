@@ -179,6 +179,7 @@ test("路由4：全部采用后只写完成说明，不创建运行", async t =>
   const result = await r.json() as MessageResponse;
   assert.equal(result.action, "none"); assert.equal(result.run, undefined);
   assert.ok(noteContains(await f.timeline(), /全流程已完成.*右侧.*返工/));
+  assert.ok((await f.timeline()).some(i => i.kind === "assistant_note" && i.notice_kind === "info"));
   assert.ok(f.store.readAudit(f.project.id).some(r => r.action === "message_routed" && r.rule === 4));
 });
 
@@ -192,6 +193,7 @@ test("路由5：上游换版后按依赖顺序重跑首个待更新阶段并说�
   assert.equal(result.action, "run"); assert.equal(result.run?.stage, "script");
   await eventually(f.detail, p => !p.running && p.stages.script.versions.length === 2);
   assert.ok(noteContains(await f.timeline(), /剧本待更新.*重跑/));
+  assert.ok((await f.timeline()).some(i => i.kind === "assistant_note" && i.notice_kind === "stale"));
   assert.ok(f.store.readAudit(f.project.id).some(r => r.action === "message_routed" && r.rule === 5));
 });
 
@@ -203,6 +205,7 @@ test("采用只启动紧邻下一道，重复采用不启动，无设置PATCH或
   assert.equal(p.stages.bible.status, "locked");
   assert.equal(f.store.readAudit(f.project.id).filter(r => r.action === "auto_started").length, 1);
   assert.ok(noteContains(await f.timeline(), /故事已采用，开始写剧本/));
+  assert.ok((await f.timeline()).some(i => i.kind === "assistant_note" && i.notice_kind === "info"));
   assert.equal((await f.request(`${f.path}/stages/story/adopt`, { version: 1 })).status, 200);
   assert.equal(f.store.readAudit(f.project.id).filter(r => r.action === "auto_started").length, 1);
   assert.equal((await f.request(f.path, { autopilot: false }, "PATCH")).status, 404);
@@ -284,6 +287,7 @@ test("自动推进遭每日配额拒绝不创建会话，采用仍成功，写�
   assert.equal(starts, 1); assert.equal((await f.detail(p.id)).stages.script.status, "ready");
   assert.equal((await f.detail(p.id)).stages.story.status, "adopted");
   assert.ok(noteContains(await f.timeline(p.id), /自动推进已停下.*今日/));
+  assert.ok((await f.timeline(p.id)).some(i => i.kind === "assistant_note" && i.notice_kind === "quota"));
   const store = new ProjectStore(f.dir, "alice");
   assert.ok(store.readAudit(p.id).some(r => r.action === "auto_stopped"));
   assert.ok(!store.readAudit(p.id).some(r => r.action === "auto_started"));
@@ -307,6 +311,7 @@ test("自动推进执行失败后不再跑下游，失败结论与说明重启�
   const items = await f.timeline();
   assert.ok(items.some(i => i.kind === "run" && i.stage === "script" && i.status === "failed" && i.stop_reason === "no_draft"));
   assert.ok(noteContains(items, /剧本运行失败.*停下/));
+  assert.ok(items.some(i => i.kind === "assistant_note" && i.notice_kind === "error"));
   await f.restart(); assert.deepEqual(await f.timeline(), items);
 });
 
@@ -320,6 +325,7 @@ test("中断会落盘interrupted，并能从时间线重读", async t => {
   assert.equal((await f.request(`${f.path}/abort`, {})).status, 202);
   await eventually(f.detail, p => !p.running);
   assert.ok((await f.timeline()).some(i => i.kind === "run" && i.status === "interrupted" && i.stop_reason === "aborted"));
+  assert.ok((await f.timeline()).some(i => i.kind === "assistant_note" && i.notice_kind === "interrupted"));
 });
 
 test("SSE新增timeline_item包含用户消息、运行更新和审阅卡片，与持久化id一致", async t => {
@@ -370,6 +376,7 @@ test("失败与初始化失败都停下并落盘", async t => {
   f.store.writeDraft(f.project.id, "story", sample("story"));
   assert.equal((await f.request(`${f.path}/stages/story/adopt`, { version: 1 })).status, 200);
   assert.ok((await f.timeline()).some(i => i.kind === "run" && i.stage === "script" && i.status === "failed"));
+  assert.ok((await f.timeline()).some(i => i.kind === "assistant_note" && i.notice_kind === "error" && /初始化失败/.test(i.text)));
   assert.equal((await f.detail()).running, null);
   assert.equal((await f.detail()).stages.story.status, "adopted");
   assert.equal((await f.detail()).stages.bible.status, "locked");
@@ -424,6 +431,7 @@ test("服务重启恢复遗留运行条目为interrupted且只追加一次说明
     try {
       const { items } = await (await fetch(`${base}/api/projects/${f.project.id}/timeline`)).json() as TimelineResponse;
       assert.equal(items.filter(i => i.kind === "assistant_note").length, 1);
+      assert.ok(items.some(i => i.kind === "assistant_note" && i.notice_kind === "interrupted"));
       assert.ok(items.some(i => i.kind === "run" && i.status === "interrupted"));
     } finally { await app.close(); }
   }

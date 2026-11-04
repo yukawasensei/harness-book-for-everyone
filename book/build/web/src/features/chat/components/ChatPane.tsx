@@ -112,9 +112,8 @@ export function ChatPane({
             return <UserMessage key={item.id} text={item.text} at={item.at} />;
           }
           if (item.kind === "assistant_note") {
-            const isNotice = item.text.includes("配额") || item.text.includes("429") || item.text.includes("待更新") || item.text.includes("中断");
-            if (isNotice) {
-              const noticeType = item.text.includes("429") || item.text.includes("配额") ? "quota" : item.text.includes("待更新") ? "stale" : "error";
+            if (item.notice_kind && item.notice_kind !== "info") {
+              const noticeType = item.notice_kind === "interrupted" ? "error" : item.notice_kind;
               return <SystemNotice key={item.id} type={noticeType} title="系统提示" message={item.text} />;
             }
             return <AssistantText key={item.id} text={item.text} at={item.at} />;

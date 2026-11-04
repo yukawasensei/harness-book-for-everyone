@@ -3,9 +3,19 @@ import { randomUUID } from "node:crypto";
 import { STAGES } from "../contracts/index.js";
 import type { ProjectStore } from "../project/store.js";
 import type { ProjectEvents } from "./events.js";
-import type { TimelineItem, TranscriptItem } from "./protocol.js";
+import type { NoticeKind, TimelineItem, TranscriptItem } from "./protocol.js";
 
-type NewItem = TimelineItem extends infer Item ? Item extends TimelineItem ? Omit<Item, "id" | "at"> : never : never;
+type NewItem = TimelineItem extends infer Item ? Item extends TimelineItem
+  ? Omit<Item, "id" | "at"> & (Item extends { kind: "assistant_note" } ? { notice_kind: NoticeKind } : unknown)
+  : never : never;
+
+/** 仅兼容旧日志，沿用旧界面的关键词顺序；新提示必须显式指定类型。 */
+function inferLegacyNoticeKind(text: string): NoticeKind {
+  if (text.includes("配额") || text.includes("429")) return "quota";
+  if (text.includes("待更新")) return "stale";
+  if (text.includes("中断")) return "interrupted";
+  return "info";
+}
 const labels: Record<string, string> = {
   read_upstream: "读取上游产物", write_draft: "提交草稿", write_scene: "提交单场剧本",
   remove_scene: "删除场次", write_scene_shots: "提交单场分镜", remove_scene_shots: "删除单场分镜",
@@ -75,7 +85,11 @@ export class ProjectTimeline {
 
   private entries(id: string, threadId = DEFAULT_THREAD_ID): TimelineItem[] {
     const folded = new Map<string, TimelineItem>();
-    for (const item of this.store.threads.read(id, threadId) ?? (threadId === DEFAULT_THREAD_ID ? this.legacy(id) : [])) folded.set(item.id, { ...item, thread_id: threadId });
+    for (const item of this.store.threads.read(id, threadId) ?? (threadId === DEFAULT_THREAD_ID ? this.legacy(id) : [])) {
+      const normalized = item.kind === "assistant_note" && item.notice_kind === undefined
+        ? { ...item, notice_kind: inferLegacyNoticeKind(item.text) } : item;
+      folded.set(item.id, { ...normalized, thread_id: threadId });
+    }
     return [...folded.values()];
   }
 
@@ -121,7 +135,7 @@ export class ProjectTimeline {
       for (const thread of this.store.threads.list(project.id)) {
         for (const item of this.entries(project.id, thread.id)) if (item.kind === "run" && item.status === "running") {
           this.updateRun(project.id, item.run_id, { status: "interrupted", stop_reason: "interrupted" }, thread.id);
-          this.add(project.id, { kind: "assistant_note", text: "服务重启，上次运行已中断，请重新发消息或从暂存继续。" }, thread.id);
+          this.add(project.id, { kind: "assistant_note", notice_kind: "interrupted", text: "服务重启，上次运行已中断，请重新发消息或从暂存继续。" }, thread.id);
         }
       }
     }

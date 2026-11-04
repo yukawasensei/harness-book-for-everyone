@@ -10,11 +10,14 @@ import { scrubSecrets } from "../agent/model.js";
 import { assertRunnable, reviewOf } from "../workflow/index.js";
 import type { ProjectEvents } from "./events.js";
 import { HttpError, validation } from "./http.js";
-import type { MessageResponse, ProjectDetail, RunInfo, RunResult, RunOutcome } from "./protocol.js";
+import type { MessageResponse, NoticeKind, ProjectDetail, RunInfo, RunResult, RunOutcome } from "./protocol.js";
 import type { ResumeChoice } from "../project/checkpoints.js";
 import { ProjectTimeline } from "./timeline.js";
 
 const stageNames: Record<Stage, string> = { story: "故事", script: "剧本", bible: "设定集", board: "分镜板" };
+function startFailureKind(error: unknown): NoticeKind {
+  return error instanceof HttpError && error.status === 429 ? "quota" : "error";
+}
 function pendingVersion(state: ReturnType<ProjectStore["load"]>["stages"][Stage]) {
   return [...state.versions].reverse().find(v => v > (state.adopted_version ?? 0) && reviewOf(state, v).status === "pending");
 }
@@ -61,9 +64,9 @@ export class StageRuns {
 
   notify(id: string, threadId?: string) { this.events.publish(id, { type: "project_state", project: this.detail(id), ...(threadId ? { thread_id: threadId } : {}) }); }
 
-  private notifyOtherThreads(id: string, origin: string, text: string) {
+  private notifyOtherThreads(id: string, origin: string, text: string, noticeKind: NoticeKind) {
     for (const thread of this.store.threads.list(id)) if (thread.id !== origin) {
-      this.timeline.add(id, { kind: "assistant_note", text }, thread.id);
+      this.timeline.add(id, { kind: "assistant_note", notice_kind: noticeKind, text }, thread.id);
     }
   }
 
@@ -97,10 +100,10 @@ export class StageRuns {
     const rule = pendingStage && !stale ? 2 : stage && !stale ? 3 : STAGES.every(s => project.stages[s].status === "adopted") ? 4 : 5;
     this.store.auditAction(id, "message_routed", { rule, action_taken: action, ...(stage ? { stage } : {}) });
     if (!stage) {
-      this.timeline.add(id, { kind: "assistant_note", text: rule === 4 ? "全流程已完成，可在右侧查看或对某一阶段返工" : "请先处理上游待更新内容，再继续运行。" }, threadId);
+      this.timeline.add(id, { kind: "assistant_note", notice_kind: rule === 4 ? "info" : "stale", text: rule === 4 ? "全流程已完成，可在右侧查看或对某一阶段返工" : "请先处理上游待更新内容，再继续运行。" }, threadId);
       return { action: "none", item };
     }
-    if (stale) this.timeline.add(id, { kind: "assistant_note", text: `${stageNames[stage]}待更新，将把本条消息作为重跑要求。` }, threadId);
+    if (stale) this.timeline.add(id, { kind: "assistant_note", notice_kind: "stale", text: `${stageNames[stage]}待更新，将把本条消息作为重跑要求。` }, threadId);
     let reviseFrom: number | undefined;
     if (pendingStage) {
       const version = pendingVersion(project.stages[stage])!;
@@ -112,7 +115,7 @@ export class StageRuns {
       const run = await this.start(id, stage, text, reviseFrom, { confirmed: stale || project.stages[stage].adopted_version !== null, staging: "restart", threadId });
       return { action, item, run };
     } catch (error) {
-      this.timeline.add(id, { kind: "assistant_note", text: error instanceof HttpError ? error.message : "未能启动，请检查服务端运行记录。" }, threadId);
+      this.timeline.add(id, { kind: "assistant_note", notice_kind: startFailureKind(error), text: error instanceof HttpError ? error.message : "未能启动，请检查服务端运行记录。" }, threadId);
       throw error;
     }
   }
@@ -129,7 +132,7 @@ export class StageRuns {
       await this.start(id, stage, "", undefined, { autoAfter: adoptedStage, threadId });
     } catch (error) {
       const reason = error instanceof HttpError ? error.message : "启动失败，请检查服务端运行记录";
-      this.timeline.add(id, { kind: "assistant_note", text: `自动推进已停下：${reason}` }, threadId);
+      this.timeline.add(id, { kind: "assistant_note", notice_kind: startFailureKind(error), text: `自动推进已停下：${reason}` }, threadId);
       this.store.auditAction(id, "auto_stopped", { stage, reason });
     }
   }
@@ -160,7 +163,7 @@ export class StageRuns {
       this.store.saveRunLock(id, run.info);
       this.active.set(id, run);
       if (options.autoAfter) {
-        this.timeline.add(id, { kind: "assistant_note", text: `${stageNames[options.autoAfter]}已采用，开始写${stageNames[stage]}` }, threadId);
+        this.timeline.add(id, { kind: "assistant_note", notice_kind: "info", text: `${stageNames[options.autoAfter]}已采用，开始写${stageNames[stage]}` }, threadId);
         this.store.auditAction(id, "auto_started", { stage, run_id: run.info.id, after: options.autoAfter });
       }
       this.timeline.add(id, { kind: "run", run_id: run.info.id, stage, status: "running", ...(reviseFrom === undefined ? {} : { revise_from: reviseFrom }) }, threadId);
@@ -181,8 +184,8 @@ export class StageRuns {
       finally { run.finish(); }
       this.last.set(id, { ...run.info, stop_reason: "runtime_error", errors: ["会话初始化失败"] });
       this.timeline.updateRun(id, run.info.id, { status: "failed", stop_reason: "runtime_error" }, threadId);
-      this.timeline.add(id, { kind: "assistant_note", text: `${stageNames[stage]}运行失败，已停下：会话初始化失败，请检查模型配置或服务端记录。` }, threadId);
-      this.notifyOtherThreads(id, threadId, `${stageNames[stage]}在另一会话的运行失败：会话初始化失败`);
+      this.timeline.add(id, { kind: "assistant_note", notice_kind: "error", text: `${stageNames[stage]}运行失败，已停下：会话初始化失败，请检查模型配置或服务端记录。` }, threadId);
+      this.notifyOtherThreads(id, threadId, `${stageNames[stage]}在另一会话的运行失败：会话初始化失败`, "error");
       this.notify(id, threadId);
       if (error instanceof Error && !("code" in error)) throw new HttpError(422, scrubSecrets(error.message));
       throw error;
@@ -237,17 +240,18 @@ export class StageRuns {
       this.store.finishRunLock(id);
       this.active.delete(id);
       const versions = this.store.load(id).stages[run.info.stage].versions.filter(v => v > run.beforeVersion);
+      const interrupted = ["aborted", "interrupted"].includes(result.stop_reason);
       this.timeline.updateRun(id, run.info.id, {
-        status: ["aborted", "interrupted"].includes(result.stop_reason) ? "interrupted" : result.stop_reason === "draft_written" ? "done" : "failed",
+        status: interrupted ? "interrupted" : result.stop_reason === "draft_written" ? "done" : "failed",
         stop_reason: result.stop_reason, ...(versions.length ? { version: versions.at(-1) } : {}),
       }, threadId);
       for (const version of versions) this.timeline.add(id, { kind: "review_request", stage: run.info.stage, version }, threadId);
-      if (result.stop_reason !== "draft_written") this.timeline.add(id, { kind: "assistant_note", text: `${stageNames[run.info.stage]}运行${result.stop_reason === "aborted" ? "已中断" : "失败"}，已停下。请检查运行记录后重试。` }, threadId);
+      if (result.stop_reason !== "draft_written") this.timeline.add(id, { kind: "assistant_note", notice_kind: interrupted ? "interrupted" : "error", text: `${stageNames[run.info.stage]}运行${result.stop_reason === "aborted" ? "已中断" : "失败"}，已停下。请检查运行记录后重试。` }, threadId);
       this.events.publish(id, { type: "run_ended", run: summary, thread_id: threadId });
       const notice = versions.length
         ? `${stageNames[run.info.stage]} v${versions.at(-1)} 已在另一会话交稿`
-        : `${stageNames[run.info.stage]}在另一会话的运行${["aborted", "interrupted"].includes(result.stop_reason) ? "已中断" : "失败"}`;
-      this.notifyOtherThreads(id, threadId, notice);
+        : `${stageNames[run.info.stage]}在另一会话的运行${interrupted ? "已中断" : "失败"}`;
+      this.notifyOtherThreads(id, threadId, notice, versions.length ? "info" : interrupted ? "interrupted" : "error");
       this.notify(id, threadId);
     } finally { this.active.delete(id); run.finish(); }
   }
