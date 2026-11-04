@@ -170,7 +170,13 @@ test("Board 输入乱序仍按场镜排序，纯拼装不修改或共享可变�
 });
 
 test("Board 空镜只注入地点和规格，仍禁止镜头部分提及角色", () => {
-  const shots = inputs(); Object.assign(shots[0], { character_ids: [], prop_ids: [], shot_part: "河面留在画面左侧，镜头缓慢推近空白格。" });
+  const shots = inputs(); Object.assign(shots[0], {
+    character_ids: [],
+    prop_ids: [],
+    action: "河风穿过亭柱，空白磁片停在九宫格中央，计时器指针静止。",
+    camera: "固定机位，河面位于画面左侧",
+    shot_part: "河面留在画面左侧，镜头缓慢推近空白格。",
+  });
   const board = assemble(shots);
   assert.deepEqual(board.shots[0].injected_ids, ["L01"]);
   assert.ok(!board.shots[0].final_prompt.includes("[角色]"));

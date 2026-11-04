@@ -4,7 +4,7 @@
     "stage": "story",
     "fixtures": {},
     "max_turns": 8,
-    "instructions": "创作原创短片《留给风的一格》，围绕旧候船亭留言角与等待展开。保持采用上游中的人物、场次与编号。"
+    "instructions": "创作原创短片《留给风的一格》，围绕旧候船亭留言角与等待展开，目标时长约 3 分钟。"
   },
   {
     "id": "script-draft",

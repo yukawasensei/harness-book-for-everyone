@@ -22,6 +22,26 @@ function changeBible(f: ReturnType<typeof fixture>) {
   f.store.adopt(f.project.id, "bible", 2, true);
   return bible;
 }
+test("设定集记录故事与剧本来源；故事换版后即使剧本确认有效仍待更新", () => {
+  const f = fixture(); try {
+    complete(f);
+    const id = f.project.id, file = f.store.artifactPath(id, "bible", 1);
+    const original = readFileSync(file, "utf8");
+    assert.deepEqual(f.store.load(id).provenance?.bible?.[1].based_on, { story: 1, script: 1 });
+    const story = sample("story"); story.beats[0] += "麦冬仍是孩子。";
+    f.store.writeDraft(id, "story", story); f.store.adopt(id, "story", 2, true);
+    assert.equal(f.store.load(id).stages.bible.status, "stale");
+    f.store.confirmValid(id, "script", "年龄补充不改变分场与对白", true);
+    assert.equal(f.store.load(id).stages.script.status, "adopted");
+    assert.equal(f.store.load(id).stages.bible.status, "stale", "设定集须单独核对故事中的年龄与身份");
+    f.store.confirmValid(id, "bible", "固定外观仍符合故事中的年龄与身份", true);
+    const source = new ProjectStore(f.dir).load(id).provenance?.bible?.[1];
+    assert.deepEqual(source?.based_on, { story: 2, script: 1 });
+    assert.deepEqual(source?.original_based_on, { story: 1, script: 1 });
+    assert.equal(readFileSync(file, "utf8"), original);
+    assert.deepEqual(f.store.readVersion(id, "bible", 1), sample("bible"));
+  } finally { f.cleanup(); }
+});
 test("来源落盘；改设定标记下游、历史提示词仍按原来源可读；确认与零模型拼装恢复", () => {
   const f = fixture(); try {
     complete(f);

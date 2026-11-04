@@ -117,6 +117,7 @@ test("设定集会话白名单、提示、拒绝后补全及运行审计", async
     const bad = sample("bible"); bad.characters.pop();
     session = await createStageSession({ root: packageRoot, store: f.store, projectId: f.project.id, stage: "bible", model: { provider: "ollama", id: "qwen3.8:27b" } });
     const fake = fakeStream(session.model!, [
+      { call: "read_upstream", args: { stage: "story" } },
       { call: "read_upstream", args: { stage: "script" } }, { call: "write_draft", args: { artifact: bad } },
       { call: "write_draft", args: { artifact: sample("bible") } }, { text: "请审阅" },
     ]);
@@ -128,7 +129,7 @@ test("设定集会话白名单、提示、拒绝后补全及运行审计", async
     assert.deepEqual(session.getActiveToolNames().sort(), ["read_upstream", "write_draft"]);
     assert.deepEqual(getCurrentTools(fake.contexts[0].messages).map(t => t.name).sort(), ["read_upstream", "write_draft"]);
     const prompt = getCurrentSystemPrompt(fake.contexts[0].messages);
-    for (const rule of [/抽取/, /不.*发明/, /appears_in/, /12.*160/, /粗筛/]) assert.match(prompt, rule);
+    for (const rule of [/抽取/, /不.*发明/, /appears_in/, /12.*160/, /粗筛/, /read_upstream\(\{"stage":"story"\}\)/, /年龄、身份定位一致/, /保守的造型建议/]) assert.match(prompt, rule);
     const entries = session.sessionManager.getEntries();
     const start = entries.find(e => e.type === "custom" && e.customType === "stage_run_start");
     const end = entries.find(e => e.type === "custom" && e.customType === "stage_run_end");

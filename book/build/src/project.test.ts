@@ -112,6 +112,7 @@ test("项目 ID 不接受路径；版本不接受负数或小数", () => {
 
 test("多依赖阶段缺任一采用版本都拒绝，即使当前阶段已标 ready", () => {
   for (const [stage, dependencies] of [
+    ["bible", ["story", "script"]],
     ["board", ["story", "script", "bible"]],
   ] as const) {
     for (const missing of dependencies) {

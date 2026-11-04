@@ -127,6 +127,36 @@ test("read_upstream 越界读取先拒绝，不读项目或产物文件", async 
   } finally { f.cleanup(); }
 });
 
+test("bible 只读故事与剧本的采用版本，白名单拒绝其他阶段且不读盘", async () => {
+  const f = await setup([{ text: "未运行" }]);
+  try {
+    for (const stage of ["story", "script"] as const) {
+      f.store.writeDraft(f.project.id, stage, sample(stage)); f.store.adopt(f.project.id, stage, 1);
+      if (stage === "story") f.store.writeDraft(f.project.id, stage, { ...sample("story"), title: "未采用的新故事" });
+      else {
+        const script = sample("script"); script.scenes[0].summary += "未采用的补写。";
+        f.store.writeDraft(f.project.id, stage, script);
+      }
+    }
+    const context = f.session.extensionRunner!.createToolContext("bible-dependencies", undefined);
+    const tool = createStageTools(f.store, f.project.id, "bible").find(t => t.name === "read_upstream")!;
+    const reads: unknown[] = [], read = f.store.readAdopted.bind(f.store);
+    f.store.readAdopted = (id, stage) => { reads.push(stage); return read(id, stage); };
+    for (const stage of ["story", "script"] as const) {
+      assert.equal(Value.Check(tool.parameters, { stage }), true);
+      const result = await tool.execute("bible-dependencies", { stage }, undefined, undefined, context);
+      assert.deepEqual(JSON.parse((result.content[0] as { text: string }).text), sample(stage));
+    }
+    assert.deepEqual(reads, ["story", "script"]);
+    f.store.load = () => { throw new Error("不应读项目文件"); };
+    for (const stage of ["bible", "board", "unknown"]) {
+      assert.equal(Value.Check(tool.parameters, { stage }), false);
+      await assert.rejects(() => tool.execute("denied", { stage }, undefined, undefined, context), /不是.*依赖/);
+    }
+    assert.deepEqual(reads, ["story", "script"]);
+  } finally { f.cleanup(); }
+});
+
 test("board 仅能读取 story/script/bible，不开放旧提示词工具", async () => {
   const f = await setup([{ text: "未运行" }]);
   try {

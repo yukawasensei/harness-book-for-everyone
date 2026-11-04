@@ -7,9 +7,9 @@ import type { Usage } from '@earendil-works/pi-ai';
 import { isDeepStrictEqual } from 'node:util';
 import { DEFAULT_MODEL } from '../agent/model.js';
 
-/** 四工序观察与旧六工序及五工序过渡基线隔离。 */
-export const PIPELINE_VERSION = 'reelloom-4stage-v1';
-export const BASELINE_FILE = 'evals/baselines/4stage-v1.json';
+/** 故事时长用例与依赖、分镜闸门变更后启用新系列；保留 v1 真实观察。 */
+export const PIPELINE_VERSION = 'reelloom-4stage-v2';
+export const BASELINE_FILE = 'evals/baselines/4stage-v2.json';
 
 export interface EvalCase { id: string; stage: Stage; fixtures: Partial<Record<Stage, string>>; max_turns: number; instructions: string }
 export function loadCases(root: string, input: unknown = JSON.parse(readFileSync(join(root, 'evals/cases.json'), 'utf8'))): EvalCase[] {

@@ -14,7 +14,7 @@ export type Workflow = Record<Stage, StageState>;
 export const DEPENDENCIES: Readonly<Record<Stage, readonly Stage[]>> = {
   story: [],
   script: ["story"],
-  bible: ["script"],
+  bible: ["story", "script"],
   board: ["story", "script", "bible"],
 };
 

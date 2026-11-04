@@ -15,13 +15,16 @@ const ids = (prefix: string) => Type.Array(id(prefix), { uniqueItems: true });
 /** 故事一次提交、一次审阅；版本与采用状态属于项目元数据。 */
 export const StorySchema = Type.Object({
   title: text(), logline: text(), genre: text(), audience: text(),
-  target_minutes: Type.Number({ exclusiveMinimum: 0 }),
+  target_minutes: Type.Number({ exclusiveMinimum: 0, maximum: 15 }),
   beats: Type.Array(text(), { minItems: 4, maxItems: 4 }), tone: text(),
 }, closed);
 export type Story = Static<typeof StorySchema>;
 
 export function validateStory(value: unknown): asserts value is Story {
   const errors = Value.Errors(StorySchema, value);
+  if (errors.length && value && typeof value === "object" && "target_minutes" in value
+    && typeof value.target_minutes === "number" && value.target_minutes > 15)
+    throw new Error("story schema 不合规：故事目标时长不能超过 15 分钟；请缩短为 15 分钟以内的短片");
   if (errors.length) throw new Error(`story schema 不合规：${errors.map(e => `${e.instancePath || "/"} ${e.message}`).join("; ")}`);
 }
 
@@ -74,10 +77,11 @@ export const BibleSchema = Type.Object({
 }, closed);
 export type Bible = Static<typeof BibleSchema>;
 
+export const SHOT_SIZES = ["远景", "全景", "中景", "近景", "特写"] as const;
 export const ShotSchema = Type.Object({
   shot_id: shotId(), scene_id: sceneId(), location_id: id("L"),
   character_ids: ids("C"), prop_ids: ids("P"),
-  shot_size: Type.Union(["远景", "全景", "中景", "近景", "特写"].map(x => Type.Literal(x))),
+  shot_size: Type.Union(SHOT_SIZES.map(size => Type.Literal(size))),
   camera: text(), action: text(), dialogue: Type.Optional(text()),
   duration_s: Type.Number({ exclusiveMinimum: 0 }),
 }, closed);
@@ -107,6 +111,15 @@ export function validateStoryboardReferences(board: { shots: Shot[] }, script: A
       if (!entry) issues.push(`${at} 引用不存在的${label}“未登记${label}（${id}）”；请改用已采用设定集中的编号，缺设定须回到设定集补齐`);
       else if (label !== "道具" && !entry.appears_in.includes(shot.scene_id)) issues.push(`${at} ${label} ${entry.name}（${id}）的出场场次不包含 ${shot.scene_id}；请改镜头或回到设定集修正出场场次`);
     }
+    for (const [field, text] of [["动作 action", shot.action], ["机位 camera", shot.camera]] as const) {
+      for (const character of bible.characters) {
+        if (shot.character_ids.includes(character.id)) continue;
+        const mentioned = [character.name, ...(character.aliases ?? [])].find(name => text.includes(name.trim()));
+        if (mentioned) issues.push(`${at} ${field} 提到“${mentioned}”，该角色 ${character.name}（${character.id}）不在本镜角色引用中；请移除镜头外角色，或修正 character_ids 并核对出场场次`);
+      }
+    }
+    const conflictingSizes = SHOT_SIZES.filter(size => size !== shot.shot_size && shot.camera.includes(size));
+    if (conflictingSizes.length) issues.push(`${at} 机位 camera 中的景别“${conflictingSizes.join("、")}”与 shot_size“${shot.shot_size}”冲突；请将景别只写在 shot_size，camera 仅保留机位与运镜`);
     if (shot.dialogue !== undefined) for (const speaker of dialogueSpeakers(shot.dialogue)) {
       const character = bible.characters.find(c => [c.id, c.name, ...(c.aliases ?? [])].some(name => name.trim() === speaker));
       if (!speaker || !character || !shot.character_ids.includes(character.id)) issues.push(`${at} 台词说话人${character ? `${character.name}（${character.id}）` : `“${speaker || "未标注"}”`}不在镜头角色中；请每行使用“角色名：台词”，并将已有说话人加入角色引用`);
@@ -231,6 +244,7 @@ export function parseStage(value: string): Stage {
 
 /** 不做类型转换或默认值填充：输入不合规时，保持磁盘原样。 */
 export function validateArtifact<S extends Stage>(stage: S, value: unknown): asserts value is Artifacts[S] {
+  if (stage === "story") { validateStory(value); return; }
   if (stage === "bible" && value && typeof value === "object") {
     for (const group of ["characters", "props", "locations"] as const) {
       const entries = (value as Record<string, unknown>)[group];

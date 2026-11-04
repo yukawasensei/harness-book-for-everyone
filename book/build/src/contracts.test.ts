@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { STAGES, parseStage, validateArtifact } from "./contracts/index.js";
+import { STAGES, StorySchema, parseStage, validateArtifact, validateStory } from "./contracts/index.js";
+import { Value } from "typebox/value";
 import { sample } from "./testing/fixtures.js";
 
 for (const stage of STAGES) {
@@ -17,6 +18,21 @@ test("故事时长为正数，不接受数字字符串和纯空白", () => {
     assert.throws(() => validateArtifact("story", { ...sample("story"), target_minutes }), /schema 不合规/);
   }
   assert.throws(() => validateArtifact("story", { ...sample("story"), title: "  " }), /schema 不合规/);
+});
+
+test("短片时长最多 15 分钟，超限返回中文改法；15 与正小数仍通过", () => {
+  for (const target_minutes of [15.01, 18]) {
+    const story = { ...sample("story"), target_minutes };
+    assert.equal(Value.Check(StorySchema, story), false);
+    for (const validate of [validateStory, (value: unknown) => validateArtifact("story", value)])
+      assert.throws(() => validate(story), /故事目标时长.*15.*分钟.*请/);
+  }
+  for (const target_minutes of [0.5, 3, 15]) {
+    const story = { ...sample("story"), target_minutes };
+    assert.equal(Value.Check(StorySchema, story), true);
+    assert.doesNotThrow(() => validateStory(story));
+    assert.doesNotThrow(() => validateArtifact("story", story));
+  }
 });
 
 test("故事严格包含起承转合四拍", () => {

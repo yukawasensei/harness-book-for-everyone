@@ -25,9 +25,46 @@ function ready() {
 const group = (id = "S01", board = sample("board")) => ({ scene_id: id, shots: boardInput(board).shots.filter(shot => shot.scene_id === id) });
 const check = (board: { shots: import("./contracts/index.js").BoardShotInput[]; assembly_template?: string }) => { validateArtifact("board", board); validateStoryboardReferences(board, sample("script"), sample("bible")); };
 
+for (const field of ["action", "camera"] as const) for (const name of ["陆岑", "老修表师"]) {
+  test(`S03-04 拒绝 ${field} 中未引用角色“${name}”，泛指 shot_part 不能绕过`, () => {
+    const bible = sample("bible"); bible.characters[2].aliases = ["老修表师"];
+    const scene = group("S03");
+    const base = scene.shots[0];
+    scene.shots = [1, 2, 3].map(n => ({ ...base, shot_id: `S03-0${n}` }));
+    scene.shots.push({
+      ...base, shot_id: "S03-04", character_ids: ["C01"],
+      action: "程禾把视线从格子转向另一侧的人，双手放在膝上，身体微微后靠。",
+      camera: "过肩机位，从程禾侧后方拍另一侧的人",
+      shot_part: "程禾的肩部在前景占据一侧，视线引导观众看向另一侧的人，框内留出大量空间与时间。",
+      [field]: field === "action" ? `程禾把视线从格子转向${name}，双手放在膝上，身体微微后靠。` : `从程禾侧后方拍${name}`,
+    });
+    assert.throws(() => validateBoardSceneInput(scene, sample("script"), bible), new RegExp(`S03-04.*${field}.*${name}.*不在本镜角色引用.*请`));
+    scene.shots[3].character_ids.push("C03");
+    assert.doesNotThrow(() => validateBoardSceneInput(scene, sample("script"), bible));
+  });
+}
+
+test("S02-02 拒绝特写镜头的 camera 混写近景；五种标准景别逐一核对", () => {
+  const bad = group("S02"); Object.assign(bad.shots[1], { shot_size: "特写", camera: "近景，微俯，焦点在工作台的双手" });
+  assert.throws(() => validateBoardSceneInput(bad, sample("script"), sample("bible")), /S02-02.*近景.*特写.*请/);
+  for (const shot_size of ["远景", "全景", "中景", "近景", "特写"] as const) {
+    for (const cameraSize of ["远景", "全景", "中景", "近景", "特写"] as const) {
+      const scene = group("S02"), shot = scene.shots[1];
+      Object.assign(shot, { shot_size, camera: `${cameraSize}，微俯，焦点在工作台的双手` });
+      if (shot_size === cameraSize) assert.doesNotThrow(() => validateBoardSceneInput(scene, sample("script"), sample("bible")));
+      else assert.throws(() => validateBoardSceneInput(scene, sample("script"), sample("bible")), /S02-02.*camera.*景别.*shot_size.*请/);
+      shot.camera = "微俯，焦点在工作台的双手";
+      assert.doesNotThrow(() => validateBoardSceneInput(scene, sample("script"), sample("bible")));
+    }
+  }
+  const scene = group("S02"); Object.assign(scene.shots[1], { shot_size: "特写", camera: "从近景推到特写" });
+  assert.throws(() => validateBoardSceneInput(scene, sample("script"), sample("bible")), /S02-02.*近景.*特写/);
+});
+
 test("原创分镜六镜覆盖三场，允许空角色与道具、无台词，时长吻合无警告", () => {
   check(sample("board"));
   const board = sample("board"); board.shots[0].character_ids = []; board.shots[0].prop_ids = [];
+  board.shots[0].action = "空白磁片贴在留言角中央，计时器静止。";
   check(board);
   assert.deepEqual(storyboardWarnings(board, sample("story")), []);
 });
@@ -142,6 +179,8 @@ test("分镜会话仅四工具与原创模板；两个引用拒绝后修正，�
     assert.equal(f.store.load(f.project.id).stages.board.status, "pending_review");
     for (const context of f.fake.contexts) {
       assert.equal(getCurrentSystemPrompt(context.messages), BOARD_PROMPT);
+      assert.match(getCurrentSystemPrompt(context.messages), /camera 只写机位与运镜，景别只放 shot_size/);
+      assert.match(getCurrentSystemPrompt(context.messages), /直呼其名.*一位人物.*另一位.*另一侧的人/);
       assert.deepEqual(getCurrentTools(context.messages).map(t => t.name).sort(), ["finalize_draft", "read_upstream", "remove_scene_shots", "write_scene_shots"]);
     }
   } finally { f.cleanup(); }

@@ -69,7 +69,7 @@ export async function createDemoSession(options: StageSessionOptions) {
       const original = options.store.readVersion(options.projectId, "board", options.reviseFrom);
       const shots = boardInput(original).shots.filter(shot => shot.scene_id === "S02");
       if (!shots.length) throw new Error("分镜修改演示需要 S02");
-      shots[0].camera = "缓慢推近程禾，停在平视近景";
+      shots[0].camera = "缓慢推近程禾，停在平视机位";
       shots[0].action = "程禾收回伸向计时器的手，静静等待陆岑抬头。";
       shots[0].shot_part += "动作之后停顿，构图留白，让等待成为画面重心。";
       shots[0].dialogue = "程禾：那次告别，你愿意讲给我们听吗？";
@@ -105,6 +105,7 @@ export async function createDemoSession(options: StageSessionOptions) {
     const missing = structuredClone(artifact);
     missing.characters = missing.characters.filter((character: { id: string }) => character.id !== "C03");
     turns = [
+      { call: "read_upstream", args: { stage: "story" }, text: "我先核对故事中的人物年龄与身份，再整理固定外观。" },
       { call: "read_upstream", args: { stage: "script" }, text: "剧本已定稿，我现在清点剧本里出场的所有角色、场景和关键道具，整理成固定外观档案。" },
       { call: "write_draft", args: { artifact: missing }, text: "我先交一版设定集，检查一下剧本里的人物是否都写全了。" },
       { call: "write_draft", args: { artifact }, text: "首次提交漏掉了剧本第 2 场出现的角色陆岑，我已经按出场清单补齐固定外观描述并重交。" },

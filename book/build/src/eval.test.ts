@@ -8,6 +8,21 @@ import { BASELINE_FILE, PIPELINE_VERSION, assertBaseline, formatReport, loadCase
 import { evaluateCase } from './eval/evaluate.js';
 import { sumUsage } from './eval/usage.js';
 
+test('故事评测约 3 分钟且不提采用上游；新系列与真实 v1 基线隔离', () => {
+  const cases = loadCases(packageRoot), story = cases.find(c => c.id === 'story-draft')!;
+  assert.match(story.instructions, /约 3 分钟/);
+  assert.doesNotMatch(story.instructions, /采用上游/);
+  assert.deepEqual(story.fixtures, {});
+  const original = JSON.parse(readFileSync(join(packageRoot, 'evals/baselines/4stage-v1.json'), 'utf8'));
+  assert.equal(original.pipeline_version, 'reelloom-4stage-v1');
+  assert.equal(original.fake, false);
+  assert.notEqual(PIPELINE_VERSION, original.pipeline_version);
+  assert.notEqual(BASELINE_FILE, 'evals/baselines/4stage-v1.json');
+  assert.throws(() => assertBaseline(original, cases), /基线模型或流水线身份不符/);
+  for (const spec of cases.filter(c => c.stage !== 'story'))
+    assert.deepEqual(spec, original.case_specs.find((c: { id: string }) => c.id === spec.id));
+});
+
 test('case 校验拒绝重复 ID、未知阶段、缺失夹具和零预算；repeat 严格解析', () => {
   const cases = loadCases(packageRoot);
   assert.equal(cases.length, 4);
