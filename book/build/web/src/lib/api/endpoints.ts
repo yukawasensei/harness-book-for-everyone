@@ -1,6 +1,8 @@
 import type { Stage } from "../../../../src/contracts/index.js";
 import type {
   MessageResponse,
+  RunRecordResponse,
+  RunRecordsResponse,
   ProjectDetail,
   ServerConfig,
   TimelineResponse,
@@ -11,6 +13,12 @@ import { api, apiText } from "./client.js";
 
 export const endpoints = {
   config: () => api<ServerConfig>("/api/config"),
+  runRecords: {
+    list: (id: string, signal?: AbortSignal) =>
+      api<RunRecordsResponse>(`/api/projects/${encodeURIComponent(id)}/run-records`, undefined, signal),
+    get: (id: string, recordId: string, signal?: AbortSignal) =>
+      api<RunRecordResponse>(`/api/projects/${encodeURIComponent(id)}/run-records/${encodeURIComponent(recordId)}`, undefined, signal),
+  },
   threads: {
     list: (id: string, signal?: AbortSignal) =>
       api<ThreadsResponse>(`/api/projects/${encodeURIComponent(id)}/threads`, undefined, signal),

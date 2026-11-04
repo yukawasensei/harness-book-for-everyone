@@ -1,3 +1,4 @@
+import { FileClock } from "lucide-react";
 import { Tabs, TabsList, ClosableTabsTrigger } from "@/components/ui/tabs";
 import { OverviewIcon, stageIcons } from "../lib/stage-icons";
 import { OVERVIEW_TAB_ID, tabTitle, type WorkbenchTab } from "../lib/tabs";
@@ -21,7 +22,7 @@ export function WorkbenchTabBar({
           className="bg-transparent text-muted-foreground flex h-auto min-w-0 w-full items-stretch justify-start gap-0.5 overflow-x-auto rounded-none px-1.5 py-1 [scrollbar-width:thin]"
         >
           {tabs.map(tab => {
-            const Icon = tab.kind === "overview" ? OverviewIcon : stageIcons[tab.stage];
+            const Icon = tab.kind === "overview" ? OverviewIcon : tab.kind === "run-record" ? FileClock : stageIcons[tab.stage];
             const closable = tab.id !== OVERVIEW_TAB_ID;
             const title = tabTitle(tab);
             return (

@@ -77,3 +77,12 @@ button、card、badge、dialog、alert-dialog、alert、dropdown-menu、tabs（�
 - 时间线缓存按项目和会话隔离；SSE 对话流按会话过滤，项目快照全部处理。切换会话只重建中栏，工作台继续共享项目产物与运行锁。
 - API 层 `thread-context` 在运行、发消息和审阅请求发出时补当前会话；显式 `thread_id` 优先。工作台保持项目级实例，也能将操作写入当前会话。
 - `?design` / `#/design` 的 SessionTreePreview 提供内存示例，可筛选、新建、切换和改名，不连接真实项目。
+
+## 运行记录
+
+- **运行记录目录**：ArtifactTree 的第五个顶层目录，默认折叠；展开才读取清单，目录可见时每 5 秒刷新。行显示「工序 · 相对时间」与结束原因；错误点独立于最终结果，修正错误后交稿仍能看到错误标记。清单截断使用 Alert。
+- **运行记录标签**：`kind: "run-record"`、`recordId`，ID 为 `run-record:<recordId>`；每份记录单独打开或聚焦，沿用可关闭标签。原有 artifact 标签与 `openStages` 保持兼容；持久化新增可选 `openRuns` / `tabOrder`，保留标签顺序，旧数据无需迁移。
+- **RunRecordView / RunEvent**（`features/runs`）：只读摘要与按文件顺序排列、按类型标注的事件卡；保留原始行号。系统提示词、工具参数与每条原始 JSON 用 Collapsible 折叠；JSON 复用 SourceView / CopyTextButton；列表用 ScrollArea；解析错误、工具拒绝和各级截断提示用 Alert。没有修改或重跑入口。
+- **RunStatus**：结束原因取 `features/runs/lib/stop-reason` 的枚举映射，Badge 使用语义色；记录错误用与 StatusIndicator 一致的 destructive 小点。`draft_written` → 已交稿（success）；`no_draft` → 未生成草稿（warning）；`aborted` → 已中断（muted）；`interrupted` → 服务重启，已中断（warning）；`max_turns` → 已达轮数上限（warning）；`model_error` → 模型请求失败（destructive）；`runtime_error` → 运行异常（destructive）。未知原因和缺少结束事件分别显示「未知结束原因」「尚无结束记录」。
+- `eventModels` / `recordModel` 是纯函数，处理各类事件、坏行、字段截断、摘要与用量；没有记录的字段显示未知，绝不补成 0。结束事件的用量优先于消息用量，避免重复累计。
+- **RunRecordsPreview**：`?design` 中的内存示例，展示目录展开、标签开关、默认折叠、工具拒绝、解析错误与截断提示，不访问项目 API。

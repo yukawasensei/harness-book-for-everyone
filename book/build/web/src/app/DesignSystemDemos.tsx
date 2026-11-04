@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { RunRecordsPreview } from "@/features/workbench";
 import { CopyTextButton } from "@/components/common/CopyTextButton";
 import { StatusIndicator } from "@/components/common/StatusIndicator";
 import { Alert } from "@/components/ui/alert";
@@ -102,6 +103,11 @@ export function DesignSystemDemos() {
           </Tabs>
           <CopyTextButton text='{"title":"示例"}' label="复制 JSON" />
         </div>
+      </section>
+      <Separator />
+      <section className="space-y-3">
+        <SectionTitle>运行记录（只读标签 · 懒加载目录）</SectionTitle>
+        <RunRecordsPreview />
       </section>
     </>
   );

@@ -1,5 +1,5 @@
 import type { Artifacts, Stage } from "../../../../../src/contracts/index.js";
-import type { ProjectDetail } from "../../../../../src/server/protocol.js";
+import type { RunRecordSummary, ProjectDetail } from "../../../../../src/server/protocol.js";
 import type { StageState } from "../../../../../src/workflow/index.js";
 import {
   statusLabel,
@@ -7,9 +7,12 @@ import {
   type StatusIndicatorValue,
 } from "@/components/common/StatusIndicator";
 import { PROCESS_STAGES } from "@/features/artifacts";
+import { runSearchText, RUNS_FOLDER_ID } from "./run-tree";
 import { stageChildren } from "./build-tree-children";
 
 export type TreeNodeKind =
+  | "run"
+  | "run-notice"
   | "stage"
   | "folder"
   | "version"
@@ -29,6 +32,8 @@ export type TreeNode = {
   /** 单击是否打开标签 */
   openable: boolean;
   children?: TreeNode[];
+  expandable?: boolean;
+  record?: RunRecordSummary;
 };
 
 export type ArtifactTreeContents = {
@@ -91,7 +96,7 @@ export function buildTree(
 
 function nodeMatches(node: TreeNode, query: string): boolean {
   const statusText = node.status ? statusLabel(node.status) : "";
-  const hay = `${node.label} ${statusText}`.toLowerCase();
+  const hay = `${node.label} ${statusText} ${runSearchText(node)}`.toLowerCase();
   return hay.includes(query);
 }
 
@@ -132,6 +137,7 @@ export function flattenVisible(nodes: TreeNode[], expanded: ReadonlySet<string>)
 export function defaultExpandedIds(nodes: TreeNode[]): string[] {
   const ids: string[] = [];
   for (const node of nodes) {
+    if (node.id === RUNS_FOLDER_ID) continue;
     ids.push(node.id);
     for (const child of node.children ?? []) {
       if (child.kind === "folder") ids.push(child.id);
@@ -139,3 +145,5 @@ export function defaultExpandedIds(nodes: TreeNode[]): string[] {
   }
   return ids;
 }
+
+export function isFolder(node: TreeNode): boolean { return Boolean(node.expandable || node.children?.length); }

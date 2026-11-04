@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { flattenVisible, type TreeNode } from "../lib/build-tree";
+import { flattenVisible, isFolder, type TreeNode } from "../lib/build-tree";
 import type { OpenArtifactTabInput } from "../lib/tabs";
 import { TreeRow } from "./TreeRow";
 
@@ -27,12 +27,14 @@ export function TreeView({
   activeId,
   onExpandedChange,
   onOpen,
+  onOpenRun,
 }: {
   nodes: TreeNode[];
   expanded: Set<string>;
   activeId: string | null;
   onExpandedChange: (next: Set<string>) => void;
   onOpen: (input: OpenArtifactTabInput) => void;
+  onOpenRun?: (recordId: string) => void;
 }) {
   const visible = useMemo(() => flattenVisible(nodes, expanded), [nodes, expanded]);
   const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -52,6 +54,7 @@ export function TreeView({
   }
 
   function openNode(node: TreeNode) {
+    if (node.kind === "run" && node.record) { onOpenRun?.(node.record.id); return; }
     if (!node.openable || !node.stage) return;
     onOpen({
       stage: node.stage,
@@ -76,14 +79,14 @@ export function TreeView({
       if (prev) setFocusedId(prev.id);
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      if (node.children?.length && !expanded.has(node.id)) toggle(node.id);
+      if (isFolder(node) && !expanded.has(node.id)) toggle(node.id);
       else if (node.children?.length) {
-        const child = node.children[0];
+        const child = node.children?.[0];
         if (child) setFocusedId(child.id);
       }
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      if (node.children?.length && expanded.has(node.id)) toggle(node.id);
+      if (isFolder(node) && expanded.has(node.id)) toggle(node.id);
       else {
         const parent = parentIdOf(node.id, nodes);
         if (parent) setFocusedId(parent);
@@ -91,7 +94,7 @@ export function TreeView({
     } else if (event.key === "Enter") {
       event.preventDefault();
       if (node.openable) openNode(node);
-      else if (node.children?.length) toggle(node.id);
+      else if (isFolder(node)) toggle(node.id);
     }
   }
 
@@ -142,7 +145,7 @@ function TreeBranch({
     <>
       {nodes.map(node => {
         const isExpanded = expanded.has(node.id);
-        const hasChildren = Boolean(node.children?.length);
+        const hasChildren = isFolder(node);
         const row = (
           <TreeRow
             node={node}
@@ -167,7 +170,7 @@ function TreeBranch({
             {row}
             <CollapsibleContent>
               <TreeBranch
-                nodes={node.children!}
+                nodes={node.children ?? []}
                 depth={depth + 1}
                 expanded={expanded}
                 activeId={activeId}

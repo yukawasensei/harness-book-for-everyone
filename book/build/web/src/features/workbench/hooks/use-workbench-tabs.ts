@@ -3,14 +3,15 @@ import type { Stage } from "../../../../../src/contracts/index.js";
 import {
   closeTabInState,
   defaultTabsState,
-  loadTabs,
   openArtifactInState,
+  openRunRecordInState,
   OVERVIEW_TAB_ID,
-  saveTabs,
   type OpenArtifactTabInput,
   type WorkbenchTab,
   type WorkbenchTabsState,
 } from "../lib/tabs";
+
+import { loadTabs, saveTabs } from "../lib/tab-storage";
 
 /** 右栏工作台标签：按项目持久化；总览固定不可关。 */
 export function useWorkbenchTabs(projectId: string) {
@@ -26,6 +27,10 @@ export function useWorkbenchTabs(projectId: string) {
 
   const openArtifactTab = useCallback((input: OpenArtifactTabInput) => {
     setState(current => openArtifactInState(current, input));
+  }, []);
+
+  const openRunRecordTab = useCallback((recordId: string) => {
+    setState(current => openRunRecordInState(current, recordId));
   }, []);
 
   const closeTab = useCallback((tabId: string) => {
@@ -68,6 +73,7 @@ export function useWorkbenchTabs(projectId: string) {
     activeId: state.activeId,
     activeTab,
     openArtifactTab,
+    openRunRecordTab,
     closeTab,
     focusTab,
     focusOverview,

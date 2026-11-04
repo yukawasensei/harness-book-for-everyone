@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { runRecordsQuery } from "@/features/runs";
+import { Alert } from "@/components/ui/alert";
+import { buildRunTree, RUNS_FOLDER_ID } from "../lib/run-tree";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { ProjectDetail } from "../../../../../src/server/protocol.js";
 import { Button } from "@/components/ui/button";
@@ -31,6 +35,7 @@ export function ArtifactTree({
   collapsed,
   onCollapsedChange,
   onOpen,
+  onOpenRun,
 }: {
   projectId: string;
   project: ProjectDetail | null;
@@ -38,15 +43,22 @@ export function ArtifactTree({
   collapsed: boolean;
   onCollapsedChange: (collapsed: boolean) => void;
   onOpen: (input: OpenArtifactTabInput) => void;
+  onOpenRun: (recordId: string) => void;
 }) {
   const contents = useTreeContents(projectId, project);
   const [query, setQuery] = useState("");
-  const roots = useMemo(() => buildTree(project, contents), [project, contents]);
+  const artifacts = useMemo(() => buildTree(project, contents), [project, contents]);
+  const [expanded, setExpanded] = useState<Set<string>>(() => loadExpandedIds(projectId, artifacts));
+  const runsOpen = expanded.has(RUNS_FOLDER_ID) && !collapsed;
+  const runs = useQuery(runRecordsQuery(projectId, runsOpen));
+  const roots = useMemo(() => [
+    ...artifacts,
+    buildRunTree(runs.data, runs.error ? "运行记录读取失败" : "正在读取运行记录…", runs.dataUpdatedAt),
+  ], [artifacts, runs.data, runs.error, runs.dataUpdatedAt]);
   const nodes = useMemo(() => filterTree(roots, query), [roots, query]);
-  const [expanded, setExpanded] = useState<Set<string>>(() => loadExpandedIds(projectId, roots));
 
   useEffect(() => {
-    setExpanded(loadExpandedIds(projectId, roots));
+    setExpanded(loadExpandedIds(projectId, artifacts));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅切项目时重载展开
   }, [projectId]);
 
@@ -56,7 +68,7 @@ export function ArtifactTree({
 
   const activeId = useMemo(() => activeNodeId(roots, activeTab), [roots, activeTab]);
   const visibleExpanded = useMemo(
-    () => (query.trim() ? allFolderIds(nodes) : expanded),
+    () => (query.trim() ? new Set([...expanded, ...[...allFolderIds(nodes)].filter(id => id !== RUNS_FOLDER_ID)]) : expanded),
     [query, nodes, expanded],
   );
 
@@ -96,12 +108,15 @@ export function ArtifactTree({
           <PanelLeftClose />
         </Button>
       </div>
+      {runsOpen && runs.error && <Alert variant="destructive">运行记录读取失败：{runs.error.message}</Alert>}
+      {runsOpen && runs.data?.truncated && <Alert variant="warning">清单已截断，只显示部分运行记录。</Alert>}
       <TreeView
         nodes={nodes}
         expanded={visibleExpanded}
         activeId={activeId}
         onExpandedChange={setExpanded}
         onOpen={onOpen}
+        onOpenRun={onOpenRun}
       />
     </div>
   );

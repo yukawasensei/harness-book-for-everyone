@@ -40,3 +40,4 @@ export {
   reviewCardSummaryLines,
   revisionChangeLines,
 } from "./lib/revision-summary.js";
+export { SourceView } from "./components/SourceView";

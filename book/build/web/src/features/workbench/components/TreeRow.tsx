@@ -2,10 +2,11 @@ import {
   Clapperboard, FileText, Folder, FolderOpen, BookOpen, ScrollText, Users,
 } from "lucide-react";
 import type { Stage } from "../../../../../src/contracts/index.js";
+import { RunStatus } from "@/features/runs";
 import { StatusIndicator } from "@/components/common/StatusIndicator";
 import { TreeRow as CommonTreeRow } from "@/components/common/TreeRow";
 import { stageIcons } from "../lib/stage-icons";
-import type { TreeNode } from "../lib/build-tree";
+import { isFolder, type TreeNode } from "../lib/build-tree";
 
 function NodeIcon({ node, expanded }: { node: TreeNode; expanded: boolean }) {
   if (node.kind === "stage" && node.stage) {
@@ -50,7 +51,7 @@ export function TreeRow({
   onOpen: () => void;
   onFocus: () => void;
 }) {
-  const hasChildren = Boolean(node.children?.length);
+  const hasChildren = isFolder(node);
   const pad = Math.min(depth, 8);
 
   return (
@@ -79,6 +80,7 @@ export function TreeRow({
     >
       <NodeIcon node={node} expanded={expanded} />
       <span className="min-w-0 flex-1 truncate">{node.label}</span>
+      {node.record && <RunStatus reason={node.record.stop_reason} hasErrors={node.record.has_errors} />}
       {node.status ? (
         <StatusIndicator value={node.status} className="ml-auto shrink-0" />
       ) : null}

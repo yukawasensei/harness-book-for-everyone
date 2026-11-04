@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ServerConfig } from "../../../../../src/server/protocol.js";
+import { RunRecordTab } from "@/features/runs";
 import { ArtifactPanel, useProjectArtifacts } from "@/features/artifacts";
 import {
   ResizableHandle,
@@ -71,6 +72,8 @@ export function Workbench({
               runnableStages={config.runnable_stages}
               onOpenStage={stage => openArtifactTab({ stage })}
             />
+          ) : activeTab.kind === "run-record" ? (
+            <RunRecordTab projectId={id} recordId={activeTab.recordId} />
           ) : (
             <ArtifactPanel
               id={id}
@@ -113,6 +116,7 @@ export function Workbench({
             collapsed={treeCollapsed}
             onCollapsedChange={collapsed => setTreeOpen(!collapsed)}
             onOpen={openArtifactTab}
+            onOpenRun={tabs.openRunRecordTab}
           />
         </ResizablePanel>
       </ResizablePanelGroup>

@@ -15,10 +15,11 @@ export {
   OVERVIEW_TAB_ID,
   artifactTabId,
   openArtifactInState,
-  storageKey,
   tabTitle,
   type ArtifactTab,
   type OpenArtifactTabInput,
   type WorkbenchTab,
   type WorkbenchTabsState,
 } from "./lib/tabs";
+export { RunRecordsPreview } from "./components/RunRecordsPreview";
+export { storageKey } from "./lib/tab-storage";
