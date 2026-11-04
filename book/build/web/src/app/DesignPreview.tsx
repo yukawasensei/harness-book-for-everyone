@@ -12,6 +12,8 @@ import {
   UserMessage,
   AssistantText,
   ToolCallCard,
+  ToolStepGroup,
+  MOCK_TOOL_STEP_GROUPS,
   ReviewCard,
   SystemNotice,
   RunStatusBar,
@@ -97,9 +99,14 @@ export function DesignPreview() {
       <Separator />
 
       <section className="space-y-4">
-        <SectionTitle>工具调用</SectionTitle>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <ToolCallCard name="write_draft" label="生成草稿" status="success" args_summary="stage: story, version: 1" />
+        <SectionTitle>工具步骤组（轻量化与分组）</SectionTitle>
+        <div className="space-y-2 rounded-lg border p-4 bg-muted/10">
+          {MOCK_TOOL_STEP_GROUPS.map((g, idx) => (
+            <ToolStepGroup key={g.id} group={g} defaultOpen={idx === 1} />
+          ))}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3 pt-2">
+          <ToolCallCard name="write_draft" label="提交草稿" status="success" args_summary="stage: story, version: 1" />
           <ToolCallCard name="inspect_artifacts" label="检查产物" status="running" args={{ stage: "script" }} />
           <ToolCallCard name="validate" label="校验草稿" status="error" error="依赖的设定集尚未采用" />
         </div>

@@ -8,9 +8,24 @@ export { EmptyState } from "./components/EmptyState";
 export { UserMessage } from "./components/UserMessage";
 export { AssistantText } from "./components/AssistantText";
 export { ToolCallCard } from "./components/ToolCallCard";
+export { ToolStepGroup } from "./components/ToolStepGroup";
+export { ToolStepRow } from "./components/ToolStepRow";
 export { ReviewCard } from "./components/ReviewCard";
 export { SystemNotice, type SystemNoticeType } from "./components/SystemNotice";
 export { RunStatusBar } from "./components/RunStatusBar";
 export { SelfCorrectionCard } from "./components/SelfCorrectionCard";
 export { Composer } from "./components/Composer";
 export { foldSelfCorrectionTranscript, foldSelfCorrectionLiveRows } from "./lib/self-correction.js";
+export { groupTranscriptItems, groupLiveRows } from "./lib/group-tool-steps.js";
+export {
+  TOOL_NAMES,
+  getToolDisplayName,
+  extractShortSummary,
+  formatToolsSummary,
+  buildStepGroupTitle,
+  MOCK_TOOL_STEP_GROUPS,
+  type ToolStepItem,
+  type ToolStepGroup as ToolStepGroupModel,
+  type TranscriptSegment,
+  type LiveRowSegment,
+} from "./lib/tool-step-models.js";

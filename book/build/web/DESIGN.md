@@ -19,9 +19,11 @@
 
 1. **中性石墨工具感**：整体视觉语言参考 Codex / Claude 桌面端，近白工作区、浅灰侧栏、白底卡片、细边框（border token），摒弃鲜艳装饰色与多余阴影。主操作采用石墨深灰深底白字，焦点环采用低饱和蓝灰。
 2. **中栏对话流**：
+   - 视觉层级：交稿卡最重（卡片+边框+主要操作按钮），助手消息次之（正文可读），工具步骤最轻（步骤组折叠时单行文案，展开后无框分步骤，弱化干扰）。
    - 宽度：中栏内容居中展开，最大宽度扩展至 768px（`max-w-3xl`），消除原先两侧过宽的空白。
    - 输入框（Composer）：Codex 风格统一圆角卡片，外层包裹 `rounded-xl border border-border bg-card`，内嵌无边框文本框与底部工具行（左侧回车提示，右侧中断/发送按钮）。
-   - 工具调用卡（ToolCallCard）：极简轻量折叠行，单行高度约 30px，弱化边框，状态以微型 Badge 呈现，避免笨重的大阴影卡片。
+   - 工具步骤组（ToolStepGroup）：相邻工具调用自动合并为一个步骤组，折叠时一行展示状态与摘要（如「已完成 4 步 · 读取上游产物、提交单场剧本 ×3、汇总草稿」；运行态显示进行中与当前步骤；含被拒绝且自我修正的步骤时标亮 warning 并显示「其中 1 步被拒绝，已自动修正」）。展开后每步为无边框细行（状态图标 + 中文名 + 简短参数摘要），点击可二级展开查看参数与 TechnicalDetails 及执行结果。
+   - 工具调用卡（ToolCallCard）：极简轻量折叠行，状态以微型 Badge 呈现，保留用于独立展示与设计预览。
    - 交稿卡（ReviewCard）：对话流中的核心重点卡片，`w-full max-w-2xl rounded-xl border`，细边框分割线清晰区分场次摘要与审阅操作。
 3. **右栏工作台（Workbench）**：
    - 标签栏、内容头、文件树三者采用统一度量衡：细边框分隔（`border-border/70`），对齐高度（TabBar `h-9`、文件树顶部筛选栏 `h-9`、内容头视图栏 `h-7.5`），避免高低错落。
@@ -96,7 +98,8 @@ button、card、badge、dialog、alert-dialog、alert、dropdown-menu、tabs（�
 2. **PlanCard（计划卡，已废弃删除）**：v2 全面重构为四道工序（故事 → 剧本 → 设定集 → 分镜板），工序进度与状态统一收敛至工作台标签栏 + 总览标签与对话流交稿卡，废弃旧版六工序纵向计划卡。
 3. **ReviewCard（交稿卡）**：学 Codex「已编辑 N 个文件」——标题「{工序} vN · 已交稿」+ `StatusIndicator`；剧本/分镜板列出重交/沿用/删除场号（`version_metadata.revision` / `SceneChanges`），故事/设定集显示「基于 vN 修改」或「首版」；超过 3 行用 `SceneChangeSummary`（`collapsible`）折叠。按钮「查看变更」（有 `revise_from` 时，打开对比视图）、「查看并审阅」（预览）。`openArtifactTab({ view })` 传初始视图。签字只在右栏 ReviewPanel。
 4. **SceneChangeSummary**：改动摘要行列表（重交/沿用/删除等）；超 3 行折叠「再显示 N 项」；交稿卡与场次变更展示共用。
-5. **ToolCallCard（工具调用卡）**：工具中文名；running / success / error；折叠参数与结果。
+5. **ToolStepGroup（工具步骤组）与 ToolStepRow**：相邻工具纯函数合并；折叠单行紧凑摘要，按中文名去重并聚合连续次数（`×N`）；支持运行中状态指示与自我修正 warning 标记；展开后无框分步骤行，二级折叠复用 TechnicalDetails 查看参数与结果。
+6. **ToolCallCard（工具调用卡）**：独立工具中文名展示；running / success / error；折叠参数与结果。
 6. **SystemNotice（系统提示卡）**：error / quota / stale / info 四型；可选操作按钮。
 7. **RunStatusBar（运行状态条）**：「正在写{阶段}…」+ 可选「中断」。
 8. **工作台标签栏 + 总览标签**：右栏多标签；固定「总览」展示四工序状态、当前版本与下一步；每道工序一个可关标签（再次打开则聚焦并更新版本/锚点）。`OpenArtifactTabInput.view` 可选初始视图（预览/源文件/对比），不持久化。

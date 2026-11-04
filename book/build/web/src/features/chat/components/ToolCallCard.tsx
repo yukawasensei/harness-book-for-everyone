@@ -4,26 +4,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatToolArgs } from "../lib/format-tool-args.js";
-
-const TOOL_NAMES: Record<string, string> = {
-  read_upstream: "读取上游产物",
-  write_draft: "提交草稿",
-  write_scene: "写入场次",
-  remove_scene: "删除场次",
-  write_scene_shots: "写入分镜",
-  remove_scene_shots: "删除分镜",
-  write_shot_prompt: "写入镜头提示词",
-  list_shots: "列出镜头",
-  read_shot: "读取镜头",
-  finalize_draft: "完成草稿",
-  read_draft: "读取草稿",
-  list_artifacts: "查看产物清单",
-  inspect_artifacts: "检查产物",
-  update_bible: "更新设定集",
-  validate: "校验草稿",
-  save_draft: "保存草稿",
-  check_dependencies: "检查依赖工序",
-};
+import { TOOL_NAMES } from "../lib/tool-step-models.js";
 
 export function ToolCallCard({
   name,
