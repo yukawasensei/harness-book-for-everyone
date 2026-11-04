@@ -3,11 +3,12 @@ import type { Stage } from "../../../src/contracts/index.js";
 import type { ServerConfig } from "../../../src/server/protocol.js";
 import { AppShell } from "./AppShell";
 import { DesignPreview } from "./DesignPreview";
+import { StudioHeader } from "./StudioHeader";
 import { SessionList, useStudioSession } from "@/features/sessions";
 import { ChatPane, EmptyState, useProjectWorkspace } from "@/features/chat";
-import { ArtifactPanel, InterruptedRunNotice, readerMessage, useProjectArtifacts } from "@/features/artifacts";
+import { InterruptedRunNotice, readerMessage } from "@/features/artifacts";
+import { Workbench, type OpenArtifactTabInput } from "@/features/workbench";
 import { TokenGate } from "@/features/auth";
-import { BrandMark } from "@/components/common/BrandMark";
 
 const errorText = (err: unknown) => err instanceof Error ? readerMessage(err.message) : "创建任务失败";
 
@@ -24,17 +25,27 @@ export function App() {
 function StudioApp() {
   const s = useStudioSession();
   const [artifactsOpen, setArtifactsOpen] = useState(false);
-  const [targetStage, setTargetStage] = useState<Stage | null>(null);
-  const [targetVersion, setTargetVersion] = useState<number | null>(null);
+  const [openRequest, setOpenRequest] = useState<(OpenArtifactTabInput & { nonce: number }) | null>(null);
   const [createError, setCreateError] = useState("");
 
+  useEffect(() => {
+    setOpenRequest(null);
+  }, [s.id]);
+
   function handleViewArtifact(stage: Stage, version: number) {
-    setTargetStage(stage);
-    setTargetVersion(version);
+    setOpenRequest(current => ({
+      stage,
+      version,
+      nonce: (current?.nonce ?? 0) + 1,
+    }));
     setArtifactsOpen(true);
   }
 
   const hasProject = Boolean(s.id && s.config);
+  const selected = s.projects.find(project => project.id === s.id);
+  const modeLabel = s.config?.mode === "demo"
+    ? "离线演示 · 假模型 / 不发网络请求"
+    : s.authRequired ? "托管工作区 · 使用令牌连接" : "本地工作区 · 点击运行后请求模型";
 
   return (
     <AppShell
@@ -42,16 +53,11 @@ function StudioApp() {
       artifactsOpen={artifactsOpen}
       onArtifactsOpenChange={setArtifactsOpen}
       header={
-        <header className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
-          <h1 className="m-0">
-            <BrandMark />
-            <span className="sr-only">织影 Reelloom</span>
-          </h1>
-          <span className="text-primary text-xs">
-            {s.config?.mode === "demo" ? "离线演示 · 假模型 / 不发网络请求"
-              : s.authRequired ? "托管工作区 · 使用令牌连接" : "本地工作区 · 点击运行后请求模型"}
-          </span>
-        </header>
+        <StudioHeader
+          projectTitle={selected?.title || undefined}
+          runningStage={selected?.running?.stage}
+          modeLabel={modeLabel}
+        />
       }
       left={
         <div className="flex h-full min-h-0 flex-col">
@@ -108,12 +114,11 @@ function StudioApp() {
       right={
         hasProject
           ? (
-            <ProjectArtifacts
-              key={`artifacts:${s.authRevision}:${s.id}`}
+            <Workbench
+              key={`workbench:${s.authRevision}:${s.id}`}
               id={s.id}
               config={s.config!}
-              targetStage={targetStage}
-              targetVersion={targetVersion}
+              openRequest={openRequest}
             />
           )
           : <div className="text-muted-foreground p-6 text-center text-xs">选择或新建任务后在此查看产物。</div>
@@ -160,39 +165,5 @@ function ProjectWorkspace({
         />
       </div>
     </div>
-  );
-}
-
-function ProjectArtifacts({
-  id,
-  config,
-  targetStage,
-  targetVersion,
-}: {
-  id: string;
-  config: ServerConfig;
-  targetStage?: Stage | null;
-  targetVersion?: number | null;
-}) {
-  const a = useProjectArtifacts(id, config);
-  const { setStage, setVersion } = a;
-
-  useEffect(() => {
-    if (targetStage) setStage(targetStage);
-  }, [targetStage, setStage]);
-
-  useEffect(() => {
-    if (targetVersion !== undefined && targetVersion !== null) setVersion(targetVersion);
-  }, [targetVersion, setVersion]);
-
-  return (
-    <ArtifactPanel
-      id={id} project={a.project} config={config}
-      stage={a.stage} onStageChange={a.setStage}
-      version={a.version} onVersionChange={a.setVersion}
-      rows={a.rows} runningBusy={a.runningBusy} submitting={a.submitting}
-      error={a.error} demo={a.demo}
-      onAction={a.action} onExecuteRun={a.executeRun}
-    />
   );
 }

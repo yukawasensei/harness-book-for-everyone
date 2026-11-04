@@ -8,8 +8,9 @@
 | card / card-foreground / muted / muted-foreground | 卡片与次要文案 |
 | popover / popover-foreground | 浮层 |
 | border / input / ring | 边框、表单、焦点环 |
-| primary / primary-foreground | 主操作（绿系 oklch） |
-| secondary / accent（及 *-foreground） | 次要面与高亮 |
+| primary / primary-foreground | 主操作（石墨深灰，深底白字） |
+| secondary / accent（及 *-foreground） | 次要面与高亮（中性灰） |
+| sidebar / sidebar-foreground | 侧栏底与文案 |
 | destructive / success / warning / info | 状态语义 |
 | model / injected（及 *-foreground） | 提示词：模型部分（蓝）/ 程序注入（绿） |
 | radius-sm/md/lg/xl | 圆角刻度 |

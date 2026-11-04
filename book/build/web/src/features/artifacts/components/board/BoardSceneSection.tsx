@@ -29,9 +29,10 @@ export function BoardSceneSection({
 
   return (
     <section
+      id={sceneId}
       aria-label={`${sceneId} 分镜`}
       className={cn(
-        "space-y-3 rounded-lg border border-border/80 bg-muted/20 p-3 sm:p-4 min-w-0 max-w-full overflow-hidden",
+        "scroll-mt-3 space-y-3 rounded-lg border border-border/80 bg-muted/20 p-3 sm:p-4 min-w-0 max-w-full overflow-hidden",
         isRevised && "scene-revised border-primary/40 bg-accent/10",
       )}
     >

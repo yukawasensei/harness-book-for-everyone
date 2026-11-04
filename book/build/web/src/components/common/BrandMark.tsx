@@ -2,13 +2,16 @@ import { Clapperboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** 文字型品牌标志：lucide 图标 + 织影 Reelloom。 */
-export function BrandMark({ className }: { className?: string }) {
+export function BrandMark({ className, size = "md" }: { className?: string; size?: "sm" | "md" }) {
+  const compact = size === "sm";
   return (
-    <div className={cn("flex items-center gap-2", className)}>
-      <Clapperboard className="text-primary size-5 shrink-0" aria-hidden="true" />
+    <div className={cn("flex items-center", compact ? "gap-1.5" : "gap-2", className)}>
+      <Clapperboard className={cn("text-primary shrink-0", compact ? "size-4" : "size-5")} aria-hidden="true" />
       <div className="flex flex-wrap items-baseline gap-2">
-        <span className="text-lg font-semibold tracking-tight">织影</span>
-        <span className="text-muted-foreground text-sm font-medium tracking-wide">Reelloom</span>
+        <span className={cn("font-semibold tracking-tight", compact ? "text-sm" : "text-lg")}>织影</span>
+        <span className={cn("text-muted-foreground font-medium tracking-wide", compact ? "text-xs" : "text-sm")}>
+          Reelloom
+        </span>
       </div>
     </div>
   );

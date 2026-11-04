@@ -83,7 +83,7 @@ export function ArtifactPreview({
             {!b[group].length && <p className="text-muted-foreground">无关键{label}</p>}
             <div className="grid gap-2">
               {b[group].map(entry => (
-                <article key={entry.id} className="setting-card">
+                <article key={entry.id} id={entry.id} className="setting-card">
                   <div className={cn("rounded-md border border-border/80 bg-card p-2.5 space-y-1", wrap)}>
                     <header className="flex items-start justify-between gap-2">
                       <span className={cn("font-bold text-foreground", wrap)}>{entry.name}</span>
@@ -122,6 +122,7 @@ export function ArtifactPreview({
       {script.scenes.map(scene => (
         <article
           key={scene.scene_id}
+          id={scene.scene_id}
           className={changed.has(scene.scene_id) ? "scene-card scene-revised" : "scene-card"}
         >
           <header>

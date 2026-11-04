@@ -38,9 +38,10 @@ export function BoardShotCard({
 
   return (
     <article
+      id={shot.shot_id}
       aria-label={`${shot.shot_id} 镜头卡`}
       className={cn(
-        "prompt-card rounded-lg border border-border/80 bg-card p-3.5 space-y-3 min-w-0 max-w-full overflow-hidden",
+        "prompt-card scroll-mt-3 rounded-lg border border-border/80 bg-card p-3.5 space-y-3 min-w-0 max-w-full overflow-hidden",
         isRevised && "scene-revised border-primary/40 bg-accent/15",
       )}
     >

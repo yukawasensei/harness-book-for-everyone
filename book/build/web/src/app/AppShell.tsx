@@ -1,8 +1,39 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Menu, PanelRight, PanelRightClose } from "lucide-react";
+import { Group, Panel, Separator, usePanelRef } from "react-resizable-panels";
+import { Menu, PanelLeft, PanelLeftClose, PanelRight, PanelRightClose } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+
+function PanelToggle({
+  collapsed,
+  expandLabel,
+  collapseLabel,
+  onToggle,
+  ExpandIcon,
+  CollapseIcon,
+}: {
+  collapsed: boolean;
+  expandLabel: string;
+  collapseLabel: string;
+  onToggle: () => void;
+  ExpandIcon: typeof PanelLeft;
+  CollapseIcon: typeof PanelLeftClose;
+}) {
+  const Icon = collapsed ? ExpandIcon : CollapseIcon;
+  return (
+    <Button
+      type="button"
+      size="icon"
+      variant="ghost"
+      className="size-7"
+      aria-label={collapsed ? expandLabel : collapseLabel}
+      onClick={onToggle}
+    >
+      <Icon className="size-3.5" />
+    </Button>
+  );
+}
 
 export function AppShell({
   header,
@@ -23,8 +54,11 @@ export function AppShell({
   artifactsOpen?: boolean;
   onArtifactsOpenChange?: (open: boolean) => void;
 }) {
+  const leftRef = usePanelRef();
+  const rightRef = usePanelRef();
   const [sessionsOpen, setSessionsOpen] = useState(false);
   const [uncontrolledArtifactsOpen, setUncontrolledArtifactsOpen] = useState(false);
+  const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
 
   const isArtifactsOpen = controlledArtifactsOpen !== undefined ? controlledArtifactsOpen : uncontrolledArtifactsOpen;
@@ -41,60 +75,112 @@ export function AppShell({
     }
   }, [hasProject, onArtifactsOpenChange]);
 
+  function toggleLeft() {
+    const panel = leftRef.current;
+    if (!panel) return;
+    if (panel.isCollapsed()) panel.expand();
+    else panel.collapse();
+  }
+
+  function toggleRight() {
+    const panel = rightRef.current;
+    if (!panel) return;
+    if (panel.isCollapsed()) panel.expand();
+    else panel.collapse();
+  }
+
   return (
     <div className={cn("bg-background flex h-dvh min-h-0 min-w-0 flex-col overflow-x-hidden", className)}>
-      {header}
+      <div className="border-border flex h-11 shrink-0 items-center gap-2 border-b px-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">{header}</div>
+        <div className="hidden shrink-0 items-center gap-0.5 lg:flex">
+          <PanelToggle
+            collapsed={leftCollapsed}
+            expandLabel="展开会话栏"
+            collapseLabel="收起会话栏"
+            onToggle={toggleLeft}
+            ExpandIcon={PanelLeft}
+            CollapseIcon={PanelLeftClose}
+          />
+          {hasProject && (
+            <PanelToggle
+              collapsed={rightCollapsed}
+              expandLabel="展开工作台"
+              collapseLabel="收起工作台"
+              onToggle={toggleRight}
+              ExpandIcon={PanelRight}
+              CollapseIcon={PanelRightClose}
+            />
+          )}
+        </div>
+      </div>
+
       <div className="border-border/80 flex items-center gap-2 border-b px-3 py-2 lg:hidden">
-        <Button type="button" size="sm" variant="outline" onClick={() => setSessionsOpen(true)} className="h-8 text-xs gap-1.5">
+        <Button type="button" size="sm" variant="outline" onClick={() => setSessionsOpen(true)} className="h-8 gap-1.5 text-xs">
           <Menu className="size-3.5" /> 会话
         </Button>
         <div className="flex-1" />
         {hasProject && (
-          <Button type="button" size="sm" variant="outline" onClick={() => setArtifactsOpen(true)} className="h-8 text-xs gap-1.5">
+          <Button type="button" size="sm" variant="outline" onClick={() => setArtifactsOpen(true)} className="h-8 gap-1.5 text-xs">
             <PanelRight className="size-3.5" /> 产物
           </Button>
         )}
       </div>
-      <div className="flex min-h-0 min-w-0 flex-1 overflow-x-hidden">
-        <aside className="border-border hidden w-64 shrink-0 overflow-hidden border-r lg:block xl:w-72" aria-label="会话列表">
-          {left}
-        </aside>
-        <main className="min-h-0 min-w-0 flex-1 overflow-hidden">{center}</main>
-        {hasProject && (
-          <aside
-            className={cn(
-              "border-border hidden shrink-0 overflow-hidden border-l lg:flex lg:flex-col transition-all",
-              rightCollapsed ? "w-12" : "w-[22rem] 2xl:w-[28rem]",
-            )}
-            aria-label="产物面板"
+
+      <div className="hidden min-h-0 min-w-0 flex-1 lg:flex">
+        <Group key={hasProject ? "with-workbench" : "chat-only"} id="studio-shell" className="h-full w-full" orientation="horizontal">
+          <Panel
+            id="sessions"
+            panelRef={leftRef}
+            collapsible
+            collapsedSize={0}
+            defaultSize={260}
+            minSize={180}
+            className="bg-sidebar text-sidebar-foreground"
+            onResize={() => setLeftCollapsed(leftRef.current?.isCollapsed() ?? false)}
           >
-            <div className="border-border flex items-center justify-end border-b px-2 py-1.5">
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="size-7"
-                aria-label={rightCollapsed ? "展开产物栏" : "收起产物栏"}
-                onClick={() => setRightCollapsed(value => !value)}
+            <aside className="h-full min-h-0 overflow-hidden" aria-label="会话列表">{left}</aside>
+          </Panel>
+          <Separator />
+          <Panel id="chat" minSize={320} className="min-h-0 min-w-0">
+            <main className="mx-auto flex h-full min-h-0 w-full max-w-[720px] flex-col overflow-hidden">
+              {center}
+            </main>
+          </Panel>
+          {hasProject && (
+            <>
+              <Separator />
+              <Panel
+                id="workbench"
+                panelRef={rightRef}
+                collapsible
+                collapsedSize={0}
+                defaultSize="45%"
+                minSize={360}
+                className="bg-background"
+                onResize={() => setRightCollapsed(rightRef.current?.isCollapsed() ?? false)}
               >
-                {rightCollapsed ? <PanelRight className="size-3.5" /> : <PanelRightClose className="size-3.5" />}
-              </Button>
-            </div>
-            {!rightCollapsed && <div className="min-h-0 flex-1 overflow-y-auto">{right}</div>}
-          </aside>
-        )}
+                <aside className="h-full min-h-0 overflow-y-auto" aria-label="工作台">{right}</aside>
+              </Panel>
+            </>
+          )}
+        </Group>
+      </div>
+
+      <div className="flex min-h-0 min-w-0 flex-1 overflow-x-hidden lg:hidden">
+        <main className="mx-auto flex h-full min-h-0 w-full max-w-[720px] flex-col overflow-hidden">{center}</main>
       </div>
 
       <Sheet open={sessionsOpen} onOpenChange={setSessionsOpen}>
-        <SheetContent side="left" className="flex w-[min(20rem,90vw)] flex-col p-0">
-          <SheetHeader className="px-4 py-3 border-b"><SheetTitle className="text-sm">会话</SheetTitle></SheetHeader>
+        <SheetContent side="left" className="bg-sidebar flex w-[min(20rem,90vw)] flex-col p-0">
+          <SheetHeader className="border-b px-4 py-3"><SheetTitle className="text-sm">会话</SheetTitle></SheetHeader>
           <div className="min-h-0 flex-1 overflow-hidden">{left}</div>
         </SheetContent>
       </Sheet>
       {hasProject && (
         <Sheet open={isArtifactsOpen} onOpenChange={setArtifactsOpen}>
           <SheetContent side="right" className="flex w-[min(28rem,95vw)] flex-col p-0">
-            <SheetHeader className="px-4 py-3 border-b"><SheetTitle className="text-sm">产物</SheetTitle></SheetHeader>
+            <SheetHeader className="border-b px-4 py-3"><SheetTitle className="text-sm">产物</SheetTitle></SheetHeader>
             <div className="min-h-0 flex-1 overflow-y-auto">{right}</div>
           </SheetContent>
         </Sheet>

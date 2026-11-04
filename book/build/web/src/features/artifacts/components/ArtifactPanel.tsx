@@ -3,12 +3,12 @@ import type { Stage } from "../../../../../src/contracts/index.js";
 import type { ProjectDetail, ServerConfig } from "../../../../../src/server/protocol.js";
 import { api } from "@/lib/api";
 import { ArtifactPreview } from "./ArtifactPreview";
+import { useScrollToAnchor } from "../hooks/use-scroll-to-anchor";
 import { ReviewPanel } from "./ReviewPanel";
 import { RatingDialog } from "./RatingDialog";
 import { MoreActionsMenu } from "./MoreActionsMenu";
 import { ArtifactStaleNotice } from "./ArtifactStaleNotice";
 import { BibleImpactNotice, ReworkDialog, type ReworkOperation } from "./ReworkPanel";
-import { StageNav, allStagesAdopted } from "./StageNav";
 import { VersionPicker } from "./VersionPicker";
 import { RunSummaryCard } from "./RunSummaryCard";
 import { ExpandedPreview } from "./ExpandedPreview";
@@ -17,14 +17,13 @@ import { artifactGuidance, readerMessage, stageNames, type LiveRow } from "../li
 import { downloadBoard } from "../lib/download-board";
 
 export function ArtifactPanel({
-  id, project, config, stage, onStageChange, version, onVersionChange,
-  rows, runningBusy, submitting, error, demo, onAction, onExecuteRun,
+  id, project, config, stage, version, onVersionChange,
+  rows, runningBusy, submitting, error, demo, onAction, onExecuteRun, anchor = null,
 }: {
   id: string;
   project: ProjectDetail | null;
   config: ServerConfig;
   stage: Stage;
-  onStageChange: (stage: Stage) => void;
   version: number | null;
   onVersionChange: (version: number | null) => void;
   rows: LiveRow[];
@@ -34,6 +33,7 @@ export function ArtifactPanel({
   demo: boolean;
   onAction: (operation: () => Promise<void>) => Promise<boolean>;
   onExecuteRun: (reviseFrom?: number, staging?: "resume" | "restart", confirmed?: boolean) => Promise<boolean>;
+  anchor?: string | null;
 }) {
   const preview = useArtifactPreview(id, project, stage, version, onVersionChange);
   const [ratingOpen, setRatingOpen] = useState(false);
@@ -45,6 +45,7 @@ export function ArtifactPanel({
   const guidance = artifactGuidance(stage, implemented, state?.adopted_version);
   const revision = version === null ? undefined : project?.version_metadata?.[stage]?.[version]?.revision;
   const busy = runningBusy || submitting;
+  useScrollToAnchor(anchor, Boolean(preview.visiblePreview && !preview.previewError));
 
   function openConfirm(operation: ReworkOperation, reviseFrom?: number) {
     preview.setConfirm({ operation, reviseFrom });
@@ -63,19 +64,7 @@ export function ArtifactPanel({
   const currentRating = version !== null && project ? project.ratings?.[stage]?.[version] : undefined;
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden" aria-label="阶段和产物">
-      <div className="border-border/80 border-b px-4 py-2.5">
-        <h2 className="text-sm font-semibold text-foreground">阶段与产物</h2>
-      </div>
-
-      <StageNav project={project} stage={stage} running={running} runnableStages={config.runnable_stages} onStageChange={onStageChange} />
-
-      {project && allStagesAdopted(project) && (
-        <p className="text-success border-border/60 bg-success/10 border-b px-4 py-1.5 text-xs font-medium" role="status">
-          全流程已完成 · 四阶段产物均已采用
-        </p>
-      )}
-
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" aria-label={`${stageNames[stage]}产物`}>
       <VersionPicker
         project={project} stage={stage} versions={preview.versions} version={version} state={state}
         canExpand={Boolean(preview.visiblePreview)} onVersionChange={onVersionChange} onExpand={() => preview.setExpanded(true)}
@@ -90,7 +79,7 @@ export function ArtifactPanel({
         }
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-3">
+      <div className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-3">
         <ArtifactStaleNotice isStale={isStale && stage !== "board"} />
         {!implemented && <p className="bg-warning/15 text-warning rounded-md px-3 py-2 text-xs">{stageNames[stage]}暂未开放运行。</p>}
         {project?.staging?.[stage] && (
@@ -101,7 +90,7 @@ export function ArtifactPanel({
         )}
         {project && <BibleImpactNotice project={project} stage={stage} />}
 
-        <div className="rounded-lg border border-border/80 bg-card p-3 shadow-2xs min-w-0 max-w-full overflow-x-hidden" aria-label="产物预览">
+        <div className="border-border/80 bg-card max-w-full min-w-0 overflow-x-hidden rounded-lg border p-3 shadow-2xs" aria-label="产物预览">
           {preview.previewError ? (
             <p className="text-destructive text-xs" role="alert">{preview.previewError}</p>
           ) : preview.visiblePreview ? (
@@ -137,7 +126,6 @@ export function ArtifactPanel({
           })}
           onRevise={() => {
             if (version === null) return;
-            // 审阅弹窗已一键开跑；已采用时带 confirmed，不再弹「确认运行」。有暂存仍需选继续/重开。
             if (project?.staging?.[stage]) {
               requestRun(version);
               return;
@@ -147,7 +135,6 @@ export function ArtifactPanel({
         />
 
         <RunSummaryCard project={project} stage={stage} running={running} implemented={implemented} rows={rows} />
-
         <p className="text-muted-foreground text-[11px] leading-relaxed">{guidance.footer}</p>
       </div>
 
