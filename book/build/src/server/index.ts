@@ -208,6 +208,11 @@ export function createLocalServer(options: ServerOptions) {
           runs.notify(id, threadId);
           return send(200, runs.detail(id));
         }
+        if (parts.length === 8 && parts[5] === "versions" && parts[7] === "impact" && method === "GET") {
+          if (stage !== "bible") throw new HttpError(400, "只有设定集支持版本影响分析");
+          if (!/^[1-9][0-9]*$/.test(parts[6]) || !Number.isSafeInteger(Number(parts[6]))) throw new HttpError(400, "版本号必须为正整数");
+          return send(200, validation(() => store.bibleImpact(id, Number(parts[6]))));
+        }
         if (parts.length === 8 && parts[5] === "versions" && parts[7] === "export" && method === "GET") {
           if (stage !== "board") throw new HttpError(400, "只有分镜板支持 Markdown 导出");
           if (!/^[1-9][0-9]*$/.test(parts[6]) || !Number.isSafeInteger(Number(parts[6]))) throw new HttpError(400, "版本号必须为正整数");

@@ -4,7 +4,21 @@ import {
   extractShortSummary,
   formatToolsSummary,
   buildStepGroupTitle,
+  TOOL_NAMES,
 } from "../src/features/chat/lib/tool-step-models.js";
+import { createStageTools } from "../../src/agent/session.js";
+import { STAGES } from "../../src/contracts/index.js";
+import { fixture } from "../../src/testing/fixtures.js";
+
+test("工具中文名仅覆盖实际挂载工具，分镜提交与删除命名统一", () => {
+  const f = fixture();
+  try {
+    const names = new Set(STAGES.flatMap(stage => createStageTools(f.store, f.project.id, stage).map(tool => tool.name)));
+    assert.deepEqual(Object.keys(TOOL_NAMES).sort(), [...names].sort());
+    assert.equal(TOOL_NAMES.write_scene_shots, "提交单场分镜");
+    assert.equal(TOOL_NAMES.remove_scene_shots, "删除单场分镜");
+  } finally { f.cleanup(); }
+});
 import {
   groupTranscriptItems,
   groupLiveRows,

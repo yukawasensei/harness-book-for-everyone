@@ -39,7 +39,7 @@ export function ProvenancePanel({
           待更新：采用版本的来源与当前上游不一致，或上游仍待更新。可查看旧稿；请重跑、按意见修改或确认仍然有效。
         </Alert>
       )}
-      <BibleImpactNotice project={project} stage={stage} />
+      <BibleImpactNotice key={`${stage}:${version}`} project={project} stage={stage} version={version} />
     </div>
   );
 }

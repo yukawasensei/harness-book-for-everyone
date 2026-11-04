@@ -38,6 +38,8 @@ export const endpoints = {
     abort: (id: string) => api(`/api/projects/${encodeURIComponent(id)}/abort`, {}),
     stageVersion: (id: string, stage: Stage, version: number, signal?: AbortSignal) =>
       api<unknown>(`/api/projects/${encodeURIComponent(id)}/stages/${stage}/versions/${version}`, undefined, signal),
+    bibleImpact: (id: string, version: number, signal?: AbortSignal) =>
+      api<NonNullable<ProjectDetail["bible_impact"]>>(`/api/projects/${encodeURIComponent(id)}/stages/bible/versions/${version}/impact`, undefined, signal),
     exportBoard: (id: string, version: number) =>
       apiText(`/api/projects/${encodeURIComponent(id)}/stages/board/versions/${version}/export?format=markdown`),
     run: (id: string, stage: Stage, body: unknown) =>

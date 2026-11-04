@@ -41,6 +41,22 @@ function event(source: EventConnection, id: number, data: ProjectEvent) {
   source.onmessage?.(new MessageEvent("message", { data: JSON.stringify(data), lastEventId: String(id) }));
 }
 
+test("主动关闭旧连接不报告断线；迟到的错误和消息均被忽略", () => {
+  const connections: Connection[] = [];
+  const source: EventConnection = {
+    onmessage: null, onerror: null,
+    close() { source.onerror?.(new Event("error")); },
+  };
+  const feed = connectProject("test-project", {
+    state: () => {}, event: () => {}, connection: value => connections.push(value), error: message => assert.fail(message),
+  }, { open: () => source, read: async () => snapshot() });
+  event(source, 1, { type: "project_state", project: snapshot() });
+  feed.close();
+  source.onerror?.(new Event("error"));
+  event(source, 2, { type: "project_state", project: snapshot() });
+  assert.deepEqual(connections, ["connecting", "live"]);
+});
+
 test("页面 SSE 出错后实际读取详情轮询；重连快照恢复实时状态并停止轮询；卸载关闭连接", async () => {
   const source: EventConnection = { onmessage: null, onerror: null, close: () => { closed = true; } };
   const connections: Connection[] = [], states: ProjectDetail[] = [];

@@ -334,15 +334,19 @@ export class ProjectStore {
     return project;
   }
 
-  bibleImpact(id: string) {
+  bibleImpact(id: string, bibleVersion?: number) {
     const project = this.load(id), current = project.stages.bible.adopted_version;
     const version = project.stages.board.versions.at(-1);
-    const source = version === undefined ? undefined : project.provenance?.board?.[version]?.based_on.bible;
-    if (current === null || source === undefined) return { unknown: true, from: null, to: current, changes: [], shots: [] };
-    const changes = compareBible(this.readVersion(id, "bible", source), this.readVersion(id, "bible", current));
+    if (bibleVersion !== undefined) this.readVersion(id, "bible", bibleVersion);
+    const target = bibleVersion ?? current;
+    const source = bibleVersion === undefined
+      ? version === undefined ? undefined : project.provenance?.board?.[version]?.based_on.bible
+      : project.version_metadata?.bible?.[bibleVersion]?.revision.revise_from ?? undefined;
+    if (target === null || source === undefined) return { unknown: true, from: null, to: target, changes: [], shots: [] };
+    const changes = compareBible(this.readVersion(id, "bible", source), this.readVersion(id, "bible", target));
     const ids = new Set(changes.map(c => c.id));
-    const shots = this.readVersion(id, "board", version!).shots.filter(s => [s.location_id, ...s.character_ids, ...s.prop_ids].some(i => ids.has(i))).map(s => s.shot_id);
-    return { unknown: false, from: source, to: current, changes, shots };
+    const shots = version === undefined ? [] : this.readVersion(id, "board", version).shots.filter(s => [s.location_id, ...s.character_ids, ...s.prop_ids].some(i => ids.has(i))).map(s => s.shot_id);
+    return { unknown: false, from: source, to: target, changes, shots };
   }
 
   reassembleReason(id: string): string | null {

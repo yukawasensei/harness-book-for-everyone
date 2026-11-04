@@ -96,6 +96,76 @@ async function subscribe(base: string, path: string) {
   return { frames, close: async () => { controller.abort(); await done; } };
 }
 
+test("SSE 大快照完整到达，缓冲背压不会关闭连接", async () => {
+  const f = await setup();
+  try {
+    const project = f.store.create("长项目标题".repeat(20_000));
+    const path = `/api/projects/${project.id}`;
+    const sse = await subscribe(f.base, path);
+    try {
+      const first = sse.frames[0].event;
+      assert.ok(first.type === "project_state");
+      assert.equal(first.project.title, project.title);
+      assert.equal((await f.post(`${path}/threads`, { title: "新会话" })).status, 201);
+      await eventually(async () => sse.frames.length, count => count === 2);
+    } finally { await sse.close(); }
+  } finally { await f.cleanup(); }
+});
+
+for (const stage of ["story", "bible"] as const) test(`${stage} 按意见修改 v2 保存真实来源，审阅和重载后仍保留`, async () => {
+  const f = await setup({ factory: createDemoSession });
+  try {
+    if (stage === "bible") {
+      for (const upstream of ["story", "script"] as const) {
+        f.store.writeDraft(f.project.id, upstream, sample(upstream));
+        f.store.adopt(f.project.id, upstream, 1);
+      }
+    }
+    f.store.writeDraft(f.project.id, stage, sample(stage));
+    const path = `${f.path}/stages/${stage}`;
+    assert.equal((await f.post(`${path}/request-changes`, { version: 1, note: "保留原稿，只调整主角外观或选择" })).status, 200);
+    assert.equal((await f.post(`${path}/run`, { revise_from: 1 })).status, 202);
+    const detail = await eventually(f.detail, p => !p.running && p.stages[stage].versions.length === 2);
+    const expected = { revise_from: 1, resubmitted: [], reused: [], removed: [] };
+    assert.deepEqual(detail.version_metadata?.[stage]?.[2]?.revision, expected);
+    assert.equal((await f.post(`${path}/request-changes`, { version: 2, note: "再调整" })).status, 200);
+    assert.deepEqual((await f.detail()).version_metadata?.[stage]?.[2]?.revision, expected);
+  } finally { await f.cleanup(); }
+});
+
+test("设定影响按所选改稿来源比较，无分镜板和生成分镜板后均显示 v1 → v2", async () => {
+  const f = await setup({ factory: createDemoSession });
+  try {
+    for (const stage of ["story", "script", "bible"] as const) {
+      f.store.writeDraft(f.project.id, stage, sample(stage));
+      if (stage !== "bible") f.store.adopt(f.project.id, stage, 1);
+    }
+    const path = `${f.path}/stages/bible`;
+    await f.post(`${path}/request-changes`, { version: 1, note: "把程禾外套改为深灰色" });
+    await f.post(`${path}/run`, { revise_from: 1 });
+    await eventually(f.detail, p => !p.running && p.stages.bible.versions.length === 2);
+    const impact = async (version: number) => {
+      const response = await f.get(`${path}/versions/${version}/impact`);
+      assert.equal(response.status, 200);
+      return response.json();
+    };
+    const expected = { unknown: false, from: 1, to: 2, changes: [{ id: "C01", name: "程禾", fields: ["appearance"] }], shots: [] };
+    assert.deepEqual(await impact(2), expected);
+    f.store.adopt(f.project.id, "bible", 2);
+    assert.deepEqual(await impact(2), expected);
+    const { assembleBoard, boardInput } = await import("./contracts/board.js");
+    const board = assembleBoard(boardInput(sample("board")), sample("script"), f.store.readVersion(f.project.id, "bible", 2));
+    f.store.writeDraft(f.project.id, "board", board);
+    assert.deepEqual(await impact(2), { ...expected, shots: board.shots.filter(s => s.character_ids.includes("C01")).map(s => s.shot_id) });
+    assert.deepEqual(await impact(1), { unknown: true, from: null, to: 1, changes: [], shots: [] });
+    // 非相邻版本必须按真实修改来源比较，不能使用“上一版”。
+    f.store.writeDraft(f.project.id, "bible", sample("bible"));
+    f.store.saveVersionMetadata(f.project.id, "bible", 3, { revision: { revise_from: 1, resubmitted: [], reused: [], removed: [] } });
+    assert.deepEqual(await impact(3), { unknown: false, from: 1, to: 3, changes: [], shots: [] });
+    assert.equal((await f.get(`${path}/versions/99/impact`)).status, 422);
+  } finally { await f.cleanup(); }
+});
+
 test("HTTP 建/列项目、详情与版本 API；只监听 loopback，不提供静态文件", async () => {
   const f = await setup();
   try {

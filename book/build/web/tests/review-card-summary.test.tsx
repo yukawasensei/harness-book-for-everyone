@@ -6,6 +6,7 @@ import { test } from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ReviewCard } from "../src/features/chat/components/ReviewCard.js";
+import { ReviewPanel } from "../src/features/artifacts/components/ReviewPanel.js";
 import { SceneChangeSummary } from "../src/features/artifacts/components/SceneChangeSummary.js";
 import {
   canCompareRevision,
@@ -25,6 +26,22 @@ test("改动摘要：故事/设定集首版与基于 vN", () => {
     reviewCardSummaryLines("bible", { revise_from: 2, resubmitted: [], reused: [], removed: [] }),
     ["基于 v2 修改"],
   );
+});
+
+for (const stage of ["story", "bible"] as const) test(`${stage} v2 交稿卡显示基于 v1 修改并可查看变更`, () => {
+  const html = renderToStaticMarkup(<ReviewCard stage={stage} version={2}
+    revision={{ revise_from: 1, resubmitted: [], reused: [], removed: [] }} onViewArtifact={() => {}} />);
+  assert.ok(html.includes("基于 v1 修改"));
+  assert.ok(html.includes("查看变更"));
+  assert.ok(!html.includes("首版"));
+});
+
+for (const stage of ["story", "bible"] as const) test(`${stage} 审阅区的整稿改稿来源不会误报没有条目变动`, () => {
+  const html = renderToStaticMarkup(<ReviewPanel stage={stage} version={2}
+    revision={{ revise_from: 1, resubmitted: [], reused: [], removed: [] }}
+    loaded busy={false} demo={false} runReason={null} error="" onReview={async () => true} onRevise={() => {}} />);
+  assert.match(html, /基于 v1 修改/);
+  assert.ok(!html.includes("没有条目变动"));
 });
 
 test("改动摘要：剧本/分镜板场号行来自 SceneChanges", () => {

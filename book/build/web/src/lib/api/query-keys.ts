@@ -6,6 +6,8 @@ export const queryKeys = {
   project: (id: string) => ["project", id] as const,
   timeline: (id: string, threadId = "main") => ["timeline", id, threadId] as const,
   threads: (id: string) => ["threads", id] as const,
+  bibleImpact: (id: string, version: number | null, boardVersion?: number, source?: number | null) =>
+    ["bible-impact", id, version, boardVersion, source] as const,
   stageVersion: (id: string, stage: Stage, version: number) =>
     ["stage-version", id, stage, version] as const,
 };

@@ -240,6 +240,11 @@ export class StageRuns {
       this.store.finishRunLock(id);
       this.active.delete(id);
       const versions = this.store.load(id).stages[run.info.stage].versions.filter(v => v > run.beforeVersion);
+      if (reviseFrom !== undefined && (run.info.stage === "story" || run.info.stage === "bible")) {
+        for (const version of versions) this.store.saveVersionMetadata(id, run.info.stage, version, {
+          revision: { revise_from: reviseFrom, resubmitted: [], reused: [], removed: [] },
+        });
+      }
       const interrupted = ["aborted", "interrupted"].includes(result.stop_reason);
       this.timeline.updateRun(id, run.info.id, {
         status: interrupted ? "interrupted" : result.stop_reason === "draft_written" ? "done" : "failed",

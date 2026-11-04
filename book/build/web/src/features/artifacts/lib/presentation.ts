@@ -2,7 +2,7 @@ import type { ProjectDetail, RunInfo, RunResult } from "../../../../../src/serve
 import type { SceneChanges, Stage } from "../../../../../src/contracts/index.js";
 import type { StageStatus, ReviewStatus } from "../../../../../src/workflow/index.js";
 import { translateValidationError, type ValidationContext } from "../../../lib/format/validation-errors.js";
-import { revisionChangeLines } from "./revision-summary.js";
+import { revisionChangeLines, reviewCardSummaryLines } from "./revision-summary.js";
 
 /** 与 chat 时间线条目结构对齐的最小只读形状（避免 artifacts→chat 深依赖）。 */
 export type LiveRow =
@@ -118,8 +118,9 @@ export function readerMessage(text: string): string {
       key => ({ ...stageLabels, ...reviewLabels } as Record<string, string>)[key.replace("status=", "")] ?? key);
 }
 
-export function revisionDescription(revision?: SceneChanges): string | null {
+export function revisionDescription(revision?: SceneChanges, stage?: Stage): string | null {
   if (!revision || revision.revise_from === null) return null;
+  if (stage === "story" || stage === "bible") return reviewCardSummaryLines(stage, revision).join("；");
   const lines = revisionChangeLines(revision);
   return `相对 v${revision.revise_from}：${lines.join("；") || "没有条目变动"}`;
 }

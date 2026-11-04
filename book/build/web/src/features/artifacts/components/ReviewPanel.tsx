@@ -44,7 +44,7 @@ function ReviewPanelOwned(props: ReviewPanelProps) {
 }
 
 function ReviewPanelView({
-  state, revision, version, busy, demo, error, programAssembled = false,
+  stage, state, revision, version, busy, demo, error, programAssembled = false,
   flow, showActions = true,
 }: ReviewPanelProps & { flow: ReviewFlow }) {
   const {
@@ -76,8 +76,8 @@ function ReviewPanelView({
         )}
       </div>
 
-      {revisionDescription(revision) && (
-        <p className="text-muted-foreground text-xs">{revisionDescription(revision)}</p>
+      {revisionDescription(revision, stage) && (
+        <p className="text-muted-foreground text-xs">{revisionDescription(revision, stage)}</p>
       )}
       {programAssembled ? (
         <p className="text-muted-foreground bg-muted/40 rounded px-2 py-1 text-xs">由程序拼装，未调用模型</p>

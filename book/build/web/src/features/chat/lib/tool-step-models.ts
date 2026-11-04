@@ -4,18 +4,8 @@ export const TOOL_NAMES: Record<string, string> = {
   write_scene: "提交单场剧本",
   remove_scene: "删除场次",
   write_scene_shots: "提交单场分镜",
-  remove_scene_shots: "删除分镜",
-  write_shot_prompt: "写入镜头提示词",
-  list_shots: "列出镜头",
-  read_shot: "读取镜头",
+  remove_scene_shots: "删除单场分镜",
   finalize_draft: "汇总草稿",
-  read_draft: "读取草稿",
-  list_artifacts: "查看产物清单",
-  inspect_artifacts: "检查产物",
-  update_bible: "更新设定集",
-  validate: "校验草稿",
-  save_draft: "保存草稿",
-  check_dependencies: "检查依赖工序",
 };
 
 const STAGE_LABELS: Record<string, string> = {
