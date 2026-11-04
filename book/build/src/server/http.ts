@@ -47,6 +47,7 @@ export async function body(request: IncomingMessage): Promise<Record<string, unk
 export function validation<T>(operation: () => T): T {
   try { return operation(); }
   catch (error) {
+    if (error instanceof HttpError) throw error;
     if (error instanceof Error && !("code" in error) && !(error instanceof SyntaxError)) {
       throw new HttpError(422, scrubSecrets(error.message));
     }

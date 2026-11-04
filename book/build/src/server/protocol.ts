@@ -19,6 +19,35 @@ export type TimelineItem = TimelineBase & (
 export interface TimelineResponse { items: TimelineItem[]; thread_id?: string }
 export type { ThreadSummary } from "../project/threads.js";
 export interface ThreadsResponse { threads: import("../project/threads.js").ThreadSummary[]; default_thread_id: string }
+/** id 是 sessions 文件名去掉 .jsonl；run_id 是可选的网页运行 ID，不能互换。 */
+export interface RunRecordSummary {
+  id: string;
+  run_id?: string;
+  thread_id?: string;
+  stage: Stage | null;
+  started_at: string;
+  duration_ms: number | null;
+  stop_reason: string | null;
+  turns: number | null;
+  has_errors: boolean;
+  /** 扫描未覆盖全文件时，摘要可能不完整。null 表示未知，不补成 0。 */
+  scan_truncated: boolean;
+}
+export interface RunRecordsResponse { records: RunRecordSummary[]; truncated: boolean }
+export interface RunRecordEvent {
+  line: number;
+  event?: Record<string, unknown>;
+  error?: "invalid_json" | "invalid_event" | "line_too_large";
+  original_bytes?: number;
+  /** JSON Pointer；字符串长度以 UTF-16 code units 计，容器以元素/属性数计。 */
+  truncations?: { path: string; original_length: number; unit: "utf16" | "items" | "properties" | "depth" }[];
+}
+export interface RunRecordResponse {
+  id: string;
+  events: RunRecordEvent[];
+  truncated: boolean;
+  limits: { field_chars: number; line_bytes: number; scan_bytes: number; response_bytes: number; events: number; depth: number; container_items: number };
+}
 export type MessageAction = "revise" | "run" | "none";
 export interface MessageResponse { action: MessageAction; item: TimelineItem; run?: RunInfo }
 

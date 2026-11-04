@@ -3,6 +3,7 @@ import { ProjectFormatUnsupported } from "../project/format.js";
 import { authenticate, hostingFromEnv, publicData, TenantQuota, validateHosting, type HostingOptions } from "./hosting.js";
 import { createServer } from "node:http";
 import { ProjectStore } from "../project/store.js";
+import { RunRecords } from "../project/run-records.js";
 import { parseStage } from "../contracts/index.js";
 import { STAGE_PROMPTS } from "../agent/prompts.js";
 import type { Stage } from "../contracts/index.js";
@@ -91,6 +92,11 @@ export function createLocalServer(options: ServerOptions) {
       catch (error) {
         if (error instanceof Error && error.message.startsWith("项目不存在：")) throw new HttpError(404, hosted ? "项目不存在" : error.message);
         throw error;
+      }
+      if (parts[3] === "run-records" && method === "GET") {
+        const records = new RunRecords(store, sanitize);
+        if (parts.length === 4) return send(200, validation(() => records.list(id)));
+        if (parts.length === 5) return send(200, validation(() => records.read(id, parts[4])));
       }
       const threadFor = (value: unknown) => {
         if (value !== undefined && typeof value !== "string") throw new HttpError(400, "会话 ID 必须为文本");
