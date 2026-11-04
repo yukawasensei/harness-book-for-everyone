@@ -1,3 +1,4 @@
+import { DEFAULT_THREAD_ID } from "../project/threads.js";
 import { randomUUID } from "node:crypto";
 import { STAGES } from "../contracts/index.js";
 import type { ProjectStore } from "../project/store.js";
@@ -72,14 +73,14 @@ export class ProjectTimeline {
     return items.sort((a, b) => a.at.localeCompare(b.at));
   }
 
-  private entries(id: string): TimelineItem[] {
+  private entries(id: string, threadId = DEFAULT_THREAD_ID): TimelineItem[] {
     const folded = new Map<string, TimelineItem>();
-    for (const item of this.store.readConversation(id) ?? this.legacy(id)) folded.set(item.id, item);
+    for (const item of this.store.threads.read(id, threadId) ?? (threadId === DEFAULT_THREAD_ID ? this.legacy(id) : [])) folded.set(item.id, { ...item, thread_id: threadId });
     return [...folded.values()];
   }
 
-  read(id: string): TimelineItem[] {
-    const items = this.entries(id);
+  read(id: string, threadId = DEFAULT_THREAD_ID): TimelineItem[] {
+    const items = this.entries(id, threadId);
     if (items.some(item => item.kind === "run")) {
       const sessions = this.store.readSessions(id);
       for (const item of items) if (item.kind === "run") {
@@ -90,30 +91,38 @@ export class ProjectTimeline {
     return this.clean(items) as TimelineItem[];
   }
 
-  add(id: string, input: NewItem): TimelineItem {
-    const item = { ...input, id: randomUUID(), at: new Date().toISOString() } as TimelineItem;
-    this.write(id, item);
+  add(id: string, input: NewItem, threadId = DEFAULT_THREAD_ID): TimelineItem {
+    const item = { ...input, thread_id: threadId, id: randomUUID(), at: new Date().toISOString() } as TimelineItem;
+    this.write(id, item, threadId);
     return this.clean(item) as TimelineItem;
   }
 
-  updateRun(id: string, runId: string, fields: Partial<Extract<TimelineItem, { kind: "run" }>>) {
-    const item = this.entries(id).find(item => item.kind === "run" && item.run_id === runId);
+  updateRun(id: string, runId: string, fields: Partial<Extract<TimelineItem, { kind: "run" }>>, threadId = DEFAULT_THREAD_ID) {
+    const item = this.entries(id, threadId).find(item => item.kind === "run" && item.run_id === runId);
     if (!item || item.kind !== "run") return;
-    this.write(id, { ...item, ...fields, kind: "run", id: item.id, run_id: runId });
+    this.write(id, { ...item, ...fields, kind: "run", id: item.id, run_id: runId }, threadId);
   }
 
-  private write(id: string, item: TimelineItem) {
-    const seed = this.store.readConversation(id) === null ? this.legacy(id) : [];
-    this.store.appendConversation(id, [...seed, item]);
-    this.events.publish(id, { type: "timeline_item", item: this.clean(item) as TimelineItem });
+  /** 在项目状态变动前固定旧项目的合成时间线，始终写入新文件。 */
+  prepare(id: string, threadId = DEFAULT_THREAD_ID) {
+    if (this.store.threads.read(id, threadId) === null) {
+      this.store.threads.append(id, threadId, threadId === DEFAULT_THREAD_ID ? this.legacy(id) : []);
+    }
+  }
+
+  private write(id: string, item: TimelineItem, threadId: string) {
+    this.prepare(id, threadId);
+    this.store.threads.append(id, threadId, [item]);
+    this.events.publish(id, { type: "timeline_item", thread_id: threadId, item: this.clean(item) as TimelineItem });
   }
 
   recover() {
     for (const project of this.store.list()) {
-      if (this.store.readConversation(project.id) === null) continue;
-      for (const item of this.entries(project.id)) if (item.kind === "run" && item.status === "running") {
-        this.updateRun(project.id, item.run_id, { status: "interrupted", stop_reason: "interrupted" });
-        this.add(project.id, { kind: "assistant_note", text: "服务重启，上次运行已中断，请重新发消息或从暂存继续。" });
+      for (const thread of this.store.threads.list(project.id)) {
+        for (const item of this.entries(project.id, thread.id)) if (item.kind === "run" && item.status === "running") {
+          this.updateRun(project.id, item.run_id, { status: "interrupted", stop_reason: "interrupted" }, thread.id);
+          this.add(project.id, { kind: "assistant_note", text: "服务重启，上次运行已中断，请重新发消息或从暂存继续。" }, thread.id);
+        }
       }
     }
   }

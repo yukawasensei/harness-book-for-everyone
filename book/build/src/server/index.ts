@@ -1,3 +1,4 @@
+import { DEFAULT_THREAD_ID } from "../project/threads.js";
 import { ProjectFormatUnsupported } from "../project/format.js";
 import { authenticate, hostingFromEnv, publicData, TenantQuota, validateHosting, type HostingOptions } from "./hosting.js";
 import { createServer } from "node:http";
@@ -91,13 +92,39 @@ export function createLocalServer(options: ServerOptions) {
         if (error instanceof Error && error.message.startsWith("项目不存在：")) throw new HttpError(404, hosted ? "项目不存在" : error.message);
         throw error;
       }
+      const threadFor = (value: unknown) => {
+        if (value !== undefined && typeof value !== "string") throw new HttpError(400, "会话 ID 必须为文本");
+        return validation(() => store.threads.get(id, value as string | undefined)).id;
+      };
+      if (parts[3] === "threads") {
+        if (parts.length === 4 && method === "GET") return send(200, { threads: store.threads.list(id), default_thread_id: DEFAULT_THREAD_ID });
+        if (parts.length === 4 && method === "POST") {
+          const input = await body(request);
+          if (input.title !== undefined && typeof input.title !== "string") throw new HttpError(400, "会话标题必须为文本");
+          const thread = validation(() => store.threads.create(id, input.title as string | undefined));
+          runs.notify(id, thread.id); return send(201, thread);
+        }
+        if (parts.length === 5 && method === "PATCH") {
+          const input = await body(request);
+          if (typeof input.title !== "string") throw new HttpError(400, "会话标题必须为文本");
+          const thread = validation(() => store.threads.rename(id, parts[4], input.title as string));
+          runs.notify(id, thread.id); return send(200, thread);
+        }
+        if (parts.length === 6 && parts[5] === "timeline" && method === "GET") {
+          const threadId = threadFor(parts[4]);
+          return send(200, { items: runs.timeline.read(id, threadId), thread_id: threadId });
+        }
+      }
       if (parts.length === 4 && parts[3] === "ratings" && method === "GET") return send(200, store.exportRatings(id));
       if (parts.length === 3 && method === "GET") return send(200, runs.detail(id));
-      if (parts.length === 4 && parts[3] === "timeline" && method === "GET") return send(200, { items: runs.timeline.read(id) });
+      if (parts.length === 4 && parts[3] === "timeline" && method === "GET") {
+        const threadId = threadFor(url.searchParams.get("thread_id") ?? undefined);
+        return send(200, { items: runs.timeline.read(id, threadId), thread_id: threadId });
+      }
       if (parts.length === 4 && parts[3] === "messages" && method === "POST") {
         const input = await body(request);
         if (typeof input.text !== "string" || !input.text.trim() || input.text.length > 8000) throw new HttpError(400, "消息需为 1–8000 字文本");
-        return send(200, await runs.message(id, input.text.trim()));
+        return send(200, await runs.message(id, input.text.trim(), threadFor(input.thread_id)));
       }
       if (parts.length === 4 && parts[3] === "events" && method === "GET") {
         events.connect(id, response, { type: "project_state", project: runs.detail(id) });
@@ -124,11 +151,13 @@ export function createLocalServer(options: ServerOptions) {
             throw new HttpError(400, "revise_from 必须为正整数版本号");
           }
           if (input.staging !== undefined && input.staging !== "resume" && input.staging !== "restart") throw new HttpError(400, "暂存选择必须是 resume 或 restart");
-          return send(202, await runs.start(id, stage, instructions, reviseFrom as number | undefined, { confirmed: input.confirmed === true, staging: input.staging as "resume" | "restart" | undefined }));
+          return send(202, await runs.start(id, stage, instructions, reviseFrom as number | undefined, { confirmed: input.confirmed === true, staging: input.staging as "resume" | "restart" | undefined, threadId: threadFor(input.thread_id) }));
         }
         if (parts.length === 6 && ["confirm-valid", "reassemble"].includes(parts[5]) && method === "POST") {
           const input = await body(request); runs.assertIdle(id);
-          const legacy = store.readConversation(id) === null ? runs.timeline.read(id) : null;
+          const threadId = threadFor(input.thread_id);
+          runs.timeline.prepare(id);
+          runs.timeline.prepare(id, threadId);
           let reassembled: number | undefined;
           validation(() => {
             if (parts[5] === "reassemble") {
@@ -139,9 +168,8 @@ export function createLocalServer(options: ServerOptions) {
               store.confirmValid(id, stage, input.reason, input.confirmed === true);
             }
           });
-          if (legacy !== null) store.appendConversation(id, legacy);
-          if (reassembled !== undefined) runs.timeline.add(id, { kind: "review_request", stage: "board", version: reassembled });
-          runs.notify(id); return send(200, runs.detail(id));
+          if (reassembled !== undefined) runs.timeline.add(id, { kind: "review_request", stage: "board", version: reassembled }, threadId);
+          runs.notify(id, threadId); return send(200, runs.detail(id));
         }
         if (parts.length === 6 && ["adopt", "discard", "request-changes"].includes(parts[5]) && method === "POST") {
           const input = await body(request);
@@ -156,21 +184,22 @@ export function createLocalServer(options: ServerOptions) {
           const firstAdoption = previous.adopted_version === null;
           const wasAdopted = previous.adopted_version === input.version && previous.status === "adopted";
           // 先持久化旧项目的最小时间线，避免审阅后合成重复的决定。
-          const legacy = store.readConversation(id) === null ? runs.timeline.read(id) : null;
+          const threadId = threadFor(input.thread_id);
+          runs.timeline.prepare(id);
+          runs.timeline.prepare(id, threadId);
           validation(() => {
             const version = input.version as number;
             if (parts[5] === "adopt") store.adopt(id, stage, version, input.confirmed === true);
             else if (parts[5] === "discard") store.discard(id, stage, version, note as string | undefined);
             else store.requestChanges(id, stage, version, note as string);
           });
-          if (legacy !== null) store.appendConversation(id, legacy);
           if (parts[5] !== "adopt" || !wasAdopted) runs.timeline.add(id, {
             kind: "review_decision", stage, version: input.version as number,
             decision: parts[5] === "adopt" ? "adopted" : parts[5] === "discard" ? "discarded" : "changes_requested",
             ...(typeof note === "string" ? { note } : {}),
-          });
-          if (parts[5] === "adopt" && firstAdoption) await runs.autoAdvance(id, stage);
-          runs.notify(id);
+          }, threadId);
+          if (parts[5] === "adopt" && firstAdoption) await runs.autoAdvance(id, stage, threadId);
+          runs.notify(id, threadId);
           return send(200, runs.detail(id));
         }
         if (parts.length === 8 && parts[5] === "versions" && parts[7] === "export" && method === "GET") {

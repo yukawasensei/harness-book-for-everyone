@@ -395,7 +395,7 @@ test("时间线重启可读，run从会话还原有序文本及中文工具结�
   const output = JSON.stringify(run.transcript);
   assert.ok(!output.includes("/srv/") && !output.includes("private") && !output.includes("C:"));
   assert.ok(!output.includes(stagePrompt("story")) && !output.includes("用户提示不应"));
-  const log = readFileSync(join(f.store.projectDir(f.project.id), "conversation.jsonl"), "utf8");
+  const log = readFileSync(join(f.store.projectDir(f.project.id), "threads", "main.jsonl"), "utf8");
   assert.ok(log.includes('"status":"running"') && log.includes('"status":"done"'));
   assert.equal(before.filter(i => i.kind === "run").length, 1);
   await f.restart(); assert.deepEqual(await f.timeline(), before);

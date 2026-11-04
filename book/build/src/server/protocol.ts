@@ -7,7 +7,7 @@ import type { ProjectStore } from "../project/store.js";
 export type TranscriptItem =
   | { type: "text"; text: string }
   | { type: "tool"; name: string; label: string; args_summary: string; ok: boolean; error?: string };
-interface TimelineBase { id: string; at: string }
+interface TimelineBase { id: string; at: string; thread_id?: string }
 export type TimelineItem = TimelineBase & (
   | { kind: "user_message"; text: string }
   | { kind: "assistant_note"; text: string }
@@ -15,11 +15,14 @@ export type TimelineItem = TimelineBase & (
   | { kind: "review_request"; stage: Stage; version: number }
   | { kind: "review_decision"; stage: Stage; version: number; decision: "adopted" | "discarded" | "changes_requested"; note?: string }
 );
-export interface TimelineResponse { items: TimelineItem[] }
+export interface TimelineResponse { items: TimelineItem[]; thread_id?: string }
+export type { ThreadSummary } from "../project/threads.js";
+export interface ThreadsResponse { threads: import("../project/threads.js").ThreadSummary[]; default_thread_id: string }
 export type MessageAction = "revise" | "run" | "none";
 export interface MessageResponse { action: MessageAction; item: TimelineItem; run?: RunInfo }
 
 export interface RunInfo {
+  thread_id?: string;
   id: string;
   stage: Stage;
   started_at: string;
@@ -51,9 +54,9 @@ type SessionEvent = (
   | { type: "tool_execution_update"; toolCallId: string; toolName: string; partialResult: unknown }
   | { type: "tool_execution_end"; toolCallId: string; toolName: string; result: unknown; isError: boolean }
 ) & { stage: Stage; run_id: string };
-export type ProjectEvent = SessionEvent
+export type ProjectEvent = (SessionEvent
   | { type: "timeline_item"; item: TimelineItem }
   | { type: "staging_restored"; stage: Stage; run_id: string; ids: string[]; unit: "场" | "镜" }
   | { type: "project_state"; project: ProjectDetail }
   | { type: "run_started"; run: RunInfo }
-  | { type: "run_ended"; run: RunResult };
+  | { type: "run_ended"; run: RunResult }) & { thread_id?: string };

@@ -1,3 +1,4 @@
+import { ProjectThreads } from "./threads.js";
 import { PROJECT_FORMAT, ProjectFormatUnsupported, validateProjectFormat } from "./format.js";
 import { assertId, containedPath, tenantRoot } from "./paths.js";
 import { validateRating, SCORE_LABELS, type Ratings, type Dimension } from "./ratings.js";
@@ -24,6 +25,7 @@ export interface Project {
 /** 单进程本地存储；支持业务暂存与残留运行恢复，不提供跨文件事务；hosted 实例固定一个租户。 */
 export class ProjectStore {
   readonly root: string;
+  readonly threads = new ProjectThreads(id => { this.load(id); return this.projectDir(id); }, id => this.readConversation(id));
   constructor(private packageRoot: string, readonly userId?: string) {
     const projects = resolve(packageRoot, "projects");
     if (userId !== undefined) assertId(userId);
@@ -46,6 +48,7 @@ export class ProjectStore {
     const project: Project = { format_version: PROJECT_FORMAT, id: randomUUID(), title: title.trim(), stages: initialWorkflow() };
     mkdirSync(this.projectDir(project.id), { recursive: true });
     this.save(project);
+    this.threads.initialize(project.id);
     return project;
   }
 
@@ -140,6 +143,7 @@ export class ProjectStore {
       const at = this.lastLogTimestamp(id, file);
       if (at !== undefined && Number.isFinite(Date.parse(at))) latest = Math.max(latest, Date.parse(at));
     }
+    for (const thread of this.threads.list(id)) latest = Math.max(latest, Date.parse(thread.updated_at));
     for (const stage of STAGES) {
       for (const version of project.stages[stage].versions) {
         latest = Math.max(latest, Date.parse(this.versionTimestamp(id, stage, version)));
