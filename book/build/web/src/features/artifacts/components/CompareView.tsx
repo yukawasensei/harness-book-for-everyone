@@ -71,15 +71,15 @@ export function CompareView({
   return (
     <div className="space-y-2" aria-label="版本对比">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           v{baseVersion} → v{version} · 格式化 JSON 按行对比
         </p>
-        <label className="text-muted-foreground flex items-center gap-2 text-[11px]">
+        <label className="text-muted-foreground flex items-center gap-2 text-xs">
           <Switch checked={onlyChanged} onCheckedChange={setOnlyChanged} aria-label="只看变化" />
           只看变化
         </label>
       </div>
-      <div className="border-border max-h-[min(70vh,40rem)] overflow-auto rounded-md border font-mono text-[11px] leading-relaxed">
+      <div className="border-border max-h-[min(70vh,40rem)] overflow-auto rounded-md border font-mono text-xs leading-relaxed">
         {lines.length === 0 ? (
           <p className="text-muted-foreground p-3 text-xs">没有差异。</p>
         ) : (

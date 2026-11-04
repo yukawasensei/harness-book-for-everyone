@@ -159,9 +159,8 @@ export function ArtifactPanel({
         />
 
         <RunSummaryCard project={project} stage={stage} running={project?.running} implemented={implemented} rows={rows} />
-        <p className="text-muted-foreground text-[11px] leading-relaxed">{guidance.footer}</p>
+        <p className="text-muted-foreground text-xs leading-relaxed">{guidance.footer}</p>
       </div>
-
       {preview.confirm && (
         <ReworkDialog
           key={`${stage}:${preview.confirm.operation}`} operation={preview.confirm.operation}

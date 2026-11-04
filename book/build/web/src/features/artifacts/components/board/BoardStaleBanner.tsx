@@ -22,7 +22,7 @@ export function BoardStaleBanner({
         <AlertTitle className="text-foreground">
           设定集已更新（如修改了角色或场景外观），当前分镜板使用的是旧外观描述。
         </AlertTitle>
-        <AlertDescription className="text-muted-foreground text-[11px] leading-relaxed">
+        <AlertDescription className="text-muted-foreground text-xs leading-relaxed">
           保留各镜头的景别、动作与镜头描写，由程序直接代入最新设定集外观生成新版本。此步不调用 AI，生成后仍需你采用确认。
         </AlertDescription>
       </div>

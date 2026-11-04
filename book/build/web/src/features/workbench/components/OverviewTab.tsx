@@ -80,14 +80,14 @@ export function OverviewTab({
               >
                 <Card
                   className={cn(
-                    "border-border/80 gap-0 rounded-lg py-0 shadow-xs transition-colors hover:bg-accent/40",
-                    isNext && "ring-primary/40 ring-1",
+                    "border-border/70 gap-0 rounded-lg py-0 shadow-xs transition-colors hover:bg-accent/30 hover:border-border",
+                    isNext && "ring-primary/30 ring-1 border-primary/40",
                   )}
                 >
-                  <CardContent className="flex flex-col gap-1.5 p-3">
+                  <CardContent className="flex flex-col gap-1 p-2.5">
                     <div className="flex items-center gap-2">
-                      <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />
-                      <span className="text-foreground text-sm font-medium">
+                      <Icon className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
+                      <span className="text-foreground text-ui font-medium">
                         {index + 1}. {label}
                       </span>
                       <StatusIndicator
@@ -95,20 +95,20 @@ export function OverviewTab({
                         className="ml-auto"
                       />
                     </div>
-                    <dl className="text-muted-foreground grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
+                    <dl className="text-muted-foreground grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
                       <div className="flex gap-1">
                         <dt>当前采用</dt>
-                        <dd className="text-foreground">{adopted != null ? `v${adopted}` : "无"}</dd>
+                        <dd className="text-foreground font-mono">{adopted != null ? `v${adopted}` : "无"}</dd>
                       </div>
                       <div className="flex gap-1">
                         <dt>待审</dt>
-                        <dd className="text-foreground">{pending}</dd>
+                        <dd className="text-foreground font-mono">{pending}</dd>
                       </div>
                     </dl>
                     {hint ? (
-                      <p className="text-primary text-[11px]">{hint}</p>
+                      <p className="text-primary text-xs font-medium">{hint}</p>
                     ) : (
-                      <p className="text-muted-foreground/80 text-[11px]">打开{stageNames[stage]}标签</p>
+                      <p className="text-muted-foreground/70 text-xs">打开{stageNames[stage]}标签</p>
                     )}
                   </CardContent>
                 </Card>

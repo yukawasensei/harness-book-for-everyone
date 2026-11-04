@@ -51,7 +51,7 @@ function ClosableTabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="closable-tabs-trigger"
       className={cn(
-        "group ring-offset-background focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground inline-flex max-w-[12rem] shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:shadow-xs",
+        "group ring-offset-background focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground inline-flex h-7 max-w-[12rem] shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-ui font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:shadow-xs",
         "data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-accent/60 data-[state=inactive]:hover:text-foreground",
         className,
       )}

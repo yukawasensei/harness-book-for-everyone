@@ -19,9 +19,11 @@ export function SessionList({ projects, selectedId, selectedThreadId, threadsByP
   const groups = filterProjectThreads(projects, threadsByProject, search);
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden">
-      <div className="border-border/80 space-y-2 border-b px-3 py-2.5">
-        <Button size="sm" onClick={onCreate} disabled={creating} className="w-full"><Plus />新建项目</Button>
-        <Input aria-label="搜索项目与会话" placeholder="搜索项目与会话" value={search} onChange={event => onSearchChange(event.target.value)} className="h-8 text-xs" />
+      <div className="border-border/70 space-y-2 border-b px-3 py-2.5">
+        <Button variant="outline" size="sm" onClick={onCreate} disabled={creating} className="w-full h-8 justify-center gap-1.5 text-xs font-medium border-border/70 hover:bg-accent/60 text-foreground shadow-none">
+          <Plus className="size-3.5" />新建项目
+        </Button>
+        <Input aria-label="搜索项目与会话" placeholder="搜索项目与会话" value={search} onChange={event => onSearchChange(event.target.value)} className="h-7 text-xs bg-muted/40 border-border/60 placeholder:text-muted-foreground/70" />
       </div>
       <ScrollArea className="min-h-0 min-w-0 flex-1">
         <ul className="min-w-0 space-y-1 overflow-x-hidden p-2" aria-label="项目列表">

@@ -74,15 +74,16 @@ export function ArtifactTree({
 
   if (collapsed) {
     return (
-      <div className="flex h-full flex-col items-center py-2">
+      <div className="flex h-full flex-col items-center py-2 bg-card/20">
         <Button
           type="button"
           size="icon"
           variant="ghost"
           aria-label="展开文件树"
           onClick={() => onCollapsedChange(false)}
+          className="size-7"
         >
-          <PanelLeftOpen />
+          <PanelLeftOpen className="size-3.5" />
         </Button>
       </div>
     );
@@ -90,13 +91,13 @@ export function ArtifactTree({
 
   return (
     <div className="flex h-full min-h-0 flex-col" aria-label="产物文件树面板">
-      <div className="flex items-center gap-1 border-b border-border px-2 py-1.5">
+      <div className="flex h-9 items-center gap-1.5 border-b border-border/70 bg-card/30 px-2">
         <Input
           value={query}
           onChange={event => setQuery(event.target.value)}
           placeholder="筛选文件"
           aria-label="筛选文件"
-          className="flex-1"
+          className="h-7 text-xs bg-muted/40 border-border/60 flex-1 placeholder:text-muted-foreground/70"
         />
         <Button
           type="button"
@@ -104,8 +105,9 @@ export function ArtifactTree({
           variant="ghost"
           aria-label="收起文件树"
           onClick={() => onCollapsedChange(true)}
+          className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
         >
-          <PanelLeftClose />
+          <PanelLeftClose className="size-3.5" />
         </Button>
       </div>
       {runsOpen && runs.error && <Alert variant="destructive">运行记录读取失败：{runs.error.message}</Alert>}

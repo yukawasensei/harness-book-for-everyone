@@ -55,13 +55,13 @@ export function PromptPreview({
                 <header className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <h3 className="font-bold text-sm text-foreground">{item.shot_id}</h3>
-                    {changed.has(item.scene_id) && <Badge variant="secondary" className="text-[10px]">本版重交</Badge>}
+                    {changed.has(item.scene_id) && <Badge variant="secondary" className="text-2xs">本版重交</Badge>}
                   </div>
                   <Button
                     type="button"
                     size="sm"
                     variant="ghost"
-                    className="h-7 gap-1 px-2 text-[11px]"
+                    className="h-7 gap-1 px-2 text-xs"
                     aria-label={`复制 ${item.shot_id} 完整提示词`}
                     onClick={() => void copyPrompt(item.shot_id, item.final_prompt)}
                   >
@@ -69,12 +69,12 @@ export function PromptPreview({
                     <span>{isCopied ? "已复制" : "复制完整提示词"}</span>
                   </Button>
                 </header>
-                <section aria-label="模型写的部分" className="prompt-model rounded-md border border-model/30 bg-model/5 p-2.5 space-y-1">
-                  <h4 className="text-model text-[11px] font-semibold">模型写的部分</h4>
+                <section aria-label="模型写的部分" className="prompt-model rounded-md border border-model/25 bg-model/[0.04] p-2.5 space-y-1">
+                  <h4 className="text-model text-xs font-semibold">模型写的部分</h4>
                   <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words">[镜头] {item.shot_part}</p>
                 </section>
-                <section aria-label="程序注入的部分" className="prompt-injected rounded-md border border-injected/30 bg-injected/5 p-2.5 space-y-1">
-                  <h4 className="text-injected text-[11px] font-semibold">程序注入的部分</h4>
+                <section aria-label="程序注入的部分" className="prompt-injected rounded-md border border-injected/25 bg-injected/[0.04] p-2.5 space-y-1">
+                  <h4 className="text-injected text-xs font-semibold">程序注入的部分</h4>
                   <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words">{injectedPart}</p>
                 </section>
               </div>

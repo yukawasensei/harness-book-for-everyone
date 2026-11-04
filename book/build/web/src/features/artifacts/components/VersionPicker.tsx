@@ -57,7 +57,7 @@ export function VersionPicker({
           return (
             <DropdownMenuItem key={v} onClick={() => onVersionChange(v)} className="justify-between text-xs">
               <span className={v === version ? "font-semibold" : undefined}>v{v} · {reviewLabels[vStatus]}</span>
-              {state?.adopted_version === v && <span className="text-primary text-[10px]">采用中</span>}
+              {state?.adopted_version === v && <span className="text-primary text-2xs">采用中</span>}
             </DropdownMenuItem>
           );
         })}
@@ -75,7 +75,7 @@ export function VersionPicker({
         <div className="flex items-center gap-2">
           {select}
           {isAdopted && (
-            <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-[10px]">
+            <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-2xs">
               当前采用
             </Badge>
           )}
@@ -83,7 +83,7 @@ export function VersionPicker({
         {extraActions ? <div className="flex items-center gap-1.5">{extraActions}</div> : null}
       </div>
       {basisText && (
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span>{basisText}</span>
           {state?.adopted_version != null && !isAdopted && <span>· 当前采用：v{state.adopted_version}</span>}
         </div>
@@ -91,7 +91,7 @@ export function VersionPicker({
       {confirmation && (
         <div className="border-border/80 bg-muted/40 space-y-0.5 rounded-md border p-2 text-xs">
           <p className="text-foreground">有效理由：{confirmation.reason}</p>
-          <p className="text-muted-foreground text-[11px]">
+          <p className="text-muted-foreground text-xs">
             确认时间：<time dateTime={confirmation.at}>{formatLocalDateTime(confirmation.at)}</time>
           </p>
         </div>

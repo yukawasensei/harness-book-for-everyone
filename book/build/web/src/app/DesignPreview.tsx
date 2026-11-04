@@ -33,7 +33,7 @@ function Prim({ zh, en, solid }: { zh: string; en: string; solid?: boolean }) {
   return (
     <span className="inline-flex items-baseline gap-0.5">
       {zh}
-      <span className={`font-mono text-[10px] font-normal ${solid ? "text-destructive-foreground/80" : "text-muted-foreground"}`}>({en})</span>
+      <span className={`font-mono text-2xs font-normal ${solid ? "text-destructive-foreground/80" : "text-muted-foreground"}`}>({en})</span>
     </span>
   );
 }

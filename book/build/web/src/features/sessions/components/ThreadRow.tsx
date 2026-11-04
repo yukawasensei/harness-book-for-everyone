@@ -35,14 +35,14 @@ export function ThreadRow({ thread, selected, onSelect, onRename }: {
   );
   return (
     <li className="group/thread flex min-w-0 items-center gap-1">
-      <TreeRow asChild active={selected} depth={1} className="w-auto min-w-0 flex-1">
-        <Button variant="ghost" onClick={onSelect} aria-current={selected ? "page" : undefined} className="h-auto w-auto min-w-0 justify-start font-normal">
-          <span className="min-w-0 flex-1 truncate">{thread.title}</span>
-          <time dateTime={thread.updated_at} title={formatLocalDateTime(thread.updated_at)} className="text-muted-foreground shrink-0 text-[10px]">{threadTime(thread.updated_at)}</time>
+      <TreeRow asChild active={selected} depth={0} className="w-auto min-w-0 flex-1">
+        <Button variant="ghost" onClick={onSelect} aria-current={selected ? "page" : undefined} className="h-auto w-auto min-w-0 justify-start font-normal text-muted-foreground hover:text-foreground">
+          <span className="min-w-0 flex-1 truncate text-ui">{thread.title}</span>
+          <time dateTime={thread.updated_at} title={formatLocalDateTime(thread.updated_at)} className="text-muted-foreground/60 shrink-0 text-2xs">{threadTime(thread.updated_at)}</time>
         </Button>
       </TreeRow>
-      <Button variant="ghost" size="icon" className="size-6 shrink-0 opacity-0 group-hover/thread:opacity-100 focus-visible:opacity-100"
-        aria-label={`改名：${thread.title}`} onClick={() => { setTitle(thread.title); setError(""); setEditing(true); }}><Pencil /></Button>
+      <Button variant="ghost" size="icon" className="size-6 shrink-0 opacity-0 group-hover/thread:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-foreground"
+        aria-label={`改名：${thread.title}`} onClick={() => { setTitle(thread.title); setError(""); setEditing(true); }}><Pencil className="size-3.5" /></Button>
     </li>
   );
 }

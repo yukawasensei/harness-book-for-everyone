@@ -53,50 +53,50 @@ export function ToolCallCard({
   const hasDetails = formatted.lines.length > 0 || formatted.technical || resultText;
 
   return (
-    <div className={cn("max-w-md w-full", className)}>
-      <Collapsible open={open} onOpenChange={setOpen} className="rounded-lg border border-border/70 bg-card/60 shadow-xs">
+    <div className={cn("max-w-xl w-full", className)}>
+      <Collapsible open={open} onOpenChange={setOpen} className="rounded-md border border-border/50 bg-muted/20 hover:bg-muted/35 transition-colors">
         <CollapsibleTrigger asChild>
           <button
             type="button"
-            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-muted/40 transition-colors"
+            className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left transition-colors cursor-default"
           >
-            <div className="flex min-w-0 items-center gap-2">
-              <Wrench className="size-3.5 text-muted-foreground shrink-0" />
-              <span className="text-xs font-medium text-foreground truncate">{displayName}</span>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Wrench className="size-3 text-muted-foreground/70 shrink-0" />
+              <span className="text-xs font-mono text-foreground/90 truncate">{displayName}</span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               {status === "running" && (
-                <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-[10px]">
+                <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-2xs">
                   <Loader2 className="size-2.5 animate-spin" /> 执行中
                 </Badge>
               )}
               {status === "success" && (
-                <Badge variant="success" className="gap-1 px-1.5 py-0 text-[10px]">
+                <Badge variant="success" className="gap-1 px-1.5 py-0 text-2xs">
                   <CheckCircle2 className="size-2.5" /> 成功
                 </Badge>
               )}
               {status === "error" && (
-                <Badge variant="destructive" className="gap-1 px-1.5 py-0 text-[10px]">
+                <Badge variant="destructive" className="gap-1 px-1.5 py-0 text-2xs">
                   <AlertCircle className="size-2.5" /> 失败
                 </Badge>
               )}
               {status === "unknown" && (
-                <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+                <Badge variant="outline" className="px-1.5 py-0 text-2xs">
                   未知
                 </Badge>
               )}
-              {open ? <ChevronUp className="size-3 text-muted-foreground" /> : <ChevronDown className="size-3 text-muted-foreground" />}
+              {open ? <ChevronUp className="size-3 text-muted-foreground/60" /> : <ChevronDown className="size-3 text-muted-foreground/60" />}
             </div>
           </button>
         </CollapsibleTrigger>
         {hasDetails && (
           <CollapsibleContent>
-            <div className="border-t border-border/50 px-3 py-2 text-xs space-y-2 bg-muted/20">
+            <div className="border-t border-border/40 px-2.5 py-2 text-xs space-y-2 bg-background/50">
               {(formatted.lines.length > 0 || formatted.technical) && (
                 <div>
-                  <span className="text-[10px] text-muted-foreground font-medium">参数摘要</span>
+                  <span className="text-2xs text-muted-foreground font-medium">参数摘要</span>
                   {formatted.lines.length > 0 && (
-                    <div className="mt-1 space-y-1 rounded bg-muted/60 p-2 text-[11px] text-foreground">
+                    <div className="mt-1 space-y-1 rounded bg-muted/50 border border-border/30 p-2 text-xs text-foreground">
                       {formatted.lines.map(line => (
                         <div key={line.label} className="whitespace-pre-wrap break-all">
                           <span className="text-muted-foreground">{line.label}：</span>
@@ -110,14 +110,14 @@ export function ToolCallCard({
                       <CollapsibleTrigger asChild>
                         <button
                           type="button"
-                          className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-[10px] transition-colors"
+                          className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-2xs transition-colors"
                         >
                           技术详情
                           {techOpen ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
                         </button>
                       </CollapsibleTrigger>
                       <CollapsibleContent>
-                        <pre className="mt-1 max-h-32 overflow-x-auto rounded bg-muted/60 p-2 font-mono text-[11px] whitespace-pre-wrap break-all">
+                        <pre className="mt-1 max-h-32 overflow-x-auto rounded bg-muted/50 border border-border/30 p-2 font-mono text-xs whitespace-pre-wrap break-all">
                           {formatted.technical}
                         </pre>
                       </CollapsibleContent>
@@ -127,12 +127,12 @@ export function ToolCallCard({
               )}
               {resultText && (
                 <div>
-                  <span className="text-[10px] text-muted-foreground font-medium">
+                  <span className="text-2xs text-muted-foreground font-medium">
                     {status === "error" ? "失败原因" : "执行结果"}
                   </span>
                   <pre className={cn(
-                    "mt-1 max-h-32 overflow-x-auto rounded p-2 font-mono text-[11px] whitespace-pre-wrap break-all",
-                    status === "error" ? "bg-destructive/10 text-destructive" : "bg-muted/60 text-foreground",
+                    "mt-1 max-h-32 overflow-x-auto rounded border p-2 font-mono text-xs whitespace-pre-wrap break-all",
+                    status === "error" ? "bg-destructive/10 border-destructive/20 text-destructive" : "bg-muted/50 border-border/30 text-foreground",
                   )}>
                     {resultText}
                   </pre>

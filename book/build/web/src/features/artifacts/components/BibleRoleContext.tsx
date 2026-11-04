@@ -5,7 +5,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 export function BibleRoleContext({ role, personality }: { role: string; personality: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="mt-1 pt-1 border-t border-border/50 text-[11px]">
+    <Collapsible open={open} onOpenChange={setOpen} className="mt-1 pt-1 border-t border-border/50 text-xs">
       <CollapsibleTrigger className="hover:text-primary flex items-center gap-1 text-muted-foreground font-medium">
         <span>叙事定位与性格</span>
         <ChevronDown className={`size-3 transition-transform ${open ? "rotate-180" : ""}`} />

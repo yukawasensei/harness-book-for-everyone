@@ -65,36 +65,36 @@ function ReviewPanelView({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 font-medium">
           <span>v{version}</span>
-          <Badge variant={status === "adopted" ? "default" : "secondary"} className="text-[10px]">
+          <Badge variant={status === "adopted" ? "default" : "secondary"} className="text-2xs">
             {reviewLabels[status]}
           </Badge>
         </div>
         {review?.at && (
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             审阅于 <time dateTime={review.at}>{formatLocalDateTime(review.at)}</time>
           </span>
         )}
       </div>
 
       {revisionDescription(revision) && (
-        <p className="text-muted-foreground text-[11px]">{revisionDescription(revision)}</p>
+        <p className="text-muted-foreground text-xs">{revisionDescription(revision)}</p>
       )}
       {programAssembled ? (
-        <p className="text-muted-foreground bg-muted/40 rounded px-2 py-1 text-[11px]">由程序拼装，未调用模型</p>
+        <p className="text-muted-foreground bg-muted/40 rounded px-2 py-1 text-xs">由程序拼装，未调用模型</p>
       ) : demo && version > 1 ? (
-        <p className="text-muted-foreground bg-muted/40 rounded px-2 py-1 text-[11px]">{DEMO_REVISION_NOTICE}</p>
+        <p className="text-muted-foreground bg-muted/40 rounded px-2 py-1 text-xs">{DEMO_REVISION_NOTICE}</p>
       ) : null}
       {review?.note && (
         <div className="rounded-md bg-muted/30 p-2 text-xs">
-          <span className="text-muted-foreground block text-[11px]">审阅意见</span>
+          <span className="text-muted-foreground block text-xs">审阅意见</span>
           <p className="mt-0.5 text-foreground">{review.note}</p>
         </div>
       )}
 
       {showActions ? <ReviewActions flow={flow} className="flex flex-wrap gap-2 pt-1" /> : null}
-      {showActions ? <p className="text-muted-foreground text-[11px]">{ADOPT_ACTION_HINT}</p> : null}
+      {showActions ? <p className="text-muted-foreground text-xs">{ADOPT_ACTION_HINT}</p> : null}
       {showActions && (changesReason || adoptReason) && (
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           {changesReason}{adoptReason && adoptReason !== changesReason ? ` · ${adoptReason}` : ""}
         </p>
       )}

@@ -58,11 +58,11 @@ export function ReviewCard({
   const showCompare = canCompareRevision(revision) && Boolean(onViewArtifact);
 
   return (
-    <Card className={cn("border-border/80 bg-card/90 max-w-lg w-full shadow-xs", className)}>
-      <CardContent className="space-y-3 p-4">
-        <div className="flex items-center justify-between gap-2">
+    <Card className={cn("border-border bg-card max-w-2xl w-full shadow-xs", className)}>
+      <CardContent className="space-y-3.5 p-4">
+        <div className="flex items-center justify-between gap-2 border-b border-border/50 pb-2.5">
           <div className="flex min-w-0 items-center gap-2">
-            <FileText className="size-4 shrink-0 text-primary" />
+            <FileText className="size-4 shrink-0 text-foreground" />
             <span className="text-sm font-semibold text-foreground truncate">
               {stageLabel} v{version} · 已交稿
             </span>
@@ -75,11 +75,11 @@ export function ReviewCard({
         <SceneChangeSummary lines={lines} />
 
         {note && decision === "changes_requested" && (
-          <p className="text-muted-foreground bg-muted/40 rounded-md p-2.5 text-xs whitespace-pre-wrap">{note}</p>
+          <p className="text-muted-foreground bg-muted/40 border border-border/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">{note}</p>
         )}
 
         {onViewArtifact && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 pt-0.5">
             {showCompare ? (
               <Button
                 type="button"
@@ -87,7 +87,7 @@ export function ReviewCard({
                 variant="outline"
                 disabled={disabled}
                 onClick={() => onViewArtifact(stage, version, "compare")}
-                className="gap-1.5"
+                className="h-8 gap-1.5 text-xs font-medium"
               >
                 <GitCompareArrows className="size-3.5" />
                 查看变更
@@ -99,7 +99,7 @@ export function ReviewCard({
               variant={decision ? "secondary" : "default"}
               disabled={disabled}
               onClick={() => onViewArtifact(stage, version, "preview")}
-              className="gap-1.5"
+              className="h-8 gap-1.5 text-xs font-medium"
             >
               查看并审阅 <ChevronRight className="size-3.5" />
             </Button>

@@ -38,7 +38,7 @@ export function SceneChangeSummary({
           <CollapsibleTrigger asChild>
             <button
               type="button"
-              className="text-primary hover:underline mt-1 text-[11px]"
+              className="text-primary hover:underline mt-1 text-xs"
             >
               {open ? "收起" : `再显示 ${hidden} 项`}
             </button>

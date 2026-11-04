@@ -54,19 +54,19 @@ export function Composer({
   const disabled = !!running || !!sending || submitting;
 
   return (
-    <div className={cn("border-border/80 bg-background/95 border-t p-3 backdrop-blur-xs space-y-2", className)}>
+    <div className={cn("border-border/80 bg-background/95 border-t p-3 sm:p-4 backdrop-blur-xs space-y-2", className)}>
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-1.5 text-xs text-destructive"
+          className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-1.5 text-xs text-destructive"
         >
           <AlertCircle className="size-3.5 shrink-0" />
           <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{errorMessage}</span>
         </div>
       )}
 
-      <form onSubmit={e => void handleSubmit(e)} className="space-y-2">
-        <div className="relative">
+      <form onSubmit={e => void handleSubmit(e)}>
+        <div className="rounded-xl border border-border bg-card focus-within:border-ring/70 focus-within:ring-1 focus-within:ring-ring/30 p-2.5 transition-all shadow-xs">
           <Textarea
             value={value}
             onChange={e => onChange(e.target.value)}
@@ -76,38 +76,38 @@ export function Composer({
             placeholder={placeholder}
             maxLength={8000}
             disabled={disabled}
-            rows={3}
-            className="resize-none pr-12 text-xs sm:text-sm shadow-xs"
+            rows={2}
+            className="min-h-[3.5rem] w-full resize-none border-0 bg-transparent p-1 text-sm shadow-none placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:outline-none"
           />
-        </div>
 
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-muted-foreground text-xs">
-            {running ? "正在运行…" : "Enter 发送 · Shift+Enter 换行"}
-          </span>
-          <div className="flex items-center gap-2">
-            {running && onAbort && (
+          <div className="mt-2 flex items-center justify-between gap-2 border-t border-border/40 pt-1.5">
+            <span className="text-muted-foreground/70 text-xs pl-1">
+              {running ? "正在运行…" : "Enter 发送 · Shift+Enter 换行"}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {running && onAbort && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={onAbort}
+                  disabled={sending}
+                  aria-label="在输入区中断运行"
+                  className="gap-1 h-7.5 text-xs border-destructive/40 text-destructive hover:bg-destructive/10"
+                >
+                  <Square className="size-3 fill-current" /> 中断
+                </Button>
+              )}
               <Button
-                type="button"
+                type="submit"
                 size="sm"
-                variant="outline"
-                onClick={onAbort}
-                disabled={sending}
-                aria-label="在输入区中断运行"
-                className="gap-1 h-8 text-xs border-destructive/40 text-destructive hover:bg-destructive/10"
+                disabled={disabled || !value.trim()}
+                className="gap-1 h-7.5 px-3 text-xs font-medium rounded-lg"
               >
-                <Square className="size-3 fill-current" /> 中断
+                <ArrowUp className="size-3.5" />
+                <span>{sending || submitting ? "发送中…" : "发送"}</span>
               </Button>
-            )}
-            <Button
-              type="submit"
-              size="sm"
-              disabled={disabled || !value.trim()}
-              className="gap-1 h-8 px-3 text-xs"
-            >
-              <ArrowUp className="size-3.5" />
-              <span>{sending || submitting ? "发送中…" : "发送"}</span>
-            </Button>
+            </div>
           </div>
         </div>
       </form>

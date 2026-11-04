@@ -88,17 +88,17 @@ export function ReviewDialog({
                 rows={4}
                 className="resize-none text-xs"
               />
-              {demo && <p className="text-muted-foreground text-[11px]">演示示例：{exampleNote}</p>}
-              {editedDemoNotice && <p className="text-muted-foreground text-[11px]">{editedDemoNotice}</p>}
-              {emptyNote && <p className="text-muted-foreground text-[11px]">{reviewDisableReasons.emptyNote}</p>}
-              {reason && <p className="text-muted-foreground text-[11px]">{reason}</p>}
+              {demo && <p className="text-muted-foreground text-xs">演示示例：{exampleNote}</p>}
+              {editedDemoNotice && <p className="text-muted-foreground text-xs">{editedDemoNotice}</p>}
+              {emptyNote && <p className="text-muted-foreground text-xs">{reviewDisableReasons.emptyNote}</p>}
+              {reason && <p className="text-muted-foreground text-xs">{reason}</p>}
             </div>
           )}
 
           {error && <p role="alert" className="text-destructive text-xs">{error}</p>}
 
           {open === "changes" && showDownstreamHint && (
-            <p className="text-muted-foreground text-[11px]">{ADOPTED_REVISE_HINT}</p>
+            <p className="text-muted-foreground text-xs">{ADOPTED_REVISE_HINT}</p>
           )}
 
           <DialogFooter className="gap-2">

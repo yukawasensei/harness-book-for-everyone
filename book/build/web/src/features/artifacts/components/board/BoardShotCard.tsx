@@ -27,11 +27,11 @@ export function BoardShotCard({
 
   const renderRef = (id: string) => {
     const entry = findEntry(id);
-    if (!entry) return <span key={id} className="font-mono text-[11px] text-muted-foreground">{id}</span>;
+    if (!entry) return <span key={id} className="font-mono text-xs text-muted-foreground">{id}</span>;
     return (
       <span key={id} className="inline-flex items-baseline gap-1 mr-2 last:mr-0">
         <span className="font-medium text-foreground">{entry.name}</span>
-        <span className="font-mono text-[10px] text-muted-foreground">({id})</span>
+        <span className="font-mono text-2xs text-muted-foreground">({id})</span>
       </span>
     );
   };
@@ -52,35 +52,35 @@ export function BoardShotCard({
           </h4>
           <span className="font-mono text-xs text-muted-foreground shrink-0">{shot.shot_id}</span>
           {isRevised && (
-            <Badge variant="secondary" className="text-[10px] shrink-0">本版重交</Badge>
+            <Badge variant="secondary" className="text-2xs shrink-0">本版重交</Badge>
           )}
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground shrink-0">
-          <Badge variant="outline" className="text-[11px] font-normal">{shot.shot_size}</Badge>
+          <Badge variant="outline" className="text-xs font-normal">{shot.shot_size}</Badge>
           <span>{shot.duration_s} 秒</span>
         </div>
       </header>
 
       <div className="grid gap-2 text-xs">
         <div className="space-y-0.5">
-          <span className="text-[11px] font-medium text-muted-foreground">机位与运镜</span>
+          <span className="text-xs font-medium text-muted-foreground">机位与运镜</span>
           <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words">{shot.camera}</p>
         </div>
 
         <div className="space-y-0.5">
-          <span className="text-[11px] font-medium text-muted-foreground">动作与画面</span>
+          <span className="text-xs font-medium text-muted-foreground">动作与画面</span>
           <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words">{shot.action}</p>
         </div>
 
         <div className="space-y-0.5">
-          <span className="text-[11px] font-medium text-muted-foreground">对白与声音</span>
+          <span className="text-xs font-medium text-muted-foreground">对白与声音</span>
           <p className={cn("leading-relaxed whitespace-pre-wrap break-words", shot.dialogue ? "text-foreground" : "text-muted-foreground")}>
             {shot.dialogue || "无"}
           </p>
         </div>
 
         <div className="space-y-0.5">
-          <span className="text-[11px] font-medium text-muted-foreground">出场角色与场景</span>
+          <span className="text-xs font-medium text-muted-foreground">出场角色与场景</span>
           <div className="flex flex-wrap items-center gap-y-1 text-xs">
             <span className="text-muted-foreground mr-1">场景：</span>
             {renderRef(shot.location_id)}

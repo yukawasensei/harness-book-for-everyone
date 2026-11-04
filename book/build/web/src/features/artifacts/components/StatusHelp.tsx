@@ -23,12 +23,12 @@ export function StatusHelp({ text, className }: { text: string; className: strin
       document.removeEventListener("keydown", close);
     };
   }, [open]);
-  if (!help) return <span className={`badge text-[10px] text-muted-foreground ${className}`}>{text}</span>;
+  if (!help) return <span className={`badge text-2xs text-muted-foreground ${className}`}>{text}</span>;
   return (
     <span className="status-help relative max-w-full shrink-0" ref={root}>
       <button
         type="button"
-        className={`badge status-help-trigger rounded px-1.5 py-0.5 text-[10px] text-muted-foreground underline decoration-dotted underline-offset-2 ${className}`}
+        className={`badge status-help-trigger rounded px-1.5 py-0.5 text-2xs text-muted-foreground underline decoration-dotted underline-offset-2 ${className}`}
         title={help}
         aria-describedby={open ? tipId : undefined}
         aria-expanded={open}

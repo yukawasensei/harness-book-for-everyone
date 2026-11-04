@@ -91,7 +91,7 @@ export function StatusIndicator({
       {visible || auto ? (
         <>
           <span className={cn(
-            "text-[10px] leading-none",
+            "text-2xs leading-none",
             TEXT_CLASS[tone],
             auto && "hidden @[12rem]:inline",
           )}>{label}</span>

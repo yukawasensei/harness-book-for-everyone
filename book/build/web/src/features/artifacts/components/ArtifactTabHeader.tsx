@@ -77,9 +77,9 @@ export function ArtifactTabHeader({
   }, []);
 
   return (
-    <div ref={rootRef} className="border-border/60 bg-card/60 space-y-2 border-b p-2.5" aria-label="标签内容头">
+    <div ref={rootRef} className="border-b border-border/70 bg-card/30 space-y-2 px-3 py-2" aria-label="标签内容头">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <nav className="text-foreground min-w-0 flex-1 truncate text-xs font-medium" title={crumbs} aria-label="面包屑">
+        <nav className="text-foreground min-w-0 flex-1 truncate text-ui font-medium" title={crumbs} aria-label="面包屑">
           {crumbs || stageNames[stage]}
         </nav>
         {version !== null ? (
@@ -88,9 +88,9 @@ export function ArtifactTabHeader({
           <StatusIndicator value={{ kind: "process", status: state.status }} className="shrink-0" />
         ) : null}
         <Tabs value={view} onValueChange={v => onViewChange(v as ArtifactViewMode)} className="gap-0">
-          <TabsList className="h-8 p-0.5">
+          <TabsList className="h-7.5 p-0.5 bg-muted/40">
             {(Object.keys(VIEW_LABELS) as ArtifactViewMode[]).map(key => (
-              <TabsTrigger key={key} value={key} className="h-7 px-2 text-[11px]">
+              <TabsTrigger key={key} value={key} className="h-6.5 px-2.5 text-xs">
                 {VIEW_LABELS[key]}
               </TabsTrigger>
             ))}
@@ -105,7 +105,7 @@ export function ArtifactTabHeader({
             state={state} onVersionChange={onVersionChange} compact
           />
           <Button type="button" size="sm" variant="outline" disabled={!canExpand} onClick={onExpand}
-            className="h-8 gap-1 px-2.5 text-xs" aria-label="放大预览">
+            className="h-7.5 gap-1 px-2.5 text-xs" aria-label="放大预览">
             <Maximize2 className="size-3.5" />
             <span className="hidden sm:inline">放大</span>
           </Button>

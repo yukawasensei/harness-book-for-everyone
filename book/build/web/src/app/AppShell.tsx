@@ -6,19 +6,10 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { cn } from "@/lib/utils";
 
 function PanelToggle({
-  collapsed,
-  expandLabel,
-  collapseLabel,
-  onToggle,
-  ExpandIcon,
-  CollapseIcon,
+  collapsed, expandLabel, collapseLabel, onToggle, ExpandIcon, CollapseIcon,
 }: {
-  collapsed: boolean;
-  expandLabel: string;
-  collapseLabel: string;
-  onToggle: () => void;
-  ExpandIcon: typeof PanelLeft;
-  CollapseIcon: typeof PanelLeftClose;
+  collapsed: boolean; expandLabel: string; collapseLabel: string;
+  onToggle: () => void; ExpandIcon: typeof PanelLeft; CollapseIcon: typeof PanelLeftClose;
 }) {
   const Icon = collapsed ? ExpandIcon : CollapseIcon;
   return (
@@ -36,22 +27,11 @@ function PanelToggle({
 }
 
 export function AppShell({
-  header,
-  left,
-  center,
-  right,
-  hasProject = true,
-  className,
-  artifactsOpen: controlledArtifactsOpen,
-  onArtifactsOpenChange,
+  header, left, center, right, hasProject = true, className,
+  artifactsOpen: controlledArtifactsOpen, onArtifactsOpenChange,
 }: {
-  header?: ReactNode;
-  left: ReactNode;
-  center: ReactNode;
-  right: ReactNode;
-  hasProject?: boolean;
-  className?: string;
-  artifactsOpen?: boolean;
+  header?: ReactNode; left: ReactNode; center: ReactNode; right: ReactNode;
+  hasProject?: boolean; className?: string; artifactsOpen?: boolean;
   onArtifactsOpenChange?: (open: boolean) => void;
 }) {
   const leftRef = usePanelRef();
@@ -166,7 +146,7 @@ export function AppShell({
           </ResizablePanel>
           <ResizableHandle />
           <ResizablePanel id="chat" minSize={320} className="min-h-0 min-w-0">
-            <main className="mx-auto flex h-full min-h-0 w-full max-w-[720px] flex-col overflow-hidden">
+            <main className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col overflow-hidden">
               {center}
             </main>
           </ResizablePanel>
@@ -191,7 +171,7 @@ export function AppShell({
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-1 overflow-x-hidden lg:hidden">
-        <main className="mx-auto flex h-full min-h-0 w-full max-w-[720px] flex-col overflow-hidden">{center}</main>
+        <main className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col overflow-hidden">{center}</main>
       </div>
 
       <Sheet open={sessionsOpen} onOpenChange={setSessionsOpen}>

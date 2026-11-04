@@ -33,22 +33,22 @@ export function ProjectThreadGroup({ project, threads, selected, selectedThreadI
       <Collapsible open={expanded} onOpenChange={setOpen}>
         <div className="group/project flex min-w-0 items-center gap-1">
           <CollapsibleTrigger asChild>
-            <Button variant="ghost" size="icon" className="size-6 shrink-0" aria-label={`${expanded ? "收起" : "展开"}项目：${project.title}`}><Chevron /></Button>
+            <Button variant="ghost" size="icon" className="size-6 shrink-0 text-muted-foreground hover:text-foreground" aria-label={`${expanded ? "收起" : "展开"}项目：${project.title}`}><Chevron className="size-3.5" /></Button>
           </CollapsibleTrigger>
           <TreeRow asChild active={selected} className="w-auto min-w-0 flex-1">
             <Button variant="ghost" className="h-auto w-auto min-w-0 justify-start" onClick={() => { setOpen(true); onSelect(); }}>
-              <span className="min-w-0 flex-1 truncate">{project.title || "未命名项目"}</span>
+              <span className="min-w-0 flex-1 truncate font-semibold text-foreground text-ui">{project.title || "未命名项目"}</span>
               <StatusIndicator value={{ kind: "process", status: projectStatus(project) }} showLabel={false} className="shrink-0" />
             </Button>
           </TreeRow>
           <Button variant="ghost" size="icon" disabled={creating} onClick={() => { void create(); }}
-            className="size-6 shrink-0 opacity-0 group-hover/project:opacity-100 focus-visible:opacity-100"
-            aria-label={`新会话：${project.title}`}><Plus /></Button>
+            className="size-6 shrink-0 opacity-0 group-hover/project:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-foreground"
+            aria-label={`新会话：${project.title}`}><Plus className="size-3.5" /></Button>
         </div>
         {(createError || error) && <p role="alert" className="text-destructive px-2 py-1 text-xs">{createError || error}</p>}
         <CollapsibleContent>
           {loading && <p className="text-muted-foreground px-4 py-1 text-xs">正在读取会话…</p>}
-          <ul aria-label={`${project.title}的会话`} className="space-y-0.5 pl-3">
+          <ul aria-label={`${project.title}的会话`} className="space-y-0.5 pl-3.5 border-l border-border/40 ml-3.5 my-1">
             {threads.map(thread => <ThreadRow key={thread.id} thread={thread} selected={selected && selectedThreadId === thread.id}
               onSelect={() => { setOpen(true); onSelectThread(thread.id); }} onRename={title => onRenameThread(thread.id, title)} />)}
           </ul>

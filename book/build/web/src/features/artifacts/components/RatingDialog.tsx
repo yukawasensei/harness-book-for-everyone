@@ -142,7 +142,7 @@ export function RatingDialog({
           </div>
 
           {rating?.at && (
-            <p className="text-muted-foreground text-[11px]">
+            <p className="text-muted-foreground text-xs">
               上次评分时间：<time dateTime={rating.at}>{formatLocalDateTime(rating.at)}</time>
             </p>
           )}

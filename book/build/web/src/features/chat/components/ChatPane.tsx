@@ -106,7 +106,7 @@ export function ChatPane({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-label="时间线">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 sm:px-6 py-4" aria-label="时间线">
         {loading && <p className="text-muted-foreground text-xs">正在读取时间线…</p>}
 
         {isEmpty && <EmptyState onSelectPrompt={text => setInputText(text)} />}

@@ -7,10 +7,10 @@ export function SourceView({ value }: { value: unknown }) {
   return (
     <div className="space-y-2" aria-label="源文件">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-muted-foreground text-[11px]">只读 · 格式化 JSON</p>
+        <p className="text-muted-foreground text-xs">只读 · 格式化 JSON</p>
         <CopyTextButton text={text} label="复制 JSON" ariaLabel="复制源文件 JSON" />
       </div>
-      <pre className="border-border bg-muted/30 max-h-[min(70vh,40rem)] overflow-auto rounded-md border p-3 font-mono text-[11px] leading-relaxed whitespace-pre">
+      <pre className="border-border bg-muted/30 max-h-[min(70vh,40rem)] overflow-auto rounded-md border p-3 font-mono text-xs leading-relaxed whitespace-pre">
         {text}
       </pre>
     </div>

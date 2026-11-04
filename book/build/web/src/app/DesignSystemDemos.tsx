@@ -95,10 +95,10 @@ export function DesignSystemDemos() {
         <SectionTitle>标签内容头原语（视图切换 · 复制）</SectionTitle>
         <div className="flex flex-wrap items-center gap-3">
           <Tabs defaultValue="preview" className="gap-0">
-            <TabsList className="h-8 p-0.5">
-              <TabsTrigger value="preview" className="h-7 px-2 text-[11px]">预览</TabsTrigger>
-              <TabsTrigger value="source" className="h-7 px-2 text-[11px]">源文件</TabsTrigger>
-              <TabsTrigger value="compare" className="h-7 px-2 text-[11px]">对比</TabsTrigger>
+            <TabsList className="h-7.5 p-0.5 bg-muted/40">
+              <TabsTrigger value="preview" className="h-6.5 px-2.5 text-xs">预览</TabsTrigger>
+              <TabsTrigger value="source" className="h-6.5 px-2.5 text-xs">源文件</TabsTrigger>
+              <TabsTrigger value="compare" className="h-6.5 px-2.5 text-xs">对比</TabsTrigger>
             </TabsList>
           </Tabs>
           <CopyTextButton text='{"title":"示例"}' label="复制 JSON" />

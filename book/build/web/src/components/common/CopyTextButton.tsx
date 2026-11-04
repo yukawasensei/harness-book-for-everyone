@@ -34,7 +34,7 @@ export function CopyTextButton({
       type="button"
       size="sm"
       variant="ghost"
-      className={cn("h-7 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground", className)}
+      className={cn("h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground", className)}
       aria-label={ariaLabel ?? label}
       onClick={() => void handleCopy()}
     >

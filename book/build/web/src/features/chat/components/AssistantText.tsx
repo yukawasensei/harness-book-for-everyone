@@ -14,12 +14,12 @@ export function AssistantText({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-start gap-1 pr-10", className)}>
+    <div className={cn("flex flex-col items-start gap-1 pr-10 sm:pr-16", className)}>
       <div className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
-        <Bot className="size-3.5 text-primary" />
-        <span>织影助手</span>
+        <Bot className="size-3.5 text-muted-foreground/80 shrink-0" />
+        <span className="font-medium text-foreground/80">织影助手</span>
         {at && (
-          <time dateTime={at} className="text-[11px]">
+          <time dateTime={at} className="text-muted-foreground/70 text-xs">
             {formatLocalDateTime(at)}
           </time>
         )}

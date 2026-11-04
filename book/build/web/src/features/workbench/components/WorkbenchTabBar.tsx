@@ -15,11 +15,11 @@ export function WorkbenchTabBar({
   onClose: (tabId: string) => void;
 }) {
   return (
-    <div className="border-border/80 bg-muted/20 border-b" aria-label="工作台标签">
-      <Tabs value={activeId} onValueChange={onFocus} className="gap-0">
+    <div className="border-b border-border/70 bg-card/40 flex h-9 min-w-0 items-center overflow-hidden" aria-label="工作台标签">
+      <Tabs value={activeId} onValueChange={onFocus} className="gap-0 w-full">
         <TabsList
           aria-label="工作台标签"
-          className="bg-transparent text-muted-foreground flex h-auto min-w-0 w-full items-stretch justify-start gap-0.5 overflow-x-auto rounded-none px-1.5 py-1 [scrollbar-width:thin]"
+          className="bg-transparent text-muted-foreground flex h-9 min-w-0 w-full items-center justify-start gap-1 overflow-x-auto rounded-none px-2 py-0 [scrollbar-width:thin]"
         >
           {tabs.map(tab => {
             const Icon = tab.kind === "overview" ? OverviewIcon : tab.kind === "run-record" ? FileClock : stageIcons[tab.stage];

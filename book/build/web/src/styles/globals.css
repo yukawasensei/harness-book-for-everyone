@@ -71,6 +71,37 @@
   }
 }
 
+:root.dark, html.dark, .dark {
+  --background: oklch(0.18 0.008 260);
+  --foreground: oklch(0.92 0.005 260);
+  --card: oklch(0.22 0.008 260);
+  --card-foreground: oklch(0.92 0.005 260);
+  --popover: oklch(0.22 0.008 260);
+  --popover-foreground: oklch(0.92 0.005 260);
+  --primary: oklch(0.88 0.01 260);
+  --primary-foreground: oklch(0.2 0.008 260);
+  --secondary: oklch(0.28 0.01 260);
+  --secondary-foreground: oklch(0.9 0.005 260);
+  --muted: oklch(0.26 0.01 260);
+  --muted-foreground: oklch(0.68 0.01 260);
+  --accent: oklch(0.3 0.012 260);
+  --accent-foreground: oklch(0.92 0.005 260);
+  --sidebar: oklch(0.16 0.008 260);
+  --sidebar-foreground: oklch(0.9 0.005 260);
+  --destructive: oklch(0.62 0.13 25);
+  --destructive-foreground: oklch(0.98 0.01 25);
+  --success: oklch(0.68 0.07 155);
+  --warning: oklch(0.76 0.1 85);
+  --info: oklch(0.7 0.06 230);
+  --border: oklch(0.32 0.01 260);
+  --input: oklch(0.32 0.01 260);
+  --ring: oklch(0.62 0.04 250);
+  --model: oklch(0.68 0.07 250);
+  --model-foreground: oklch(0.18 0.02 250);
+  --injected: oklch(0.65 0.06 155);
+  --injected-foreground: oklch(0.18 0.02 155);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -98,6 +129,33 @@
   --color-ring: var(--ring);
   --color-model: var(--model);
   --color-model-foreground: var(--model-foreground);
+  --color-injected: var(--injected);
+  --color-injected-foreground: var(--injected-foreground);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  /* 排版刻度 */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 0.875rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+}
   --color-injected: var(--injected);
   --color-injected-foreground: var(--injected-foreground);
   --radius-sm: calc(var(--radius) - 4px);
@@ -163,6 +221,12 @@
   .setting-card {
     @apply scroll-mt-3;
   }
+  .scene-card header {
+    @apply flex items-center justify-between gap-2 pb-1.5;
+  }
+  .scene-card header h3 {
+    @apply font-semibold text-sm text-foreground;
+  }
   .prompt-card {
     @apply border-border space-y-2 rounded-md border p-3;
   }
@@ -170,10 +234,10 @@
     @apply ring-warning ring-1;
   }
   .prompt-model {
-    @apply bg-model/10 rounded-md p-2 text-sm;
+    @apply bg-model/[0.04] border border-model/25 rounded-md p-2.5 text-xs;
   }
   .prompt-injected {
-    @apply bg-injected/10 rounded-md p-2 text-sm;
+    @apply bg-injected/[0.04] border border-injected/25 rounded-md p-2.5 text-xs;
   }
   /* react-resizable-panels 分隔条 */
   [data-separator] {
