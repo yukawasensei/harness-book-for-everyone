@@ -3,7 +3,8 @@ import type { Stage } from "../../../../../src/contracts/index.js";
 import type { ProjectDetail, TimelineItem } from "../../../../../src/server/protocol.js";
 import type { TimelineRow } from "../lib/append-event.js";
 import { renderLiveRows, renderRunTranscript } from "../lib/render-timeline.js";
-import { progressChip } from "@/features/artifacts";
+import { threadTimeline } from "@/lib/api";
+import { progressChip, type ArtifactViewMode } from "@/features/artifacts";
 import { EmptyState } from "./EmptyState";
 import { UserMessage } from "./UserMessage";
 import { AssistantText } from "./AssistantText";
@@ -24,7 +25,7 @@ function findDecision(items: TimelineItem[], stage: Stage, version: number) {
 
 function openChipArtifact(
   project: ProjectDetail,
-  onViewArtifact?: (stage: Stage, version: number) => void,
+  onViewArtifact?: (stage: Stage, version: number, view?: ArtifactViewMode) => void,
 ) {
   const chip = progressChip(project);
   const state = project.stages[chip.stage];
@@ -33,7 +34,8 @@ function openChipArtifact(
 }
 
 export function ChatPane({
-  items,
+  items: allItems,
+  threadId,
   project,
   loading,
   sending,
@@ -50,6 +52,7 @@ export function ChatPane({
   onRequestChanges,
 }: {
   items: TimelineItem[];
+  threadId?: string;
   project?: ProjectDetail | null;
   loading?: boolean;
   sending?: boolean;
@@ -60,11 +63,12 @@ export function ChatPane({
   liveRows?: TimelineRow[];
   onSend: (text: string) => Promise<void> | void;
   onAbort?: () => void;
-  onViewArtifact?: (stage: Stage, version: number) => void;
+  onViewArtifact?: (stage: Stage, version: number, view?: ArtifactViewMode) => void;
   onAdopt?: (stage: Stage, version: number) => Promise<void> | void;
   onDiscard?: (stage: Stage, version: number) => Promise<void> | void;
   onRequestChanges?: (stage: Stage, version: number, note: string) => Promise<void> | void;
 }) {
+  const items = threadId ? threadTimeline(allItems, threadId) : allItems;
   const [inputText, setInputText] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 

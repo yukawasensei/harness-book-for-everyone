@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ServerConfig } from "../../../../../src/server/protocol.js";
-import { ApiError, endpoints, queryKeys } from "@/lib/api";
+import { ApiError, endpoints, queryKeys, setProjectThread } from "@/lib/api";
 import { rememberSelectedProject, restoreSelectedProject } from "../lib/project-selection.js";
 import { readerMessage } from "@/features/artifacts";
+import { rememberSelectedThread, restoreSelectedThread } from "../lib/thread-selection";
+import { useThreads } from "./use-threads";
 import { useProjects } from "./use-projects";
 
 const errorMessage = (error: unknown) => error instanceof Error ? readerMessage(error.message) : "操作失败";
@@ -15,12 +17,30 @@ export function useStudioSession() {
   const restoredRef = useRef(false);
   const [authRequired, setAuthRequired] = useState(false);
   const [authRevision, setAuthRevision] = useState(0);
-  const [id, setId] = useState("");
+  const [id, setProjectId] = useState("");
   const [config, setConfig] = useState<ServerConfig | null>(null);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
 
+  const [threadId, setThreadId] = useState("main");
+  const selectThread = useCallback((projectId: string, nextThreadId: string) => {
+    setProjectThread(projectId, nextThreadId);
+    rememberSelectedThread(projectId, nextThreadId);
+    setProjectId(projectId);
+    setThreadId(nextThreadId);
+  }, []);
+  const setId = useCallback((projectId: string) => {
+    if (projectId) selectThread(projectId, restoreSelectedThread(projectId));
+    else { setProjectId(""); setThreadId("main"); }
+  }, [selectThread]);
   const projects = projectsQuery.data;
+  const threads = useThreads(projects ?? [], selectThread);
+  const selectedThreads = threads.threadsByProject[id];
+  useEffect(() => {
+    if (selectedThreads && !selectedThreads.some(thread => thread.id === threadId)) {
+      selectThread(id, "main");
+    }
+  }, [id, threadId, selectedThreads, selectThread]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -52,13 +72,13 @@ export function useStudioSession() {
     restoredRef.current = true;
     const restored = restoreSelectedProject(projects);
     if (restored) setId(restored);
-  }, [projects]);
+  }, [projects, setId]);
 
   useEffect(() => {
     if (id && projects?.length && !projects.some(project => project.id === id)) {
       setId("");
     }
-  }, [id, projects]);
+  }, [id, projects, setId]);
 
   useEffect(() => {
     if (id) rememberSelectedProject(id);
@@ -91,6 +111,7 @@ export function useStudioSession() {
 
   return {
     authRequired, authRevision, projects: projects ?? [], id, setId,
+    threadId, selectThread, threads,
     config, error, creating, create, reconnect,
   };
 }

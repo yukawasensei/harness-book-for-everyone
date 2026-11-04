@@ -1,3 +1,5 @@
+import { withProjectThread } from "./thread-context.js";
+
 const TOKEN_KEY = "storyboard-access-token";
 let accessToken = "";
 try { accessToken = globalThis.sessionStorage?.getItem(TOKEN_KEY) ?? ""; } catch { /* 内存仍可连接。 */ }
@@ -28,7 +30,7 @@ async function request(
   const response = await fetch(path, {
     method: verb,
     headers,
-    ...(data === undefined || verb === "GET" ? {} : { body: JSON.stringify(data) }),
+    ...(data === undefined || verb === "GET" ? {} : { body: JSON.stringify(withProjectThread(path, data)) }),
     signal,
   });
   if (response.status === 401) throw new ApiError(401, headers.Authorization ? "令牌无效或已失效" : "未填写访问令牌");

@@ -5,9 +5,9 @@ import { Alert } from "@/components/ui/alert";
 import { AppShell } from "./AppShell";
 import { DesignPreview } from "./DesignPreview";
 import { StudioHeader } from "./StudioHeader";
-import { SessionList, useStudioSession } from "@/features/sessions";
+import { SessionList, SessionTreePreview, useStudioSession } from "@/features/sessions";
 import { ChatPane, EmptyState, useProjectWorkspace } from "@/features/chat";
-import { InterruptedRunNotice, readerMessage } from "@/features/artifacts";
+import { InterruptedRunNotice, readerMessage, type ArtifactViewMode } from "@/features/artifacts";
 import { Workbench, type OpenArtifactTabInput } from "@/features/workbench";
 import { TokenGate } from "@/features/auth";
 
@@ -19,7 +19,7 @@ function showDesign(): boolean {
 }
 
 export function App() {
-  if (showDesign()) return <DesignPreview />;
+  if (showDesign()) return <><DesignPreview /><SessionTreePreview /></>;
   return <StudioApp />;
 }
 
@@ -33,10 +33,11 @@ function StudioApp() {
     setOpenRequest(null);
   }, [s.id]);
 
-  function handleViewArtifact(stage: Stage, version: number) {
+  function handleViewArtifact(stage: Stage, version: number, view?: ArtifactViewMode) {
     setOpenRequest(current => ({
       stage,
       version,
+      ...(view === undefined ? {} : { view }),
       nonce: (current?.nonce ?? 0) + 1,
     }));
     setArtifactsOpen(true);
@@ -69,6 +70,9 @@ function StudioApp() {
           <SessionList
             projects={s.projects}
             selectedId={s.id}
+            selectedThreadId={s.threadId}
+            {...s.threads}
+            onSelectThread={s.selectThread}
             creating={s.creating}
             onSelect={s.setId}
             onCreate={() => { setCreateError(""); s.setId(""); }}
@@ -79,8 +83,9 @@ function StudioApp() {
         hasProject
           ? (
             <ProjectWorkspace
-              key={`${s.authRevision}:${s.id}`}
+              key={`${s.authRevision}:${s.id}:${s.threadId}`}
               id={s.id}
+              threadId={s.threadId}
               config={s.config!}
               onViewArtifact={handleViewArtifact}
             />
@@ -130,14 +135,16 @@ function StudioApp() {
 
 function ProjectWorkspace({
   id,
+  threadId,
   config,
   onViewArtifact,
 }: {
   id: string;
+  threadId: string;
   config: ServerConfig;
-  onViewArtifact?: (stage: Stage, version: number) => void;
+  onViewArtifact?: (stage: Stage, version: number, view?: ArtifactViewMode) => void;
 }) {
-  const w = useProjectWorkspace(id, config);
+  const w = useProjectWorkspace(id, config, threadId);
   return (
     <div className="flex h-full min-h-0 flex-col">
       {w.project && <div className="px-4 pt-2"><InterruptedRunNotice run={w.project.last_run} /></div>}
@@ -149,6 +156,7 @@ function ProjectWorkspace({
       <div className="min-h-0 flex-1">
         <ChatPane
           items={w.items}
+          threadId={threadId}
           project={w.project}
           loading={w.loading}
           sending={w.sending}

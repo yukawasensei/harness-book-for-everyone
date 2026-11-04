@@ -2,6 +2,7 @@ import type { ProjectDetail, RunInfo, RunResult } from "../../../../../src/serve
 import type { SceneChanges, Stage } from "../../../../../src/contracts/index.js";
 import type { StageStatus, ReviewStatus } from "../../../../../src/workflow/index.js";
 import { translateValidationError, type ValidationContext } from "../../../lib/format/validation-errors.js";
+import { revisionChangeLines } from "./revision-summary.js";
 
 /** 与 chat 时间线条目结构对齐的最小只读形状（避免 artifacts→chat 深依赖）。 */
 export type LiveRow =
@@ -119,8 +120,8 @@ export function readerMessage(text: string): string {
 
 export function revisionDescription(revision?: SceneChanges): string | null {
   if (!revision || revision.revise_from === null) return null;
-  const parts = [["重交", revision.resubmitted], ["沿用", revision.reused], ["删除", revision.removed]] as const;
-  return `相对 v${revision.revise_from}：${parts.filter(([, ids]) => ids.length).map(([label, ids]) => `${label} ${ids.join("、")}`).join("；") || "没有条目变动"}`;
+  const lines = revisionChangeLines(revision);
+  return `相对 v${revision.revise_from}：${lines.join("；") || "没有条目变动"}`;
 }
 
 export function currentRunDisplay(running: RunInfo | null | undefined, last: RunResult | null | undefined) {

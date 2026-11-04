@@ -3,7 +3,7 @@ import {
 } from "lucide-react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import { StatusIndicator } from "@/components/common/StatusIndicator";
-import { cn } from "@/lib/utils";
+import { TreeRow as CommonTreeRow } from "@/components/common/TreeRow";
 import { stageIcons } from "../lib/stage-icons";
 import type { TreeNode } from "../lib/build-tree";
 
@@ -54,7 +54,8 @@ export function TreeRow({
   const pad = Math.min(depth, 8);
 
   return (
-    <div
+    <CommonTreeRow
+      active={active} focused={focused} depth={depth}
       role="treeitem"
       id={`treeitem-${node.id}`}
       tabIndex={focused ? 0 : -1}
@@ -63,12 +64,6 @@ export function TreeRow({
       aria-level={depth + 1}
       data-tree-id={node.id}
       data-depth={pad}
-      className={cn(
-        "hover:bg-accent/50 flex w-full cursor-default items-center gap-1 rounded-md px-1.5 py-1 text-left text-[13px] outline-none",
-        active && "bg-accent text-accent-foreground",
-        focused && !active && "ring-ring ring-1",
-        depthClass(pad),
-      )}
       onClick={event => {
         event.stopPropagation();
         onFocus();
@@ -87,17 +82,6 @@ export function TreeRow({
       {node.status ? (
         <StatusIndicator value={node.status} className="ml-auto shrink-0" />
       ) : null}
-    </div>
+    </CommonTreeRow>
   );
-}
-
-function depthClass(depth: number): string {
-  switch (depth) {
-    case 0: return "pl-1";
-    case 1: return "pl-3";
-    case 2: return "pl-5";
-    case 3: return "pl-7";
-    case 4: return "pl-9";
-    default: return "pl-11";
-  }
 }

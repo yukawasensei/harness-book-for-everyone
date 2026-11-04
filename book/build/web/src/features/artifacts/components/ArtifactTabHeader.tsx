@@ -23,7 +23,7 @@ const VIEW_LABELS: Record<ArtifactViewMode, string> = {
 /** 工序标签内容头：面包屑、状态、视图、版本、审阅入口。 */
 export function ArtifactTabHeader({
   project, stage, versions, version, state, anchor, view, onViewChange, onVersionChange,
-  canExpand, onExpand, flow, more,
+  initialView, viewEpoch, canExpand, onExpand, flow, more,
 }: {
   project?: ProjectDetail | null;
   stage: Stage;
@@ -33,6 +33,10 @@ export function ArtifactTabHeader({
   anchor?: string | null;
   view: ArtifactViewMode;
   onViewChange: (view: ArtifactViewMode) => void;
+  /** 外部打开标签时请求的初始视图（预览/源文件/对比） */
+  initialView?: ArtifactViewMode | null;
+  /** 与 initialView 配对；每次带视图打开时递增 */
+  viewEpoch?: number;
   onVersionChange: (version: number | null) => void;
   canExpand: boolean;
   onExpand: () => void;
@@ -56,6 +60,11 @@ export function ArtifactTabHeader({
   const crumbs = [stageNames[stage], version !== null ? `v${version}` : null, anchor || null]
     .filter(Boolean)
     .join(" / ");
+
+  useEffect(() => {
+    if (viewEpoch == null || !initialView) return;
+    onViewChange(initialView);
+  }, [viewEpoch, initialView, onViewChange]);
 
   useEffect(() => {
     const el = rootRef.current;

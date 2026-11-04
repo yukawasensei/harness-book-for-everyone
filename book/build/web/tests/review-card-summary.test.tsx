@@ -1,0 +1,134 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ReviewCard } from "../src/features/chat/components/ReviewCard.js";
+import { SceneChangeSummary } from "../src/features/artifacts/components/SceneChangeSummary.js";
+import {
+  canCompareRevision,
+  reviewCardSummaryLines,
+  revisionChangeLines,
+} from "../src/features/artifacts/lib/revision-summary.js";
+import {
+  defaultTabsState,
+  openArtifactInState,
+} from "../src/features/workbench/lib/tabs.js";
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+test("改动摘要：故事/设定集首版与基于 vN", () => {
+  assert.deepEqual(reviewCardSummaryLines("story"), ["首版"]);
+  assert.deepEqual(
+    reviewCardSummaryLines("bible", { revise_from: 2, resubmitted: [], reused: [], removed: [] }),
+    ["基于 v2 修改"],
+  );
+});
+
+test("改动摘要：剧本/分镜板场号行来自 SceneChanges", () => {
+  const revision = {
+    revise_from: 1,
+    resubmitted: ["S02", "S04"],
+    reused: ["S01", "S03"],
+    removed: ["S05"],
+  };
+  assert.deepEqual(revisionChangeLines(revision), [
+    "重交 S02、S04",
+    "沿用 S01、S03",
+    "删除 S05",
+  ]);
+  assert.deepEqual(reviewCardSummaryLines("script", revision), [
+    "重交 S02、S04",
+    "沿用 S01、S03",
+    "删除 S05",
+  ]);
+  assert.deepEqual(reviewCardSummaryLines("board"), ["首版"]);
+  assert.equal(canCompareRevision(revision), true);
+  assert.equal(canCompareRevision({ revise_from: null, resubmitted: [], reused: [], removed: [] }), false);
+});
+
+test("SceneChangeSummary：超过 3 行显示再显示 N 项", () => {
+  const lines = ["重交 S01", "沿用 S02", "沿用 S03", "删除 S04", "删除 S05"];
+  const html = renderToStaticMarkup(<SceneChangeSummary lines={lines} />);
+  assert.ok(html.includes("重交 S01"));
+  assert.ok(html.includes("沿用 S03"));
+  assert.ok(html.includes("再显示 2 项"));
+  assert.ok(!html.includes("删除 S04"));
+});
+
+test("ReviewCard：标题、场号摘要、查看变更与查看并审阅", () => {
+  const revision = {
+    revise_from: 1,
+    resubmitted: ["S02"],
+    reused: ["S01", "S03"],
+    removed: [] as string[],
+  };
+  const html = renderToStaticMarkup(
+    <ReviewCard
+      stage="script"
+      version={2}
+      revision={revision}
+      onViewArtifact={() => {}}
+    />,
+  );
+  assert.ok(html.includes("剧本 v2 · 已交稿"));
+  assert.ok(html.includes("重交 S02"));
+  assert.ok(html.includes("沿用 S01、S03"));
+  assert.ok(html.includes("查看变更"));
+  assert.ok(html.includes("查看并审阅"));
+
+  const first = renderToStaticMarkup(
+    <ReviewCard stage="story" version={1} onViewArtifact={() => {}} />,
+  );
+  assert.ok(first.includes("首版"));
+  assert.ok(!first.includes("查看变更"));
+});
+
+test("查看变更得到 view=compare，经 App/ChatPane 写入 openRequest", () => {
+  const card = readFileSync(join(here, "../src/features/chat/components/ReviewCard.tsx"), "utf8");
+  assert.ok(card.includes('onViewArtifact(stage, version, "compare")'));
+  assert.ok(card.includes('onViewArtifact(stage, version, "preview")'));
+
+  const pane = readFileSync(join(here, "../src/features/chat/components/ChatPane.tsx"), "utf8");
+  assert.ok(pane.includes("view?: ArtifactViewMode"));
+
+  const app = readFileSync(join(here, "../src/app/App.tsx"), "utf8");
+  assert.ok(app.includes("view?: ArtifactViewMode"));
+  assert.ok(app.includes("...(view === undefined ? {} : { view })"));
+
+  // 模拟 handleViewArtifact → openRequest → openArtifactTab
+  const opened = openArtifactInState(defaultTabsState(), {
+    stage: "script",
+    version: 2,
+    view: "compare",
+  });
+  const tab = opened.tabs.find(item => item.kind === "artifact");
+  assert.ok(tab && tab.kind === "artifact");
+  assert.equal(tab.view, "compare");
+});
+
+test("openArtifactTab 初始视图参数写入标签且不破坏旧调用", () => {
+  const opened = openArtifactInState(defaultTabsState(), {
+    stage: "script",
+    version: 2,
+    view: "compare",
+  });
+  const tab = opened.tabs.find(t => t.kind === "artifact");
+  assert.ok(tab && tab.kind === "artifact");
+  assert.equal(tab.view, "compare");
+  assert.equal(tab.viewEpoch, 1);
+
+  const again = openArtifactInState(opened, { stage: "script", view: "preview" });
+  const tab2 = again.tabs.find(t => t.kind === "artifact");
+  assert.ok(tab2 && tab2.kind === "artifact");
+  assert.equal(tab2.view, "preview");
+  assert.equal(tab2.viewEpoch, 2);
+
+  const legacy = openArtifactInState(defaultTabsState(), { stage: "story", version: 1 });
+  const legacyTab = legacy.tabs.find(t => t.kind === "artifact");
+  assert.ok(legacyTab && legacyTab.kind === "artifact");
+  assert.equal(legacyTab.view, undefined);
+  assert.equal(legacyTab.version, 1);
+});

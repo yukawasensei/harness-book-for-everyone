@@ -11,3 +11,5 @@ export {
 } from "./sse.js";
 export { authenticatedEvents } from "./auth-events.js";
 export { applyProjectEvent, mergeTimelineItems } from "./sse-cache.js";
+
+export { setProjectThread, eventThreadId, threadTimeline } from "./thread-context.js";

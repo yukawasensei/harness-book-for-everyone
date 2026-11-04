@@ -4,20 +4,29 @@ import type {
   ProjectDetail,
   ServerConfig,
   TimelineResponse,
+  ThreadsResponse,
+  ThreadSummary,
 } from "../../../../src/server/protocol.js";
 import { api, apiText } from "./client.js";
 
 export const endpoints = {
   config: () => api<ServerConfig>("/api/config"),
+  threads: {
+    list: (id: string, signal?: AbortSignal) =>
+      api<ThreadsResponse>(`/api/projects/${encodeURIComponent(id)}/threads`, undefined, signal),
+    create: (id: string) => api<ThreadSummary>(`/api/projects/${encodeURIComponent(id)}/threads`, {}),
+    rename: (id: string, threadId: string, title: string) =>
+      api<ThreadSummary>(`/api/projects/${encodeURIComponent(id)}/threads/${encodeURIComponent(threadId)}`, { title }, undefined, "PATCH"),
+  },
   projects: {
     list: (signal?: AbortSignal) => api<ProjectDetail[]>("/api/projects", undefined, signal),
     create: (body: { title?: string; message?: string }) => api<ProjectDetail>("/api/projects", body),
     get: (id: string, signal?: AbortSignal) =>
       api<ProjectDetail>(`/api/projects/${encodeURIComponent(id)}`, undefined, signal),
-    timeline: (id: string, signal?: AbortSignal) =>
-      api<TimelineResponse>(`/api/projects/${encodeURIComponent(id)}/timeline`, undefined, signal),
-    message: (id: string, text: string) =>
-      api<MessageResponse>(`/api/projects/${encodeURIComponent(id)}/messages`, { text }),
+    timeline: (id: string, signal?: AbortSignal, threadId = "main") =>
+      api<TimelineResponse>(`/api/projects/${encodeURIComponent(id)}/timeline?thread_id=${encodeURIComponent(threadId)}`, undefined, signal),
+    message: (id: string, text: string, threadId?: string) =>
+      api<MessageResponse>(`/api/projects/${encodeURIComponent(id)}/messages`, { text, ...(threadId ? { thread_id: threadId } : {}) }),
     abort: (id: string) => api(`/api/projects/${encodeURIComponent(id)}/abort`, {}),
     stageVersion: (id: string, stage: Stage, version: number, signal?: AbortSignal) =>
       api<unknown>(`/api/projects/${encodeURIComponent(id)}/stages/${stage}/versions/${version}`, undefined, signal),

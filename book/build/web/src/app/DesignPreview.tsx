@@ -109,9 +109,21 @@ export function DesignPreview() {
       <section className="space-y-4">
         <SectionTitle>审阅卡</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-2">
-          <ReviewCard stage="script" version={1} itemCount={3} onViewArtifact={() => {}} />
+          <ReviewCard
+            stage="script"
+            version={2}
+            revision={{ revise_from: 1, resubmitted: ["S02"], reused: ["S01", "S03"], removed: [] }}
+            onViewArtifact={() => {}}
+          />
           <ReviewCard stage="story" version={1} decision="adopted" onViewArtifact={() => {}} />
-          <ReviewCard stage="story" version={2} decision="changes_requested" note="把第二场改得更紧张一些" onViewArtifact={() => {}} />
+          <ReviewCard
+            stage="story"
+            version={2}
+            decision="changes_requested"
+            note="把第二场改得更紧张一些"
+            revision={{ revise_from: 1, resubmitted: [], reused: [], removed: [] }}
+            onViewArtifact={() => {}}
+          />
           <ReviewCard stage="story" version={1} decision="discarded" onViewArtifact={() => {}} />
         </div>
       </section>

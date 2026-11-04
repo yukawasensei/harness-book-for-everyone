@@ -90,6 +90,8 @@ export function Workbench({
               onAction={a.action}
               onExecuteRun={a.executeRun}
               anchor={activeTab.anchor}
+              initialView={activeTab.view ?? null}
+              viewEpoch={activeTab.viewEpoch}
             />
           )}
         </ResizablePanel>

@@ -23,6 +23,7 @@ import { downloadBoard } from "../lib/download-board";
 export function ArtifactPanel({
   id, project, config, stage, version, onVersionChange,
   rows, runningBusy, submitting, error, demo, onAction, onExecuteRun, anchor = null,
+  initialView = null, viewEpoch,
 }: {
   id: string;
   project: ProjectDetail | null;
@@ -38,12 +39,13 @@ export function ArtifactPanel({
   onAction: (operation: () => Promise<void>) => Promise<boolean>;
   onExecuteRun: (reviseFrom?: number, staging?: "resume" | "restart", confirmed?: boolean) => Promise<boolean>;
   anchor?: string | null;
+  initialView?: ArtifactViewMode | null;
+  viewEpoch?: number;
 }) {
   const preview = useArtifactPreview(id, project, stage, version, onVersionChange);
   const [ratingOpen, setRatingOpen] = useState(false);
   const [view, setView] = useState<ArtifactViewMode>("preview");
   const state = project?.stages[stage];
-  const running = project?.running;
   const implemented = config.runnable_stages.includes(stage);
   const rawReason = project?.run_blocked_reasons[stage];
   const blockedReason = !implemented ? `${stageNames[stage]}暂未开放运行。` : rawReason ? readerMessage(rawReason) : null;
@@ -99,7 +101,8 @@ export function ArtifactPanel({
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" aria-label={`${stageNames[stage]}产物`}>
       <ArtifactTabHeader
         project={project} stage={stage} versions={preview.versions} version={version} state={state}
-        anchor={anchor} view={view} onViewChange={setView} onVersionChange={onVersionChange}
+        anchor={anchor} view={view} onViewChange={setView} initialView={initialView} viewEpoch={viewEpoch}
+        onVersionChange={onVersionChange}
         canExpand={Boolean(preview.visiblePreview) && view === "preview"}
         onExpand={() => preview.setExpanded(true)}
         flow={reviewFlow}
@@ -155,7 +158,7 @@ export function ArtifactPanel({
           onReview={async () => false} onRevise={() => {}}
         />
 
-        <RunSummaryCard project={project} stage={stage} running={running} implemented={implemented} rows={rows} />
+        <RunSummaryCard project={project} stage={stage} running={project?.running} implemented={implemented} rows={rows} />
         <p className="text-muted-foreground text-[11px] leading-relaxed">{guidance.footer}</p>
       </div>
 

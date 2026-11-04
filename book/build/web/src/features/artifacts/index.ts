@@ -30,6 +30,13 @@ export {
   PROCESS_STAGES,
 } from "./lib/process-status.js";
 export { VersionPicker } from "./components/VersionPicker";
+export { ArtifactTabHeader, type ArtifactViewMode } from "./components/ArtifactTabHeader";
+export { SceneChangeSummary } from "./components/SceneChangeSummary";
 export { useProjectArtifacts } from "./hooks/use-project-artifacts";
 export { useArtifactPreview } from "./hooks/use-artifact-preview";
 export * from "./lib/presentation.js";
+export {
+  canCompareRevision,
+  reviewCardSummaryLines,
+  revisionChangeLines,
+} from "./lib/revision-summary.js";

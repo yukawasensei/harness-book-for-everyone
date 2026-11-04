@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import type { ProjectDetail, ServerConfig, TimelineItem } from "../../../../../src/server/protocol.js";
-import { api, applyProjectEvent, connectProject, endpoints, queryKeys, type Connection } from "@/lib/api";
+import { api, applyProjectEvent, connectProject, endpoints, queryKeys, threadTimeline, type Connection } from "@/lib/api";
 import { readerMessage } from "@/features/artifacts";
-import { appendEvent, type TimelineRow } from "../lib/append-event.js";
+import type { TimelineRow } from "../lib/append-event.js";
 import { useSendMessage } from "./use-messages";
+import { updateThreadRows } from "./thread-events";
 import { useTimeline } from "./use-timeline";
 
 const errorMessage = (error: unknown) => error instanceof Error ? readerMessage(error.message) : "操作失败";
@@ -15,19 +16,19 @@ const connectionLabel: Record<Connection, string> = {
 };
 
 /** 中栏：SSE + 时间线 + 发消息 + 审阅。 */
-export function useProjectWorkspace(id: string, config: ServerConfig) {
+export function useProjectWorkspace(id: string, config: ServerConfig, threadId = "main") {
   const client = useQueryClient();
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const [connection, setConnection] = useState<Connection>("connecting");
   const [error, setError] = useState("");
   const [liveRows, setLiveRows] = useState<TimelineRow[]>([]);
   const feed = useRef<ReturnType<typeof connectProject> | null>(null);
-  const timelineQuery = useTimeline(id, { polling: connection === "polling" });
-  const sendMessage = useSendMessage(id);
+  const timelineQuery = useTimeline(id, { polling: connection === "polling", threadId });
+  const sendMessage = useSendMessage(id, threadId);
 
   useEffect(() => {
     const invalidate = () => {
-      void client.invalidateQueries({ queryKey: queryKeys.timeline(id) });
+      void client.invalidateQueries({ queryKey: queryKeys.timeline(id, threadId) });
       void client.invalidateQueries({ queryKey: queryKeys.project(id) });
     };
     const live = connectProject(id, {
@@ -37,25 +38,18 @@ export function useProjectWorkspace(id: string, config: ServerConfig) {
       },
       event: event => {
         applyProjectEvent(client, id, event);
-        // 运行中用 liveRows 流式展示；结束后交回时间线，避免与 transcript 重复。
-        if (event.type === "run_started") {
-          setLiveRows(() => appendEvent([], event));
-        } else if (event.type === "run_ended" || (event.type === "project_state" && !event.project.running)) {
-          setLiveRows([]);
-        } else if (event.type !== "timeline_item" && event.type !== "project_state") {
-          setLiveRows(current => appendEvent(current, event));
-        }
+        setLiveRows(current => updateThreadRows(current, event, threadId));
       },
       connection: setConnection,
       error: message => setError(readerMessage(message)),
-      poll: () => { void client.invalidateQueries({ queryKey: queryKeys.timeline(id) }); },
+      poll: () => { void client.invalidateQueries({ queryKey: queryKeys.timeline(id, threadId) }); },
       resync: invalidate,
     });
     feed.current = live;
     return () => { live.close(); feed.current = null; };
-  }, [id, client]);
+  }, [id, threadId, client]);
 
-  const items: TimelineItem[] = timelineQuery.data?.items ?? [];
+  const items: TimelineItem[] = threadTimeline(timelineQuery.data?.items ?? [], threadId);
   const placeholder = project?.running
     ? "正在生成草稿，请稍候…"
     : Object.values(project?.stages ?? {}).some(s => s.status === "pending_review")
@@ -81,9 +75,9 @@ export function useProjectWorkspace(id: string, config: ServerConfig) {
   async function adopt(stage: Stage, version: number) {
     setError("");
     try {
-      await endpoints.projects.review(id, stage, "adopt", { version });
+      await endpoints.projects.review(id, stage, "adopt", { version, thread_id: threadId });
       await feed.current?.refresh();
-      void client.invalidateQueries({ queryKey: queryKeys.timeline(id) });
+      void client.invalidateQueries({ queryKey: queryKeys.timeline(id, threadId) });
       void client.invalidateQueries({ queryKey: queryKeys.project(id) });
     } catch (err) {
       setError(errorMessage(err));
@@ -93,9 +87,9 @@ export function useProjectWorkspace(id: string, config: ServerConfig) {
   async function discard(stage: Stage, version: number) {
     setError("");
     try {
-      await endpoints.projects.review(id, stage, "discard", { version });
+      await endpoints.projects.review(id, stage, "discard", { version, thread_id: threadId });
       await feed.current?.refresh();
-      void client.invalidateQueries({ queryKey: queryKeys.timeline(id) });
+      void client.invalidateQueries({ queryKey: queryKeys.timeline(id, threadId) });
       void client.invalidateQueries({ queryKey: queryKeys.project(id) });
     } catch (err) {
       setError(errorMessage(err));

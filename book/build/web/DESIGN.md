@@ -38,6 +38,7 @@ button、card、badge、dialog、alert-dialog、alert、dropdown-menu、tabs（�
 ## 通用组件（`components/common`）
 
 - **StatusIndicator**：小圆点 + 可选中文文案。输入为状态枚举（工序 `StageStatus | "running"`，审阅 `ReviewStatus`），内部映射到 `success` / `warning` / `primary` / `muted` / `destructive` 与中文标签；按枚举取色，不按中文文案匹配。文件树、OverviewTab、ReviewCard、标签内容头共用。
+- **TreeRow**：文件树与项目—会话树共用的行外观（缩进、选中、焦点）；支持 `asChild`，交互语义由调用方保留。
 - **CopyTextButton**：复制纯文本到剪贴板，成功后短暂显示「已复制」；源文件视图与提示词复制共用。
 - BrandMark、TechnicalDetails。
 
@@ -51,18 +52,28 @@ button、card、badge、dialog、alert-dialog、alert、dropdown-menu、tabs（�
 
 1. **EmptyState（空状态）**：居中引导；标题「你想拍一部什么样的短片？」；内嵌 Composer；三张示例（深空孤舰、老钟表店、雨夜古渡）；底注六阶段交稿说明。
 2. **PlanCard（计划卡，已废弃删除）**：v2 全面重构为四道工序（故事 → 剧本 → 设定集 → 分镜板），工序进度与状态统一收敛至工作台标签栏 + 总览标签与对话流交稿卡，废弃旧版六工序纵向计划卡。
-3. **ReviewCard（交稿卡）**：时间线内交稿摘要 +「查看并审阅」；签字只在右栏 ReviewPanel。
-4. **ToolCallCard（工具调用卡）**：工具中文名；running / success / error；折叠参数与结果。
-5. **SystemNotice（系统提示卡）**：error / quota / stale / info 四型；可选操作按钮。
-6. **RunStatusBar（运行状态条）**：「正在写{阶段}…」+ 可选「中断」。
-7. **工作台标签栏 + 总览标签**：右栏多标签；固定「总览」展示四工序状态、当前版本与下一步；每道工序一个可关标签（再次打开则聚焦并更新版本/锚点）。
-8. **ArtifactTabHeader（标签内容头）**：面包屑（工序 / 版本 / 锚点）+ `StatusIndicator` + 视图切换「预览 | 源文件 | 对比」（`tabs`）+ 紧凑 `VersionPicker` + 审阅入口（采用 / 要求修改；窄宽收进 `MoreActionsMenu`）+ 更多菜单。源文件为只读格式化 JSON（`SourceView` + `CopyTextButton`）；对比为所选版本 vs 来源/上一版的按行 JSON diff（`lib/json-diff` + `diff` 包，`CompareView` 可「只看变化」）。
-9. **ArtifactPreview（产物预览）与 BoardPreview（分镜板）**：按阶段结构化渲染；强制换行防横向滚动。分镜板按场分组，展示场次小标题（场号、地点、时间）、镜号、景别、运镜、动作与画面、对白与声音、时长、设定引用名称与等宽 ID；画面提示词分蓝色镜头描写（model）与绿色设定注入（injected），配图例与单镜复制；顶部支持 Markdown 导出；待更新状态下提供黄色横幅与零模型重新拼装。
-10. **RunSummaryCard（运行摘要）**：当前/最近运行文案、开始时间、耗时与用量、错误明细。
-11. **ArtifactTree（产物文件树）**：工作台内容区右侧可拖拽收起的文件树（`resizable`）；按工序/版本/场次·设定·镜头展开；筛选用 `input`、滚动用 `scroll-area`、折叠用 `collapsible`；状态用 `StatusIndicator`；单击打开对应工序标签并定位锚点。
+3. **ReviewCard（交稿卡）**：学 Codex「已编辑 N 个文件」——标题「{工序} vN · 已交稿」+ `StatusIndicator`；剧本/分镜板列出重交/沿用/删除场号（`version_metadata.revision` / `SceneChanges`），故事/设定集显示「基于 vN 修改」或「首版」；超过 3 行用 `SceneChangeSummary`（`collapsible`）折叠。按钮「查看变更」（有 `revise_from` 时，打开对比视图）、「查看并审阅」（预览）。`openArtifactTab({ view })` 传初始视图。签字只在右栏 ReviewPanel。
+4. **SceneChangeSummary**：改动摘要行列表（重交/沿用/删除等）；超 3 行折叠「再显示 N 项」；交稿卡与场次变更展示共用。
+5. **ToolCallCard（工具调用卡）**：工具中文名；running / success / error；折叠参数与结果。
+6. **SystemNotice（系统提示卡）**：error / quota / stale / info 四型；可选操作按钮。
+7. **RunStatusBar（运行状态条）**：「正在写{阶段}…」+ 可选「中断」。
+8. **工作台标签栏 + 总览标签**：右栏多标签；固定「总览」展示四工序状态、当前版本与下一步；每道工序一个可关标签（再次打开则聚焦并更新版本/锚点）。`OpenArtifactTabInput.view` 可选初始视图（预览/源文件/对比），不持久化。
+9. **ArtifactTabHeader（标签内容头）**：面包屑（工序 / 版本 / 锚点）+ `StatusIndicator` + 视图切换「预览 | 源文件 | 对比」（`tabs`）+ 紧凑 `VersionPicker` + 审阅入口（采用 / 要求修改；窄宽收进 `MoreActionsMenu`）+ 更多菜单。读取 `initialView` + `viewEpoch` 应用外部打开请求的初始视图。源文件为只读格式化 JSON（`SourceView` + `CopyTextButton`）；对比为所选版本 vs 来源/上一版的按行 JSON diff（`lib/json-diff` + `diff` 包，`CompareView` 可「只看变化」）。
+10. **ArtifactPreview（产物预览）与 BoardPreview（分镜板）**：按阶段结构化渲染；强制换行防横向滚动。分镜板按场分组，展示场次小标题（场号、地点、时间）、镜号、景别、运镜、动作与画面、对白与声音、时长、设定引用名称与等宽 ID；画面提示词分蓝色镜头描写（model）与绿色设定注入（injected），配图例与单镜复制；顶部支持 Markdown 导出；待更新状态下提供黄色横幅与零模型重新拼装。
+11. **RunSummaryCard（运行摘要）**：当前/最近运行文案、开始时间、耗时与用量、错误明细。
+12. **ArtifactTree（产物文件树）**：工作台内容区右侧可拖拽收起的文件树（`resizable`）；按工序/版本/场次·设定·镜头展开；筛选用 `input`、滚动用 `scroll-area`、折叠用 `collapsible`；状态用 `StatusIndicator`；单击打开对应工序标签并定位锚点。
 
 相关配套：SessionList、Composer、VersionPicker、MoreActionsMenu、ReviewPanel / ReviewActions、RatingDialog / RatingPanel。
 
 ## 预览
 
 开发态打开 `?design` 或 `#/design` 审阅基础原语与业务卡片状态（见 `app/DesignPreview`）。
+
+## 项目与会话
+
+- **SessionList → ProjectThreadGroup → ThreadRow**：项目搜索、可折叠项目组、会话选择与行内改名。输入、按钮、滚动和折叠使用 ui 原语；项目状态点复用 StatusIndicator。
+- 项目标题命中时保留全部会话；会话标题命中时保留所属项目。会话时间显示相对时间，悬停显示 `formatLocalDateTime` 格式化的完整时间。
+- `useThreads` 负责索引查询、新建与改名；`useStudioSession` 负责项目和会话选择。每项目最近会话存于 `storyboard-studio.selected-thread.<projectId>`，读写均 try/catch；旧项目默认 `main`「主线」。
+- 时间线缓存按项目和会话隔离；SSE 对话流按会话过滤，项目快照全部处理。切换会话只重建中栏，工作台继续共享项目产物与运行锁。
+- API 层 `thread-context` 在运行、发消息和审阅请求发出时补当前会话；显式 `thread_id` 优先。工作台保持项目级实例，也能将操作写入当前会话。
+- `?design` / `#/design` 的 SessionTreePreview 提供内存示例，可筛选、新建、切换和改名，不连接真实项目。

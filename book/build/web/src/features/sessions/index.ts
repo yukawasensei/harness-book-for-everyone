@@ -5,3 +5,4 @@ export {
   rememberSelectedStage, restoreSelectedStage,
 } from "./lib/project-selection.js";
 export { SessionList } from "./components/SessionList";
+export { SessionTreePreview } from "./components/SessionTreePreview";

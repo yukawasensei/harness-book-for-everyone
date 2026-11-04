@@ -1,6 +1,6 @@
 import type { Stage } from "../../../../../src/contracts/index.js";
 import { STAGES } from "../../../../../src/contracts/index.js";
-import { stageNames } from "@/features/artifacts";
+import { stageNames, type ArtifactViewMode } from "@/features/artifacts";
 
 export const OVERVIEW_TAB_ID = "overview" as const;
 
@@ -11,6 +11,10 @@ export type ArtifactTab = {
   /** null = 当前采用或最新待审（由预览层解析） */
   version: number | null;
   anchor: string | null;
+  /** 打开时请求的初始视图；不写入 localStorage */
+  view?: ArtifactViewMode;
+  /** 每次带 view 打开时递增，供内容头应用初始视图 */
+  viewEpoch?: number;
 };
 
 export type OverviewTab = { id: typeof OVERVIEW_TAB_ID; kind: "overview" };
@@ -26,6 +30,8 @@ export type OpenArtifactTabInput = {
   stage: Stage;
   version?: number | null;
   anchor?: string | null;
+  /** 可选：打开后切到预览 / 源文件 / 对比 */
+  view?: ArtifactViewMode;
 };
 
 export type PersistedWorkbenchTabs = {
@@ -47,8 +53,18 @@ export function createArtifactTab(
   stage: Stage,
   version: number | null = null,
   anchor: string | null = null,
+  view?: ArtifactViewMode,
+  viewEpoch?: number,
 ): ArtifactTab {
-  return { id: artifactTabId(stage), kind: "artifact", stage, version, anchor };
+  return {
+    id: artifactTabId(stage),
+    kind: "artifact",
+    stage,
+    version,
+    anchor,
+    ...(view === undefined ? {} : { view }),
+    ...(viewEpoch === undefined ? {} : { viewEpoch }),
+  };
 }
 
 export function defaultTabsState(): WorkbenchTabsState {
@@ -134,6 +150,9 @@ export function openArtifactInState(
   const anchor = input.anchor ?? null;
   const id = artifactTabId(input.stage);
   const existing = state.tabs.find((tab): tab is ArtifactTab => tab.kind === "artifact" && tab.stage === input.stage);
+  const nextEpoch = input.view === undefined
+    ? undefined
+    : (existing?.viewEpoch ?? 0) + 1;
   if (existing) {
     return {
       tabs: state.tabs.map(tab => {
@@ -142,13 +161,22 @@ export function openArtifactInState(
           ...tab,
           version: input.version === undefined ? tab.version : version,
           anchor: input.anchor === undefined ? tab.anchor : anchor,
+          ...(input.view === undefined
+            ? {}
+            : { view: input.view, viewEpoch: nextEpoch }),
         };
       }),
       activeId: id,
     };
   }
   return {
-    tabs: [...state.tabs, createArtifactTab(input.stage, version, anchor)],
+    tabs: [...state.tabs, createArtifactTab(
+      input.stage,
+      version,
+      anchor,
+      input.view,
+      input.view === undefined ? undefined : 1,
+    )],
     activeId: id,
   };
 }
