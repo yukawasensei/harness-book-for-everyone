@@ -38,7 +38,7 @@ function ResizableHandle({
     <Separator
       data-slot="resizable-handle"
       className={cn(
-        "bg-border relative flex items-center justify-center",
+        "bg-border hover:bg-ring relative flex items-center justify-center transition-colors",
         "data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full",
         "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px",
         "after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2",

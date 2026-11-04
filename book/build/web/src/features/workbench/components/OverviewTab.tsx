@@ -1,28 +1,17 @@
 import type { Stage } from "../../../../../src/contracts/index.js";
 import type { ProjectDetail } from "../../../../../src/server/protocol.js";
+import { StatusIndicator } from "@/components/common/StatusIndicator";
+import { Alert } from "@/components/ui/alert";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   PROCESS_STAGES,
   allStagesAdopted,
   nextActionStage,
-  processStatusLabel,
   stageNames,
 } from "@/features/artifacts";
 import { cn } from "@/lib/utils";
+import { processStatusForStage } from "../lib/build-tree";
 import { stageIcons } from "../lib/stage-icons";
-
-function statusTone(status: string): string {
-  switch (status) {
-    case "进行中":
-    case "待审阅":
-      return "text-primary";
-    case "已采用":
-      return "text-success";
-    case "待更新":
-      return "text-warning";
-    default:
-      return "text-muted-foreground";
-  }
-}
 
 function nextHint(
   project: ProjectDetail | null,
@@ -68,18 +57,15 @@ export function OverviewTab({
       </div>
 
       {project && allStagesAdopted(project) ? (
-        <p className="text-success bg-success/10 mb-3 rounded-md px-3 py-1.5 text-xs font-medium" role="status">
+        <Alert variant="success" className="mb-3 font-medium">
           全流程已完成 · 四阶段产物均已采用
-        </p>
+        </Alert>
       ) : null}
 
       <ul className="grid gap-2">
         {PROCESS_STAGES.map(({ stage, label }, index) => {
           const Icon = stageIcons[stage];
-          const status = processStatusLabel(
-            project ? { stages: project.stages, running: project.running } : null,
-            stage,
-          );
+          const status = processStatusForStage(project, stage);
           const adopted = project?.stages[stage].adopted_version;
           const pending = project ? pendingVersionLabel(project, stage) : "无";
           const hint = nextHint(project, stage, runnableStages);
@@ -90,33 +76,42 @@ export function OverviewTab({
               <button
                 type="button"
                 onClick={() => onOpenStage(stage)}
-                className={cn(
-                  "border-border/80 bg-card hover:bg-accent/40 flex w-full flex-col gap-1.5 rounded-lg border p-3 text-left transition-colors",
-                  isNext && "ring-primary/40 ring-1",
-                )}
+                className="w-full text-left"
               >
-                <div className="flex items-center gap-2">
-                  <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />
-                  <span className="text-foreground text-sm font-medium">
-                    {index + 1}. {label}
-                  </span>
-                  <span className={cn("ml-auto text-xs", statusTone(status))}>{status}</span>
-                </div>
-                <dl className="text-muted-foreground grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
-                  <div className="flex gap-1">
-                    <dt>当前采用</dt>
-                    <dd className="text-foreground">{adopted != null ? `v${adopted}` : "无"}</dd>
-                  </div>
-                  <div className="flex gap-1">
-                    <dt>待审</dt>
-                    <dd className="text-foreground">{pending}</dd>
-                  </div>
-                </dl>
-                {hint ? (
-                  <p className="text-primary text-[11px]">{hint}</p>
-                ) : (
-                  <p className="text-muted-foreground/80 text-[11px]">打开{stageNames[stage]}标签</p>
-                )}
+                <Card
+                  className={cn(
+                    "border-border/80 gap-0 rounded-lg py-0 shadow-xs transition-colors hover:bg-accent/40",
+                    isNext && "ring-primary/40 ring-1",
+                  )}
+                >
+                  <CardContent className="flex flex-col gap-1.5 p-3">
+                    <div className="flex items-center gap-2">
+                      <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />
+                      <span className="text-foreground text-sm font-medium">
+                        {index + 1}. {label}
+                      </span>
+                      <StatusIndicator
+                        value={{ kind: "process", status }}
+                        className="ml-auto"
+                      />
+                    </div>
+                    <dl className="text-muted-foreground grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
+                      <div className="flex gap-1">
+                        <dt>当前采用</dt>
+                        <dd className="text-foreground">{adopted != null ? `v${adopted}` : "无"}</dd>
+                      </div>
+                      <div className="flex gap-1">
+                        <dt>待审</dt>
+                        <dd className="text-foreground">{pending}</dd>
+                      </div>
+                    </dl>
+                    {hint ? (
+                      <p className="text-primary text-[11px]">{hint}</p>
+                    ) : (
+                      <p className="text-muted-foreground/80 text-[11px]">打开{stageNames[stage]}标签</p>
+                    )}
+                  </CardContent>
+                </Card>
               </button>
             </li>
           );

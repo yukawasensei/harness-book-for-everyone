@@ -1,18 +1,13 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, ChevronRight, FileText, RotateCcw, Trash2 } from "lucide-react";
+import { ChevronRight, FileText } from "lucide-react";
 import type { Stage } from "../../../../../src/contracts/index.js";
+import type { ReviewStatus } from "../../../../../src/workflow/index.js";
+import { StatusIndicator } from "@/components/common/StatusIndicator";
 import { countSubmissionItems, stageNames, submissionSummary } from "@/features/artifacts";
 import { endpoints } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-
-const decisionLabels = {
-  adopted: { label: "已采用", variant: "success" as const, Icon: CheckCircle2 },
-  changes_requested: { label: "已要求修改", variant: "warning" as const, Icon: RotateCcw },
-  discarded: { label: "已丢弃", variant: "destructive" as const, Icon: Trash2 },
-};
 
 export function ReviewCard({
   stage, version, decision, note, summary, itemCount, projectId,
@@ -20,7 +15,7 @@ export function ReviewCard({
 }: {
   stage: Stage;
   version: number;
-  decision?: "adopted" | "discarded" | "changes_requested";
+  decision?: Exclude<ReviewStatus, "pending">;
   note?: string;
   summary?: string;
   itemCount?: number;
@@ -55,7 +50,6 @@ export function ReviewCard({
 
   const resolvedCount = itemCount ?? loadedCount;
   const body = summary ?? submissionSummary(stage, version, resolvedCount);
-  const resolved = decision ? decisionLabels[decision] : null;
 
   return (
     <Card className={cn("border-border/80 bg-card/90 max-w-lg w-full shadow-xs", className)}>
@@ -66,11 +60,9 @@ export function ReviewCard({
             <span className="text-sm font-semibold text-foreground">{stageLabel} v{version}</span>
             <span className="text-muted-foreground text-xs">已交稿</span>
           </div>
-          {resolved && (
-            <Badge variant={resolved.variant} className="gap-1 text-xs">
-              <resolved.Icon className="size-3" /> {resolved.label}
-            </Badge>
-          )}
+          {decision ? (
+            <StatusIndicator value={{ kind: "review", status: decision }} />
+          ) : null}
         </div>
 
         <p className="text-muted-foreground text-xs leading-relaxed">{body}</p>
@@ -83,7 +75,7 @@ export function ReviewCard({
           <Button
             type="button"
             size="sm"
-            variant={resolved ? "secondary" : "default"}
+            variant={decision ? "secondary" : "default"}
             disabled={disabled}
             onClick={() => onViewArtifact(stage, version)}
             className="gap-1.5"

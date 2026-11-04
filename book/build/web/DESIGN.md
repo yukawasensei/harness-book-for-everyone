@@ -26,16 +26,18 @@ Light + dark 跟随 `prefers-color-scheme`（另有 `.dark` 变体钩子）。�
 
 ## 原语（`components/ui`）
 
-button、card、badge、dialog、alert-dialog、dropdown-menu、tabs、tooltip、popover、textarea、input、scroll-area、sheet、collapsible、separator、skeleton、sonner、switch、resizable。
+button、card、badge、dialog、alert-dialog、alert、dropdown-menu、tabs（含 ClosableTabsTrigger）、tooltip、popover、textarea、input、scroll-area、sheet、collapsible、separator、skeleton、sonner、switch、resizable。
 
 - 交互容器优先用这些原语；变体用 `cva`。
 - 一文件一组件，单文件必须 ≤200 行（ESLint `max-lines`）。
 - 图标只用 `lucide-react`，禁止 emoji 当图标。
-- **resizable**：封装 `react-resizable-panels` 的 `Group` / `Panel` / 带 border token 的拖拽手柄（`ResizableHandle`）；工作台内容区与文件树分栏使用；AppShell 三栏外壳后续再迁入。
+- **alert**：内联提示横幅；变体 `info` / `warning` / `destructive` / `success`，只用语义 token；替换业务里手写 `bg-warning/15` 类横幅。
+- **ClosableTabsTrigger**（`tabs.tsx`）：基于 Radix Tabs 的可关闭标签触发器；关闭钮用 `Button` ghost/icon（`asChild` 避免嵌套 button）；保留方向键切换与 ARIA；工作台标签栏使用。
+- **resizable**：封装 `react-resizable-panels` 的 `Group` / `Panel` / 带 border token 与悬停态的拖拽手柄（`ResizableHandle`）；AppShell 三栏与工作台内容区 / 文件树分栏共用。
 
 ## 通用组件（`components/common`）
 
-- **StatusIndicator**：小圆点 + 可选中文文案。输入为状态枚举（工序 `StageStatus | "running"`，审阅 `ReviewStatus`），内部映射到 `success` / `warning` / `primary` / `muted` / `destructive` 与现有中文标签；文件树已用，OverviewTab / ReviewCard 后续迁移。
+- **StatusIndicator**：小圆点 + 可选中文文案。输入为状态枚举（工序 `StageStatus | "running"`，审阅 `ReviewStatus`），内部映射到 `success` / `warning` / `primary` / `muted` / `destructive` 与中文标签；按枚举取色，不按中文文案匹配。文件树、OverviewTab、ReviewCard 共用。
 - BrandMark、TechnicalDetails。
 
 ## 文案语气

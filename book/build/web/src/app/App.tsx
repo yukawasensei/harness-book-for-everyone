@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Stage } from "../../../src/contracts/index.js";
 import type { ServerConfig } from "../../../src/server/protocol.js";
+import { Alert } from "@/components/ui/alert";
 import { AppShell } from "./AppShell";
 import { DesignPreview } from "./DesignPreview";
 import { StudioHeader } from "./StudioHeader";
@@ -141,9 +142,9 @@ function ProjectWorkspace({
     <div className="flex h-full min-h-0 flex-col">
       {w.project && <div className="px-4 pt-2"><InterruptedRunNotice run={w.project.last_run} /></div>}
       {w.connection === "polling" && (
-        <p className="bg-warning/15 text-warning mx-4 mt-2 rounded-md px-3 py-2 text-xs">
+        <Alert variant="warning" className="mx-4 mt-2">
           连接断开了，正在自动重连。断开期间的进度会在重连后补上。
-        </p>
+        </Alert>
       )}
       <div className="min-h-0 flex-1">
         <ChatPane

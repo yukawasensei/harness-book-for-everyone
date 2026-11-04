@@ -1,5 +1,6 @@
 import type { Stage } from "../../../../../src/contracts/index.js";
 import type { ProjectDetail } from "../../../../../src/server/protocol.js";
+import { Alert } from "@/components/ui/alert";
 import { stageNames } from "../lib/presentation.js";
 import { formatLocalDateTime } from "@/lib/format/date-time.js";
 import { BibleImpactNotice } from "./BibleImpactNotice";
@@ -34,9 +35,9 @@ export function ProvenancePanel({
         </div>
       )}
       {project.stages[stage].status === "stale" && (
-        <p className="text-warning bg-warning/10 rounded-md px-2 py-1.5">
+        <Alert variant="warning" className="px-2 py-1.5">
           待更新：采用版本的来源与当前上游不一致，或上游仍待更新。可查看旧稿；请重跑、按意见修改或确认仍然有效。
-        </p>
+        </Alert>
       )}
       <BibleImpactNotice project={project} stage={stage} />
     </div>

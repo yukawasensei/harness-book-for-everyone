@@ -1,7 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Group, Panel, Separator, usePanelRef } from "react-resizable-panels";
 import { Menu, PanelLeft, PanelLeftClose, PanelRight, PanelRightClose } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+  usePanelRef,
+} from "@/components/ui/resizable";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
@@ -128,8 +133,13 @@ export function AppShell({
       </div>
 
       <div className="hidden min-h-0 min-w-0 flex-1 lg:flex">
-        <Group key={hasProject ? "with-workbench" : "chat-only"} id="studio-shell" className="h-full w-full" orientation="horizontal">
-          <Panel
+        <ResizablePanelGroup
+          key={hasProject ? "with-workbench" : "chat-only"}
+          id="studio-shell"
+          className="h-full w-full"
+          orientation="horizontal"
+        >
+          <ResizablePanel
             id="sessions"
             panelRef={leftRef}
             collapsible
@@ -140,17 +150,17 @@ export function AppShell({
             onResize={() => setLeftCollapsed(leftRef.current?.isCollapsed() ?? false)}
           >
             <aside className="h-full min-h-0 overflow-hidden" aria-label="会话列表">{left}</aside>
-          </Panel>
-          <Separator />
-          <Panel id="chat" minSize={320} className="min-h-0 min-w-0">
+          </ResizablePanel>
+          <ResizableHandle />
+          <ResizablePanel id="chat" minSize={320} className="min-h-0 min-w-0">
             <main className="mx-auto flex h-full min-h-0 w-full max-w-[720px] flex-col overflow-hidden">
               {center}
             </main>
-          </Panel>
+          </ResizablePanel>
           {hasProject && (
             <>
-              <Separator />
-              <Panel
+              <ResizableHandle />
+              <ResizablePanel
                 id="workbench"
                 panelRef={rightRef}
                 collapsible
@@ -161,10 +171,10 @@ export function AppShell({
                 onResize={() => setRightCollapsed(rightRef.current?.isCollapsed() ?? false)}
               >
                 <aside className="h-full min-h-0 overflow-y-auto" aria-label="工作台">{right}</aside>
-              </Panel>
+              </ResizablePanel>
             </>
           )}
-        </Group>
+        </ResizablePanelGroup>
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-1 overflow-x-hidden lg:hidden">

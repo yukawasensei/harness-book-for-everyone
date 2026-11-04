@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { DesignSystemDemos } from "./DesignSystemDemos";
 import {
   EmptyState,
   UserMessage,
@@ -70,6 +71,8 @@ export function DesignPreview() {
         </div>
       </section>
 
+      <Separator />
+      <DesignSystemDemos />
       <Separator />
 
       <section className="space-y-4">
@@ -150,24 +153,11 @@ export function DesignPreview() {
         <div className="space-y-6">
           <Card className="p-4 space-y-3">
             <h3 className="text-xs font-semibold text-foreground">常规采用稿（按场分组、蓝绿提示词、复制与导出）</h3>
-            <BoardPreview
-              board={MOCK_BOARD}
-              bible={MOCK_BIBLE}
-              script={MOCK_SCRIPT}
-              version={1}
-            />
+            <BoardPreview board={MOCK_BOARD} bible={MOCK_BIBLE} script={MOCK_SCRIPT} version={1} />
           </Card>
-
           <Card className="p-4 space-y-3">
             <h3 className="text-xs font-semibold text-foreground">待更新状态（黄色横幅与零模型重新拼装）</h3>
-            <BoardPreview
-              board={MOCK_BOARD}
-              bible={MOCK_BIBLE}
-              script={MOCK_SCRIPT}
-              version={1}
-              isStale={true}
-              onReassemble={() => {}}
-            />
+            <BoardPreview board={MOCK_BOARD} bible={MOCK_BIBLE} script={MOCK_SCRIPT} version={1} isStale onReassemble={() => {}} />
           </Card>
         </div>
       </section>

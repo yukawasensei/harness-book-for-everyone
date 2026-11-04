@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import type { ProjectDetail, ServerConfig } from "../../../../../src/server/protocol.js";
+import { Alert } from "@/components/ui/alert";
 import { api } from "@/lib/api";
 import { ArtifactPreview } from "./ArtifactPreview";
 import { useScrollToAnchor } from "../hooks/use-scroll-to-anchor";
@@ -81,12 +82,14 @@ export function ArtifactPanel({
 
       <div className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-3">
         <ArtifactStaleNotice isStale={isStale && stage !== "board"} />
-        {!implemented && <p className="bg-warning/15 text-warning rounded-md px-3 py-2 text-xs">{stageNames[stage]}暂未开放运行。</p>}
+        {!implemented && (
+          <Alert variant="warning">{stageNames[stage]}暂未开放运行。</Alert>
+        )}
         {project?.staging?.[stage] && (
-          <p className="bg-warning/15 text-warning rounded-md px-3 py-2 text-xs">
+          <Alert variant="warning">
             存在未汇总暂存：{project.staging[stage]!.count} 场。运行时可选择继续或重新开始。
             {project.staging[stage]!.revise_from !== null ? ` 请从 v${project.staging[stage]!.revise_from} 的按意见修改入口继续。` : ""}
-          </p>
+          </Alert>
         )}
         {project && <BibleImpactNotice project={project} stage={stage} />}
 
