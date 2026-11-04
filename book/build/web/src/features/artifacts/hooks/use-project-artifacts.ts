@@ -4,19 +4,15 @@ import type { Stage } from "../../../../../src/contracts/index.js";
 import type { ProjectDetail, ServerConfig } from "../../../../../src/server/protocol.js";
 import { api, connectProject, queryKeys } from "@/lib/api";
 import { appendEvent, type TimelineRow } from "@/features/chat";
-import {
-  rememberSelectedStage, restoreSelectedStage,
-} from "@/features/sessions";
+import { rememberSelectedStage } from "@/features/sessions";
 import { demoRevisionNotice, readerMessage, runRequestText } from "../lib/presentation.js";
 
 const errorMessage = (error: unknown) => error instanceof Error ? readerMessage(error.message) : "操作失败";
 
-/** 右栏：阶段选择、SSE、审阅动作与运行提交。 */
-export function useProjectArtifacts(id: string, config: ServerConfig) {
+/** 右栏：按标签选定的工序处理 SSE、审阅动作与运行提交。 */
+export function useProjectArtifacts(id: string, config: ServerConfig, stage: Stage) {
   const client = useQueryClient();
   const [project, setProject] = useState<ProjectDetail | null>(null);
-  const [stage, setStage] = useState<Stage>(() => restoreSelectedStage(id));
-  const [version, setVersion] = useState<number | null>(null);
   const [rows, setRows] = useState<TimelineRow[]>([]);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -57,7 +53,7 @@ export function useProjectArtifacts(id: string, config: ServerConfig) {
   }
 
   return {
-    project, stage, setStage, version, setVersion, rows, error, submitting,
+    project, rows, error, submitting,
     runningBusy: !!project?.running,
     demo: config.mode === "demo",
     action, executeRun,

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/resizable";
 import { useWorkbenchTabs } from "../hooks/use-workbench-tabs";
 import type { OpenArtifactTabInput } from "../lib/tabs";
+import { viewingVersion } from "../lib/build-tree";
 import { ArtifactTree } from "./ArtifactTree";
 import { OverviewTab } from "./OverviewTab";
 import { WorkbenchTabBar } from "./WorkbenchTabBar";
@@ -24,23 +25,20 @@ export function Workbench({
   /** 对话区「查看并审阅」等外部打开请求；nonce 变化即执行。 */
   openRequest?: (OpenArtifactTabInput & { nonce: number }) | null;
 }) {
-  const a = useProjectArtifacts(id, config);
   const tabs = useWorkbenchTabs(id);
+  const { openArtifactTab, setActiveArtifactMeta, activeTab } = tabs;
+  const stage = activeTab.kind === "artifact" ? activeTab.stage : "story";
+  const a = useProjectArtifacts(id, config, stage);
+  const version = activeTab.kind === "artifact"
+    ? activeTab.version ?? viewingVersion(a.project?.stages[stage])
+    : null;
   const treeRef = usePanelRef();
   const [treeCollapsed, setTreeCollapsed] = useState(false);
-  const { setStage, setVersion } = a;
-  const { openArtifactTab, setActiveArtifactMeta, activeTab } = tabs;
 
   useEffect(() => {
     if (!openRequest) return;
     openArtifactTab(openRequest);
   }, [openRequest, openArtifactTab]);
-
-  useEffect(() => {
-    if (activeTab.kind !== "artifact") return;
-    setStage(activeTab.stage);
-    if (activeTab.version !== null) setVersion(activeTab.version);
-  }, [activeTab, setStage, setVersion]);
 
   function setTreeOpen(open: boolean) {
     const panel = treeRef.current;
@@ -79,10 +77,9 @@ export function Workbench({
               id={id}
               project={a.project}
               config={config}
-              stage={a.stage}
-              version={a.version}
+              stage={stage}
+              version={version}
               onVersionChange={version => {
-                setVersion(version);
                 setActiveArtifactMeta(activeTab.stage, { version });
               }}
               rows={a.rows}

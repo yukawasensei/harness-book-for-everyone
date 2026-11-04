@@ -6,8 +6,8 @@ import { readerMessage } from "../lib/presentation.js";
 import { boardReferenceVersions, loadBoardReferences } from "../lib/board-references.js";
 import type { ReworkOperation } from "../components/ReworkPanel";
 
-/** 产物预览加载、放大对话框与返工确认状态。 */
-export function useArtifactPreview(id: string, project: ProjectDetail | null, stage: Stage, version: number | null, onVersionChange: (v: number | null) => void) {
+/** 产物预览加载、放大对话框与返工确认状态；版本由调用方控制，不回写选择。 */
+export function useArtifactPreview(id: string, project: ProjectDetail | null, stage: Stage, version: number | null) {
   const path = `/api/projects/${encodeURIComponent(id)}`;
   const [preview, setPreview] = useState<{ version: number; stage: Stage; value: unknown } | null>(null);
   const [previewError, setPreviewError] = useState("");
@@ -25,9 +25,6 @@ export function useArtifactPreview(id: string, project: ProjectDetail | null, st
   useEffect(() => { setExpanded(false); setConfirm(null); }, [stage]);
 
   const versions = project?.stages[stage].versions ?? [];
-  const versionsKey = versions.join(",");
-  const latestVersion = versions.at(-1) ?? null;
-  useEffect(() => { onVersionChange(latestVersion); }, [stage, versionsKey, latestVersion, onVersionChange]);
 
   useEffect(() => {
     if (version === null) { setPreview(null); setPreviewError(""); return; }

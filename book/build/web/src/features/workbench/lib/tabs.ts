@@ -7,7 +7,7 @@ export type ArtifactTab = {
   id: string;
   kind: "artifact";
   stage: Stage;
-  /** null = 当前采用或最新待审（由预览层解析） */
+  /** null = 当前采用或最新待审（由工作台按目标工序解析） */
   version: number | null;
   anchor: string | null;
   /** 打开时请求的初始视图；不写入 localStorage */
@@ -88,9 +88,10 @@ export function openArtifactInState(
   const anchor = input.anchor ?? null;
   const id = artifactTabId(input.stage);
   const existing = state.tabs.find((tab): tab is ArtifactTab => tab.kind === "artifact" && tab.stage === input.stage);
-  const nextEpoch = input.view === undefined
+  const view = input.view ?? (anchor ? "preview" : undefined);
+  const nextEpoch = view === undefined
     ? undefined
-    : (existing?.viewEpoch ?? 0) + 1;
+    : Math.max(0, ...state.tabs.map(tab => tab.kind === "artifact" ? tab.viewEpoch ?? 0 : 0)) + 1;
   if (existing) {
     return {
       tabs: state.tabs.map(tab => {
@@ -99,9 +100,9 @@ export function openArtifactInState(
           ...tab,
           version: input.version === undefined ? tab.version : version,
           anchor: input.anchor === undefined ? tab.anchor : anchor,
-          ...(input.view === undefined
+          ...(view === undefined
             ? {}
-            : { view: input.view, viewEpoch: nextEpoch }),
+            : { view, viewEpoch: nextEpoch }),
         };
       }),
       activeId: id,
@@ -112,8 +113,8 @@ export function openArtifactInState(
       input.stage,
       version,
       anchor,
-      input.view,
-      input.view === undefined ? undefined : 1,
+      view,
+      nextEpoch,
     )],
     activeId: id,
   };

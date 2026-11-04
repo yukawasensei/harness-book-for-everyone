@@ -1,12 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Menu, PanelLeft, PanelLeftClose, PanelRight, PanelRightClose } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-  usePanelRef,
-} from "@/components/ui/resizable";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup, usePanelRef } from "@/components/ui/resizable";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +56,8 @@ export function AppShell({
 }) {
   const leftRef = usePanelRef();
   const rightRef = usePanelRef();
+  const rightContentRef = useRef<HTMLElement>(null);
+  const [desktop, setDesktop] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 64rem)").matches);
   const [sessionsOpen, setSessionsOpen] = useState(false);
   const [uncontrolledArtifactsOpen, setUncontrolledArtifactsOpen] = useState(false);
   const [leftCollapsed, setLeftCollapsed] = useState(false);
@@ -71,6 +68,22 @@ export function AppShell({
     setUncontrolledArtifactsOpen(open);
     onArtifactsOpenChange?.(open);
   };
+
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 64rem)");
+    const update = () => setDesktop(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (!hasProject || !desktop || !isArtifactsOpen) return;
+    rightRef.current?.expand();
+    rightContentRef.current?.focus({ preventScroll: true });
+    setUncontrolledArtifactsOpen(false);
+    onArtifactsOpenChange?.(false);
+  }, [hasProject, desktop, isArtifactsOpen, rightRef, onArtifactsOpenChange]);
 
   useEffect(() => {
     if (!hasProject) {
@@ -170,7 +183,7 @@ export function AppShell({
                 className="bg-background"
                 onResize={() => setRightCollapsed(rightRef.current?.isCollapsed() ?? false)}
               >
-                <aside className="h-full min-h-0 overflow-y-auto" aria-label="工作台">{right}</aside>
+                <aside ref={rightContentRef} tabIndex={-1} className="h-full min-h-0 overflow-y-auto" aria-label="工作台">{right}</aside>
               </ResizablePanel>
             </>
           )}
@@ -188,7 +201,7 @@ export function AppShell({
         </SheetContent>
       </Sheet>
       {hasProject && (
-        <Sheet open={isArtifactsOpen} onOpenChange={setArtifactsOpen}>
+        <Sheet open={isArtifactsOpen && !desktop} onOpenChange={setArtifactsOpen}>
           <SheetContent side="right" className="flex w-[min(28rem,95vw)] flex-col p-0">
             <SheetHeader className="border-b px-4 py-3"><SheetTitle className="text-sm">产物</SheetTitle></SheetHeader>
             <div className="min-h-0 flex-1 overflow-y-auto">{right}</div>

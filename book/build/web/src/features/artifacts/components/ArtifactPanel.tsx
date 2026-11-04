@@ -42,7 +42,7 @@ export function ArtifactPanel({
   initialView?: ArtifactViewMode | null;
   viewEpoch?: number;
 }) {
-  const preview = useArtifactPreview(id, project, stage, version, onVersionChange);
+  const preview = useArtifactPreview(id, project, stage, version);
   const [ratingOpen, setRatingOpen] = useState(false);
   const [view, setView] = useState<ArtifactViewMode>("preview");
   const state = project?.stages[stage];
