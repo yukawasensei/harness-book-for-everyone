@@ -9,7 +9,7 @@ export function TreeRow({ asChild, active, focused, depth = 0, className, ...pro
 }) {
   const Comp = asChild ? Slot : "div";
   return <Comp {...props} className={cn(
-    "hover:bg-accent/50 flex min-h-[1.875rem] min-w-0 w-full max-w-full cursor-default items-center gap-1.5 rounded-md px-2 py-1 text-left text-ui transition-colors outline-none",
+    "hover:bg-accent/50 flex min-h-[1.875rem] min-w-0 w-full cursor-default items-center gap-1.5 rounded-md px-2 py-1 text-left text-ui transition-colors outline-none",
     active && "bg-accent text-foreground font-medium",
     focused && !active && "ring-ring ring-1",
     indent[Math.min(Math.max(depth, 0), indent.length - 1)], className,

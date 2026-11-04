@@ -55,6 +55,7 @@ export function DesignPreview() {
           <Button size="sm"><Prim zh="按钮" en="button" /></Button>
           <Button size="sm" variant="secondary"><Prim zh="次要" en="secondary" /></Button>
           <Button size="sm" variant="outline"><Prim zh="描边" en="outline" /></Button>
+          <Button size="sm" variant="subtle"><Prim zh="轻描边" en="subtle" /></Button>
           <Button size="sm" variant="destructive"><Prim zh="危险" en="destructive" solid /></Button>
           <Badge><Prim zh="徽标" en="badge" /></Badge>
           <Badge variant="success"><Prim zh="成功" en="success" /></Badge>

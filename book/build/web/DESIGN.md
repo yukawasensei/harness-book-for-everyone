@@ -71,6 +71,8 @@ button、card、badge、dialog、alert-dialog、alert、dropdown-menu、tabs（�
 - 交互容器优先用这些原语；变体用 `cva`。
 - 一文件一组件，单文件必须 ≤200 行（ESLint `max-lines`）。
 - 图标只用 `lucide-react`，禁止 emoji 当图标。
+- **button**：变体含 `subtle`（轻描边 CTA：`border-border/70`、无阴影、`hover:bg-accent/60`）；侧栏「新建项目」等用 `variant="subtle" size="sm"`，布局宽度用 `className`（如 `w-full`），不在业务处叠 border/shadow/hover。
+- **scroll-area**：默认 `orientation="vertical"`，Viewport 直接子层强制块级 + `min-w-0`，避免 Radix `display:table` 撑宽导致 `truncate` 失效；需要横向滚动时显式传 `orientation="horizontal"` 或 `"both"`（保留 Radix 内容撑宽）。
 - **alert**：内联提示横幅；变体 `info` / `warning` / `destructive` / `success`，只用语义 token；替换业务里手写 `bg-warning/15` 类横幅。
 - **ClosableTabsTrigger**（`tabs.tsx`）：基于 Radix Tabs 的可关闭标签触发器；关闭钮用 `Button` ghost/icon（`asChild` 避免嵌套 button）；保留方向键切换与 ARIA；工作台标签栏使用。
 - **resizable**：封装 `react-resizable-panels` 的 `Group` / `Panel` / 带 border token 与悬停态的拖拽手柄（`ResizableHandle`）；AppShell 三栏与工作台内容区 / 文件树分栏共用。
