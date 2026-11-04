@@ -31,14 +31,14 @@ export function ProjectThreadGroup({ project, threads, selected, selectedThreadI
   return (
     <li>
       <Collapsible open={expanded} onOpenChange={setOpen}>
-        <div className="group/project flex items-center gap-1">
+        <div className="group/project flex min-w-0 items-center gap-1">
           <CollapsibleTrigger asChild>
             <Button variant="ghost" size="icon" className="size-6 shrink-0" aria-label={`${expanded ? "收起" : "展开"}项目：${project.title}`}><Chevron /></Button>
           </CollapsibleTrigger>
-          <TreeRow asChild active={selected} className="min-w-0 flex-1">
-            <Button variant="ghost" className="h-auto min-w-0 justify-start" onClick={() => { setOpen(true); onSelect(); }}>
+          <TreeRow asChild active={selected} className="w-auto min-w-0 flex-1">
+            <Button variant="ghost" className="h-auto w-auto min-w-0 justify-start" onClick={() => { setOpen(true); onSelect(); }}>
               <span className="min-w-0 flex-1 truncate">{project.title || "未命名项目"}</span>
-              <StatusIndicator value={{ kind: "process", status: projectStatus(project) }} showLabel={false} />
+              <StatusIndicator value={{ kind: "process", status: projectStatus(project) }} showLabel={false} className="shrink-0" />
             </Button>
           </TreeRow>
           <Button variant="ghost" size="icon" disabled={creating} onClick={() => { void create(); }}

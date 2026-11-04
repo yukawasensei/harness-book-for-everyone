@@ -21,8 +21,8 @@ export function RunRecordView({ record, summary }: { record: RunRecordResponse; 
     ["输入词元", model.input ?? "暂无记录"], ["输出词元", model.output ?? "暂无记录"],
   ];
   return (
-    <ScrollArea className="h-full min-w-0">
-      <div className="min-w-0 space-y-3 p-3" aria-label="运行记录">
+    <ScrollArea className="h-full min-w-0 max-w-full">
+      <div className="min-w-0 max-w-full space-y-3 overflow-x-hidden p-3" aria-label="运行记录">
         <Card className="gap-3 py-3">
           <CardHeader className="px-3 py-0"><CardTitle className="flex flex-wrap items-center gap-2 text-sm">
             运行记录 <RunStatus reason={model.stopReason} hasErrors={summary?.has_errors || events.some(e => e.rejected || e.kind === "error")} />

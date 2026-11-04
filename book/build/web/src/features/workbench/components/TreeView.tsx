@@ -99,11 +99,11 @@ export function TreeView({
   }
 
   return (
-    <ScrollArea className="min-h-0 flex-1">
+    <ScrollArea className="@container min-h-0 min-w-0 flex-1">
       <div
         role="tree"
         aria-label="产物文件树"
-        className="space-y-0.5 p-1.5 outline-none"
+        className="min-w-0 space-y-0.5 overflow-x-hidden p-1.5 outline-none"
         tabIndex={0}
         onKeyDown={onKeyDown}
       >

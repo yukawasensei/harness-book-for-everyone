@@ -82,7 +82,7 @@ export function TreeRow({
       <span className="min-w-0 flex-1 truncate">{node.label}</span>
       {node.record && <RunStatus reason={node.record.stop_reason} hasErrors={node.record.has_errors} />}
       {node.status ? (
-        <StatusIndicator value={node.status} className="ml-auto shrink-0" />
+        <StatusIndicator value={node.status} showLabel="auto" className="ml-auto shrink-0" />
       ) : null}
     </CommonTreeRow>
   );

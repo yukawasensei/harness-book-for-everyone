@@ -16,7 +16,7 @@
 | radius-sm/md/lg/xl | 圆角刻度 |
 | font-sans / font-mono | 正文字体 / 等宽 |
 
-Light + dark 跟随 `prefers-color-scheme`（另有 `.dark` 变体钩子）。组件内只用 Tailwind token 类，不写十六进制、不写 inline style、不写散落自定义 CSS 类。
+Light + dark 跟随 `prefers-color-scheme`（另有 `.dark` 变体钩子）。组件内只用 Tailwind token 类，不写十六进制、不写 inline style、不写散落自定义 CSS 类。滚动条（原生 + ScrollArea）用 `border` / `muted-foreground` token，并设 `color-scheme`，避免暗色下亮白轨道。站点图标为 `public/favicon.svg`（Clapperboard 简化）。
 
 产物预览保留可读结构类名（样式仍走 token）：`.prompt-card`、`.prompt-card.scene-revised`、`.prompt-model`、`.prompt-injected`。
 
@@ -37,8 +37,8 @@ button、card、badge、dialog、alert-dialog、alert、dropdown-menu、tabs（�
 
 ## 通用组件（`components/common`）
 
-- **StatusIndicator**：小圆点 + 可选中文文案。输入为状态枚举（工序 `StageStatus | "running"`，审阅 `ReviewStatus`），内部映射到 `success` / `warning` / `primary` / `muted` / `destructive` 与中文标签；按枚举取色，不按中文文案匹配。文件树、OverviewTab、ReviewCard、标签内容头共用。
-- **TreeRow**：文件树与项目—会话树共用的行外观（缩进、选中、焦点）；支持 `asChild`，交互语义由调用方保留。
+- **StatusIndicator**：小圆点 + 可选中文文案。输入为状态枚举（工序 `StageStatus | "running"`，审阅 `ReviewStatus`），内部映射到 `success` / `warning` / `primary` / `muted` / `destructive` 与中文标签；按枚举取色，不按中文文案匹配。`showLabel` 可为 `true` / `false` / `"auto"`（祖先 `@container` ≥12rem 才显示文案，文件树窄栏只用圆点）。文件树、OverviewTab、ReviewCard、标签内容头共用。
+- **TreeRow**：文件树与项目—会话树共用的行外观（缩进、选中、焦点、`min-w-0`）；支持 `asChild`，交互语义由调用方保留；行内标题 truncate，状态与操作钮 `shrink-0`。
 - **CopyTextButton**：复制纯文本到剪贴板，成功后短暂显示「已复制」；源文件视图与提示词复制共用。
 - BrandMark、TechnicalDetails。
 

@@ -70,23 +70,33 @@ function toneOf(value: StatusIndicatorValue): Tone {
     : REVIEW_TONE[value.status];
 }
 
-/** 小圆点 + 可选中文状态文案；颜色只走语义 token。 */
+/** 小圆点 + 可选中文状态文案；颜色只走语义 token。
+ * showLabel `"auto"`：祖先 `@container` 够宽才显示文案（文件树窄栏用）。 */
 export function StatusIndicator({
   value,
   showLabel = true,
   className,
 }: {
   value: StatusIndicatorValue;
-  showLabel?: boolean;
+  showLabel?: boolean | "auto";
   className?: string;
 }) {
   const tone = toneOf(value);
   const label = statusLabel(value);
+  const auto = showLabel === "auto";
+  const visible = showLabel === true;
   return (
-    <span className={cn("inline-flex items-center gap-1", className)} title={label}>
+    <span className={cn("inline-flex shrink-0 items-center gap-1", className)} title={label}>
       <span className={cn("size-1.5 shrink-0 rounded-full", DOT_CLASS[tone])} aria-hidden />
-      {showLabel ? (
-        <span className={cn("text-[10px] leading-none", TEXT_CLASS[tone])}>{label}</span>
+      {visible || auto ? (
+        <>
+          <span className={cn(
+            "text-[10px] leading-none",
+            TEXT_CLASS[tone],
+            auto && "hidden @[12rem]:inline",
+          )}>{label}</span>
+          {auto ? <span className="sr-only @[12rem]:hidden">{label}</span> : null}
+        </>
       ) : (
         <span className="sr-only">{label}</span>
       )}
