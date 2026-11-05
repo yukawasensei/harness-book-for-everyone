@@ -35,21 +35,26 @@ export const BriefSchema = Type.Object({
 }, closed);
 export type Brief = Static<typeof BriefSchema>;
 export const BriefFieldsSchema = Type.Partial(Type.Omit(BriefSchema, ["sources"]));
-const suggestedSources = Type.Object(Object.fromEntries(Object.keys(BriefSchema.properties.sources.properties)
-  .map(key => [key, Type.Optional(key === "visual_style"
-    ? Type.Object(Object.fromEntries(Object.keys(BriefSchema.properties.sources.properties.visual_style.properties)
-      .map(field => [field, Type.Optional(Type.Literal("suggested"))])), closed)
-    : Type.Literal("suggested"))])), closed);
-export const SuggestedBriefSchema = Type.Object({ ...BriefFieldsSchema.properties, sources: suggestedSources }, closed);
-export type StoredBrief = Brief | (Static<typeof BriefFieldsSchema> & {
-  sources: Partial<Record<Exclude<keyof Brief, "sources" | "visual_style">, "suggested">> & {
-    visual_style?: Partial<Record<keyof NonNullable<Brief["visual_style"]>, "suggested">>;
-  };
-});
+export const StoredBriefSchema = Type.Object({
+  ...BriefFieldsSchema.properties,
+  sources: Type.Partial(BriefSchema.properties.sources),
+}, closed);
+export type StoredBrief = Static<typeof StoredBriefSchema>;
+
+/** 完整度沿用原完整契约的必填项；空数组表示用户明确不设此类约束。 */
+export function briefCompleteness(brief?: StoredBrief | null): string[] {
+  const labels: Record<string, string> = { genre: "类型", audience: "受众", target_minutes: "目标时长",
+    theme: "主题", must_include: "必须包含", avoid: "避免" };
+  return (BriefSchema.required ?? []).filter(key => key !== "sources").filter(key => {
+    const value = brief?.[key as keyof StoredBrief];
+    return value == null || (typeof value === "string" && !value.trim())
+      || (typeof value === "number" && (!Number.isFinite(value) || value <= 0));
+  }).map(key => labels[key]);
+}
 
 /** 不补默认来源、不采信模型自查；错误全部以中文报告。 */
 export function validateBrief(value: unknown): asserts value is StoredBrief {
-  const errors = Value.Check(SuggestedBriefSchema, value) ? [] : Value.Errors(BriefSchema, value);
+  const errors = Value.Errors(StoredBriefSchema, value);
   if (errors.length) {
     const paths = errors.map(e => e.instancePath || "/");
     if (value && typeof value === "object" && "target_minutes" in value
@@ -58,13 +63,15 @@ export function validateBrief(value: unknown): asserts value is StoredBrief {
     const label = paths.some(p => p.includes("sources")) ? "字段来源须为 user、suggested 或 accepted"
       : paths.some(p => p.includes("target_id")) ? "例外目标编号须为 C/P/L 加 01–99"
       : paths.some(p => /max_locations|max_characters/.test(p)) ? "制作规模须为正整数"
-      : "请检查必填字段、文本长度、目标时长及未知字段";
+      : "请检查字段类型、文本长度、目标时长及未知字段";
     throw new Error(`项目简报不合规：${label}（${paths.join("、")}）`);
   }
   const brief = value as StoredBrief;
   const match = (values: object, sources: object) => {
     const keys = new Set([...Object.keys(values), ...Object.keys(sources)]);
-    for (const key of keys) if (!Object.hasOwn(values, key) || !Object.hasOwn(sources, key))
+    for (const key of keys) if (!Object.hasOwn(values, key) || !Object.hasOwn(sources, key)
+      || (values as Record<string, unknown>)[key] === undefined
+      || (sources as Record<string, unknown>)[key] === undefined)
       throw new Error(`项目简报字段 ${key} 的值与来源必须一一对应`);
   };
   const { sources, visual_style, ...fields } = brief;

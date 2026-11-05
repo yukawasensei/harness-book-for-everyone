@@ -20,9 +20,10 @@ test("起草记录逐版关联新简报，跨实例读取问题与历史；缺�
     assert.deepEqual(reloaded.briefDrafts.read(id), { latest: second, history: [first, second] });
     assert.equal(reloaded.readBriefVersion(id, 1).genre, "悬疑");
     assert.equal(reloaded.readBriefVersion(id, 2).genre, "喜剧");
-    assert.throws(() => f.store.saveBrief(id, { genre: "悬疑", sources: { genre: "user" } }), /简报/);
+    assert.equal(f.store.saveBrief(id, { genre: "悬疑", sources: { genre: "user" } }), 3);
+    assert.deepEqual(reloaded.readBriefVersion(id, 3), { genre: "悬疑", sources: { genre: "user" } });
     assert.throws(() => f.store.briefDrafts.save(id, "点子", { genre: "奇幻", questions: [{ ...question, recommended_index: 2 }] }), /推荐/);
-    assert.deepEqual(f.store.readBrief(id).versions, [1, 2]);
+    assert.deepEqual(f.store.readBrief(id).versions, [1, 2, 3]);
     assert.deepEqual(f.store.load(id).stages, f.project.stages);
   } finally { f.cleanup(); }
 });

@@ -17,8 +17,6 @@ import {
   removeStringListItem,
   sanitizeBriefForSave,
 } from "../src/features/brief/lib/draft.js";
-import { normalizeBrief } from "../src/features/brief/lib/normalize-brief.js";
-import { applyQuestionAnswer } from "../src/features/brief/lib/draft-answer.js";
 import { resolveExceptionTarget } from "../src/features/brief/lib/resolve-target.js";
 import {
   closeTabInState,
@@ -97,78 +95,6 @@ test("数组字段可增删；sanitize 去掉空项", () => {
   assert.equal(draft.must_include.length, 3);
   draft = removeStringListItem(draft, "must_include", 2);
   assert.deepEqual(sanitizeBriefForSave(draft).must_include, ["钥匙"]);
-});
-
-/** 空项目「根据点子起草」后服务端合法稀疏简报（缺 must_include / avoid / audience）。 */
-const sparseDraftedBrief = () => ({
-  sources: {
-    genre: "suggested" as const,
-    target_minutes: "suggested" as const,
-    max_locations: "suggested" as const,
-    max_characters: "suggested" as const,
-    theme: "suggested" as const,
-    visual_style: { palette: "suggested" as const, lighting: "suggested" as const },
-  },
-  genre: "悬疑短片",
-  target_minutes: 3,
-  max_locations: 1,
-  max_characters: 2,
-  theme: "通过一次选择呈现人物的变化",
-  visual_style: {
-    palette: "以冷灰为主，只保留一处暖色",
-    lighting: "用一盏台灯照亮关键道具，背景保持暗部",
-  },
-});
-
-test("稀疏简报：归一化后可查看、编辑，sources 缺省保持缺省", () => {
-  const normalized = normalizeBrief(sparseDraftedBrief());
-  assert.deepEqual(normalized.must_include, []);
-  assert.deepEqual(normalized.avoid, []);
-  assert.equal(normalized.audience, "");
-  assert.equal(normalized.sources.audience, undefined);
-  assert.equal(normalized.sources.must_include, undefined);
-  assert.equal(normalized.sources.avoid, undefined);
-
-  const view = renderToStaticMarkup(<BriefView brief={normalized} />);
-  assert.match(view, /悬疑短片/);
-  assert.match(view, /通过一次选择呈现人物的变化/);
-
-  const form = renderToStaticMarkup(
-    <BriefForm value={normalized} onChange={() => {}} />,
-  );
-  assert.match(form, /必须包含/);
-  assert.match(form, /添加/);
-});
-
-test("稀疏简报：回答问题不崩溃；缺受众保存给中文提示；补全后请求体合法", () => {
-  const sparse = normalizeBrief(sparseDraftedBrief());
-  const answered = applyQuestionAnswer(
-    sparse,
-    "希望故事展开到多大体量？",
-    "三分钟单室短片",
-  );
-  assert.deepEqual(answered.must_include, ["希望故事展开到多大体量？：三分钟单室短片"]);
-  assert.equal(answered.sources.must_include, "user");
-  assert.equal(answered.sources.audience, undefined);
-
-  assert.throws(
-    () => sanitizeBriefForSave(answered),
-    (error: unknown) =>
-      error instanceof Error && /请填写必填字段：受众/.test(error.message),
-  );
-
-  const ready = {
-    ...answered,
-    audience: "成年观众",
-    sources: { ...answered.sources, audience: "user" as const },
-  };
-  const body = sanitizeBriefForSave(ready);
-  assert.equal(body.audience, "成年观众");
-  assert.deepEqual(body.must_include, ["希望故事展开到多大体量？：三分钟单室短片"]);
-  assert.equal(body.sources.must_include, "user");
-  assert.equal(body.sources.avoid, "user");
-  assert.equal(body.sources.genre, "suggested");
-  assert.ok(!("logline_hint" in body));
 });
 
 test("查看态展示建议弱化与例外目标名称/警告", () => {

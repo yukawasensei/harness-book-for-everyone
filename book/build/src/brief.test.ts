@@ -5,6 +5,20 @@ import { BriefSchema, validateBrief } from "./contracts/index.js";
 
 import { brief } from "./testing/brief.js";
 
+test("稀疏简报允许混合来源与空字段集，值和来源仍须一一对应", () => {
+  assert.doesNotThrow(() => validateBrief({ sources: {} }));
+  assert.doesNotThrow(() => validateBrief({
+    genre: "悬疑", theme: "等待", must_include: ["保留悬念"],
+    sources: { genre: "suggested", theme: "accepted", must_include: "user" },
+  }));
+  for (const value of [
+    { genre: "悬疑", sources: {} },
+    { sources: { genre: "user" } },
+    { visual_style: { palette: "冷灰" }, sources: {} },
+    { visual_style: {}, sources: { visual_style: { medium: "accepted" } } },
+  ]) assert.throws(() => validateBrief(value), /一一对应/);
+});
+
 test("简报契约封闭；每个值必须有合法来源，时长与例外编号在边界校验", () => {
   assert.equal(Value.Check(BriefSchema, brief()), true);
   assert.doesNotThrow(() => validateBrief(brief()));

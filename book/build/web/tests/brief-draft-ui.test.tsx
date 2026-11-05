@@ -155,6 +155,7 @@ test("问题回答写入 must_include，来源 user；已答折叠只读", () =>
   };
   const body = sanitizeBriefForSave(complete);
   assert.equal(body.sources.must_include, "user");
+  assert.ok(body.must_include);
   assert.ok(body.must_include[0]?.startsWith("希望故事展开到多大体量？："));
 
   const open = renderToStaticMarkup(

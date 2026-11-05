@@ -51,9 +51,14 @@ function ExceptionsView({ brief, bible }: { brief: Brief; bible?: Bible | null }
 }
 
 /** 只读分组展示简报。 */
-export function BriefView({ brief, bible }: { brief: Brief; bible?: Bible | null }) {
+export function BriefView({ brief, bible, missingRequired = [] }: {
+  brief: Brief; bible?: Bible | null; missingRequired?: readonly string[];
+}) {
   return (
     <div className="space-y-6 p-4">
+      {missingRequired.length > 0 && (
+        <p role="status" className="text-muted-foreground text-sm">未填写：{missingRequired.join("、")}</p>
+      )}
       {BRIEF_GROUPS.map(group => {
         const fields = fieldsInGroup(group.id);
         return (

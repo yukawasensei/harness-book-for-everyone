@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { validateBrief, type StoredBrief as Brief } from "../contracts/brief.js";
+import { briefCompleteness, validateBrief, type StoredBrief as Brief } from "../contracts/brief.js";
 import type { Project } from "./store.js";
 import { versionFile } from "./paths.js";
 
@@ -15,8 +15,9 @@ export class ProjectBriefs {
 
   read(id: string) {
     const state = this.access.load(id).brief;
+    const brief = state ? this.readVersion(id, state.current_version) : null;
     return { current_version: state?.current_version ?? null, versions: state?.versions ?? [],
-      brief: state ? this.readVersion(id, state.current_version) : null };
+      brief, missing_required: briefCompleteness(brief) };
   }
 
   readVersion(id: string, version: number): Brief {

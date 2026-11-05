@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Brief, Stage } from "@contracts";
+import type { StoredBrief } from "@contracts/brief";
 import type { ProjectDetail } from "@server/protocol";
 import { Alert } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { endpoints, queryKeys } from "@/lib/api";
-import { applyQuestionAnswer } from "../lib/draft-answer";
+import { saveQuestionAnswer } from "../lib/draft-answer";
 import { cloneBrief, emptyBrief, sanitizeBriefForSave } from "../lib/draft";
 import { useBriefDraft } from "../hooks/use-brief-draft";
 import { briefQuery, briefVersionQuery } from "../lib/queries";
@@ -37,7 +38,7 @@ export function BriefTab({
   const viewing = version ?? current;
   const history = useQuery(briefVersionQuery(projectId, version, current));
   const brief = useMemo(() => {
-    if (version != null && current != null && version !== current) return history.data ?? null;
+    if (version != null && current != null && version !== current) return history.data?.brief ?? null;
     return state.data?.brief ?? null;
   }, [version, current, history.data, state.data?.brief]);
 
@@ -62,7 +63,7 @@ export function BriefTab({
   }, [editing, viewing]);
 
   const save = useMutation({
-    mutationFn: (body: Brief) => endpoints.projects.brief.put(projectId, body),
+    mutationFn: (body: StoredBrief) => endpoints.projects.brief.put(projectId, body),
     onSuccess: async (result) => {
       setSaveError(null);
       setEditing(false);
@@ -78,10 +79,7 @@ export function BriefTab({
 
   const adoptAnswer = useMutation({
     mutationFn: ({ question, answer }: { question: string; answer: string }) =>
-      endpoints.projects.brief.put(
-        projectId,
-        sanitizeBriefForSave(applyQuestionAnswer(state.data?.brief ?? null, question, answer)),
-      ),
+      saveQuestionAnswer(projectId, state.data?.brief ?? null, question, answer),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: queryKeys.brief(projectId) });
       await client.invalidateQueries({ queryKey: queryKeys.project(projectId) });
@@ -170,7 +168,8 @@ export function BriefTab({
         {editing && draft ? (
           <BriefForm value={draft} onChange={setDraft} />
         ) : brief ? (
-          <BriefView brief={brief} bible={bible.data as import("@contracts").Bible | undefined} />
+          <BriefView brief={brief} bible={bible.data as import("@contracts").Bible | undefined}
+            missingRequired={(isCurrent ? state.data : history.data)?.missing_required ?? []} />
         ) : (
           <div className="text-muted-foreground p-6 text-sm">尚未填写项目简报。点击上方「填写」开始。</div>
         )}

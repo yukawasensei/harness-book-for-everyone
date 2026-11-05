@@ -1,6 +1,7 @@
 import type { Brief } from "@contracts";
 import type { TimelineItem } from "@server/protocol";
-import { cloneBrief, emptyBrief } from "./draft";
+import { endpoints } from "@/lib/api";
+import { cloneBrief, emptyBrief, sanitizeBriefForSave } from "./draft";
 import { normalizeBrief } from "./normalize-brief";
 
 /** 契约 questions 无字段关联；回答一律写成「问题：答案」追加到 must_include，来源 user。 */
@@ -17,6 +18,10 @@ export function applyQuestionAnswer(brief: Brief | null, question: string, answe
     must_include: [...rest, answerLine(question, answer)],
     sources: { ...base.sources, must_include: "user" },
   };
+}
+
+export function saveQuestionAnswer(projectId: string, brief: Brief | null, question: string, answer: string) {
+  return endpoints.projects.brief.put(projectId, sanitizeBriefForSave(applyQuestionAnswer(brief, question, answer)));
 }
 
 export function isQuestionAnswered(brief: Brief | null | undefined, question: string): boolean {

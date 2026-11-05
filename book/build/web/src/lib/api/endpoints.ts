@@ -1,4 +1,5 @@
-import type { Brief, Stage } from "../../../../src/contracts/index.js";
+import type { Stage } from "../../../../src/contracts/index.js";
+import type { StoredBrief } from "../../../../src/contracts/brief.js";
 import type { DirectionSelection } from "../../../../src/contracts/directions.js";
 import type { BriefDraftRecord } from "../../../../src/project/brief-drafts.js";
 import type { DiagnosisRecord } from "../../../../src/project/diagnoses.js";
@@ -21,7 +22,8 @@ export type DiagnosesResponse = { latest: DiagnosisRecord | null; history: Diagn
 export type BriefResponse = {
   current_version: number | null;
   versions: number[];
-  brief: Brief | null;
+  brief: StoredBrief | null;
+  missing_required: string[];
 };
 
 export type BriefDraftResponse = {
@@ -80,10 +82,10 @@ export const endpoints = {
     brief: {
       get: (id: string, signal?: AbortSignal) =>
         api<BriefResponse>(`/api/projects/${encodeURIComponent(id)}/brief`, undefined, signal),
-      put: (id: string, body: Brief) =>
+      put: (id: string, body: StoredBrief) =>
         api<BriefResponse>(`/api/projects/${encodeURIComponent(id)}/brief`, body, undefined, "PUT"),
       version: (id: string, version: number, signal?: AbortSignal) =>
-        api<Brief>(`/api/projects/${encodeURIComponent(id)}/brief/versions/${version}`, undefined, signal),
+        api<StoredBrief>(`/api/projects/${encodeURIComponent(id)}/brief/versions/${version}`, undefined, signal),
       draft: {
         get: (id: string, signal?: AbortSignal) =>
           api<BriefDraftResponse>(`/api/projects/${encodeURIComponent(id)}/brief/draft`, undefined, signal),

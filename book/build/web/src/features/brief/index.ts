@@ -15,7 +15,6 @@ export {
 export {
   addException,
   addStringListItem,
-  briefRequiredFieldError,
   emptyBrief,
   removeException,
   removeStringListItem,
