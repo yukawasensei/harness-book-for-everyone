@@ -1,9 +1,10 @@
-import type { TreeNode } from "./build-tree";
+import { BRIEF_NODE_ID, type TreeNode } from "./build-tree";
 import { runRecordTabId, type WorkbenchTab } from "./tabs";
 
 /** 活动标签对应的最具体可打开节点。 */
 export function activeNodeId(nodes: TreeNode[], active: WorkbenchTab): string | null {
   if (active.kind === "run-record") return runRecordTabId(active.recordId);
+  if (active.kind === "brief") return BRIEF_NODE_ID;
   if (active.kind !== "artifact") return null;
   const flat: TreeNode[] = [];
   function walk(list: TreeNode[]) {

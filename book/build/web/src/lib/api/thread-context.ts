@@ -6,7 +6,7 @@ export function setProjectThread(projectId: string, threadId: string) {
   selectedThreads.set(projectId, threadId);
 }
 export function withProjectThread(path: string, data: unknown): unknown {
-  const match = /^\/api\/projects\/([^/]+)\/(?:messages|stages\/[^/]+\/(?:run|adopt|discard|request-changes|reassemble))$/.exec(path);
+  const match = /^\/api\/projects\/([^/]+)\/(?:messages|stages\/[^/]+\/(?:run|adopt|discard|request-changes|reassemble|versions\/[1-9]\d*\/diagnosis))$/.exec(path);
   if (!match || !data || typeof data !== "object" || Array.isArray(data)) return data;
   return { thread_id: selectedThreads.get(decodeURIComponent(match[1])) ?? "main", ...data };
 }

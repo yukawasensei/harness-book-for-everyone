@@ -1,4 +1,7 @@
-import type { Stage } from "../../../../src/contracts/index.js";
+import type { Brief, Stage } from "../../../../src/contracts/index.js";
+import type { DirectionSelection } from "../../../../src/contracts/directions.js";
+import type { DiagnosisRecord } from "../../../../src/project/diagnoses.js";
+import type { DirectionState } from "../../../../src/project/directions.js";
 import type {
   MessageResponse,
   RunRecordResponse,
@@ -10,6 +13,14 @@ import type {
   ThreadSummary,
 } from "../../../../src/server/protocol.js";
 import { api, apiText } from "./client.js";
+
+export type DiagnosesResponse = { latest: DiagnosisRecord | null; history: DiagnosisRecord[] };
+
+export type BriefResponse = {
+  current_version: number | null;
+  versions: number[];
+  brief: Brief | null;
+};
 
 export const endpoints = {
   config: () => api<ServerConfig>("/api/config"),
@@ -48,5 +59,30 @@ export const endpoints = {
       api(`/api/projects/${encodeURIComponent(id)}/stages/${stage}/${operation}`, body),
     rating: (id: string, stage: Stage, body: unknown) =>
       api(`/api/projects/${encodeURIComponent(id)}/stages/${stage}/rating`, body),
+    diagnosis: (id: string, stage: Stage, version: number, signal?: AbortSignal) =>
+      api<DiagnosesResponse>(
+        `/api/projects/${encodeURIComponent(id)}/stages/${stage}/versions/${version}/diagnosis`,
+        undefined,
+        signal,
+      ),
+    startDiagnosis: (id: string, stage: Stage, version: number) =>
+      api(
+        `/api/projects/${encodeURIComponent(id)}/stages/${stage}/versions/${version}/diagnosis`,
+        {},
+      ),
+    brief: {
+      get: (id: string, signal?: AbortSignal) =>
+        api<BriefResponse>(`/api/projects/${encodeURIComponent(id)}/brief`, undefined, signal),
+      put: (id: string, body: Brief) =>
+        api<BriefResponse>(`/api/projects/${encodeURIComponent(id)}/brief`, body, undefined, "PUT"),
+      version: (id: string, version: number, signal?: AbortSignal) =>
+        api<Brief>(`/api/projects/${encodeURIComponent(id)}/brief/versions/${version}`, undefined, signal),
+    },
+    directions: {
+      get: (id: string, signal?: AbortSignal) =>
+        api<DirectionState>(`/api/projects/${encodeURIComponent(id)}/stages/story/directions`, undefined, signal),
+      select: (id: string, body: DirectionSelection) =>
+        api<DirectionState>(`/api/projects/${encodeURIComponent(id)}/stages/story/directions/select`, body),
+    },
   },
 };

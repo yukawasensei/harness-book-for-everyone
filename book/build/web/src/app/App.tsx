@@ -27,6 +27,7 @@ function StudioApp() {
   const s = useStudioSession();
   const [artifactsOpen, setArtifactsOpen] = useState(false);
   const [openRequest, setOpenRequest] = useState<(OpenArtifactTabInput & { nonce: number }) | null>(null);
+  const [briefOpenRequest, setBriefOpenRequest] = useState<{ nonce: number } | null>(null);
   const [createError, setCreateError] = useState("");
 
   useEffect(() => {
@@ -41,6 +42,17 @@ function StudioApp() {
       nonce: (current?.nonce ?? 0) + 1,
     }));
     setArtifactsOpen(true);
+  }
+
+  async function handleOpenBrief() {
+    setCreateError("");
+    try {
+      await s.create();
+      setBriefOpenRequest(current => ({ nonce: (current?.nonce ?? 0) + 1 }));
+      setArtifactsOpen(true);
+    } catch (err) {
+      setCreateError(errorText(err));
+    }
   }
 
   const hasProject = Boolean(s.id && s.config);
@@ -105,6 +117,7 @@ function StudioApp() {
                         throw err;
                       }
                     }}
+                    onOpenBrief={handleOpenBrief}
                     sending={s.creating}
                     errorMessage={createError || undefined}
                   />
@@ -125,6 +138,7 @@ function StudioApp() {
               id={s.id}
               config={s.config!}
               openRequest={openRequest}
+              briefOpenRequest={briefOpenRequest}
             />
           )
           : <div className="text-muted-foreground p-6 text-center text-xs">选择或新建任务后在此查看产物。</div>
@@ -170,6 +184,7 @@ function ProjectWorkspace({
           onAdopt={w.adopt}
           onDiscard={w.discard}
           onRequestChanges={w.requestChanges}
+          onSelectDirection={w.selectDirection}
           onViewArtifact={onViewArtifact}
         />
       </div>

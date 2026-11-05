@@ -92,18 +92,19 @@ test("会话 API、发送、运行与按意见修改携带当前会话，显式�
     await endpoints.projects.message("p1", "修改结尾", "ending");
     await api("/api/projects/p1/stages/story/run", { revise_from: 1 });
     await api("/api/projects/p1/stages/story/request-changes", { version: 1, note: "缩短" });
+    await endpoints.projects.startDiagnosis("p1", "story", 1);
     await endpoints.projects.run("p1", "story", { thread_id: "main" });
     assert.equal(calls[0].path, "/api/projects/p1/threads");
     assert.equal(calls[2].method, "PATCH");
     assert.equal(calls[2].data.title, "新标题");
     assert.match(calls[3].path, /thread_id=ending$/);
-    for (const call of calls.slice(4, 7)) assert.equal(call.data.thread_id, "ending");
-    assert.equal(calls[7].data.thread_id, "main");
+    for (const call of calls.slice(4, 8)) assert.equal(call.data.thread_id, "ending");
+    assert.equal(calls[8].data.thread_id, "main");
     setProjectThread("p1", "main");
     await api("/api/projects/p1/stages/script/run", {});
-    assert.equal(calls[8].data.thread_id, "main");
-    await api("/api/projects/p2/stages/script/run", {});
     assert.equal(calls[9].data.thread_id, "main");
+    await api("/api/projects/p2/stages/script/run", {});
+    assert.equal(calls[10].data.thread_id, "main");
   } finally { globalThis.fetch = original; setProjectThread("p1", "main"); }
 });
 

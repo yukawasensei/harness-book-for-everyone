@@ -13,9 +13,22 @@ export {
 } from "./components/board";
 export { ErrorDetails } from "./components/ErrorDetails";
 export { ReviewPanel } from "./components/ReviewPanel";
+export { DiagnosisPanel } from "./components/DiagnosisPanel";
+export { DiagnosisResult } from "./components/DiagnosisResult";
 export {
   ReworkDialog, InterruptedRunNotice, type ReworkOperation,
 } from "./components/ReworkPanel";
+export {
+  DIAGNOSIS_REFERENCE_NOTICE,
+  DIAGNOSIS_EMPTY_ISSUES,
+  DIAGNOSIS_START_LABEL,
+  DIAGNOSIS_REWORK_LABEL,
+  canShowDiagnosisButton,
+  sortIssuesBySeverity,
+  formatReadScope,
+  buildDiagnosisReworkBody,
+} from "./lib/diagnosis-display.js";
+export { submitDiagnosisRework } from "./lib/diagnosis-rework.js";
 export { ProvenancePanel } from "./components/ProvenancePanel";
 export { ReworkActions } from "./components/ReworkActions";
 export { BibleImpactNotice } from "./components/BibleImpactNotice";

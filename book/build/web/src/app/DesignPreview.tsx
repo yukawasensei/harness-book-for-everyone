@@ -25,6 +25,8 @@ import {
   MOCK_BIBLE,
   MOCK_SCRIPT,
 } from "@/features/artifacts";
+import { DiagnosisDemos } from "./DiagnosisDemos";
+import { DirectionsDemos } from "./DirectionsDemos";
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="text-sm font-semibold">{children}</h2>;
@@ -113,6 +115,8 @@ export function DesignPreview() {
       </section>
 
       <Separator />
+      <DiagnosisDemos />
+      <Separator />
 
       <section className="space-y-4">
         <SectionTitle>审阅卡</SectionTitle>
@@ -135,6 +139,10 @@ export function DesignPreview() {
           <ReviewCard stage="story" version={1} decision="discarded" onViewArtifact={() => {}} />
         </div>
       </section>
+
+      <Separator />
+
+      <DirectionsDemos />
 
       <Separator />
 

@@ -1,7 +1,18 @@
 import type { Stage } from "@contracts";
 import { STAGES } from "@contracts";
-import { createArtifactTab, defaultTabsState, overviewTab, runRecordTabId, OVERVIEW_TAB_ID,
-  type ArtifactTab, type WorkbenchTab, type WorkbenchTabsState, type PersistedWorkbenchTabs } from "./tabs";
+import {
+  createArtifactTab,
+  createBriefTab,
+  defaultTabsState,
+  overviewTab,
+  runRecordTabId,
+  OVERVIEW_TAB_ID,
+  type ArtifactTab,
+  type BriefTab,
+  type WorkbenchTab,
+  type WorkbenchTabsState,
+  type PersistedWorkbenchTabs,
+} from "./tabs";
 
 const storagePrefix = "reelloom.workbench.tabs";
 export function storageKey(projectId: string): string { return `${storagePrefix}.${projectId}`; }
@@ -34,7 +45,10 @@ export function parsePersisted(raw: string | null): WorkbenchTabsState | null {
   const runs: WorkbenchTab[] = Array.isArray(data.openRuns) ? [...new Set(data.openRuns)]
     .filter((id): id is string => typeof id === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id))
     .map(recordId => ({ id: runRecordTabId(recordId), kind: "run-record", recordId })) : [];
-  const opened: WorkbenchTab[] = [...artifactTabs, ...runs];
+  const briefTabs: BriefTab[] = data.openBrief
+    ? [createBriefTab(typeof data.briefVersion === "number" ? data.briefVersion : null)]
+    : [];
+  const opened: WorkbenchTab[] = [...artifactTabs, ...runs, ...briefTabs];
   const order = Array.isArray(data.tabOrder) ? data.tabOrder : [];
   const ordered = [...new Set(order)].flatMap(id => opened.filter(tab => tab.id === id));
   const tabs: WorkbenchTab[] = [overviewTab(), ...ordered, ...opened.filter(tab => !ordered.includes(tab))];
@@ -45,11 +59,13 @@ export function parsePersisted(raw: string | null): WorkbenchTabsState | null {
 }
 
 export function serializeTabs(state: WorkbenchTabsState): PersistedWorkbenchTabs {
+  const brief = state.tabs.find((tab): tab is BriefTab => tab.kind === "brief");
   return {
     openStages: state.tabs
       .filter((tab): tab is ArtifactTab => tab.kind === "artifact")
       .map(tab => ({ stage: tab.stage, version: tab.version, anchor: tab.anchor })),
     openRuns: state.tabs.filter(tab => tab.kind === "run-record").map(tab => tab.recordId),
+    ...(brief ? { openBrief: true, briefVersion: brief.version } : {}),
     tabOrder: state.tabs.map(tab => tab.id),
     activeId: state.activeId,
   };

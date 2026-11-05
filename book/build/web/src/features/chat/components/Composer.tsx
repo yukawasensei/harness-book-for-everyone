@@ -1,8 +1,13 @@
-import { useState, useRef, type KeyboardEvent, type FormEvent } from "react";
+import { useState, useRef, useEffect, type KeyboardEvent, type FormEvent } from "react";
 import { AlertCircle, ArrowUp, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import {
+  calculateComposerHeight,
+  COMPOSER_MIN_HEIGHT,
+  COMPOSER_MAX_HEIGHT,
+} from "../lib/composer-height";
 
 export function Composer({
   value,
@@ -26,7 +31,24 @@ export function Composer({
   className?: string;
 }) {
   const isComposingRef = useRef(false);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // 输入框自适应高度：起始保持两行（约 56px），随内容增长，约 8 行（约 168px）后限制高度并开启内部滚动
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    // 重置变量以便 scrollHeight 反映真实内容
+    el.style.setProperty("--composer-height", "auto");
+    const { height, overflowY } = calculateComposerHeight(
+      el.scrollHeight,
+      COMPOSER_MIN_HEIGHT,
+      COMPOSER_MAX_HEIGHT,
+    );
+    // 依据约束不写 inline style，动态高度通过 CSS 变量向样式系统传导
+    el.style.setProperty("--composer-height", `${height}px`);
+    el.style.overflowY = overflowY;
+  }, [value]);
 
   async function handleSubmit(e?: FormEvent) {
     e?.preventDefault();
@@ -66,8 +88,10 @@ export function Composer({
       )}
 
       <form onSubmit={e => void handleSubmit(e)}>
-        <div className="rounded-xl border border-border bg-card focus-within:border-ring/70 focus-within:ring-1 focus-within:ring-ring/30 p-2.5 transition-all shadow-xs">
+        {/* 聚焦只加强外框（通过 focus-within 样式控制），内嵌无边框文本框 */}
+        <div className="rounded-xl border border-border bg-card focus-within:border-ring/70 focus-within:ring-1 focus-within:ring-ring/30 p-2.5 transition-colors duration-fast ease-fluid shadow-xs">
           <Textarea
+            ref={textareaRef}
             value={value}
             onChange={e => onChange(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -77,7 +101,7 @@ export function Composer({
             maxLength={8000}
             disabled={disabled}
             rows={2}
-            className="min-h-[3.5rem] w-full resize-none border-0 bg-transparent p-1 text-sm shadow-none placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:outline-none"
+            className="h-[var(--composer-height,3.5rem)] min-h-[3.5rem] max-h-[10.5rem] w-full resize-none border-0 bg-transparent p-1 text-sm shadow-none placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:outline-none"
           />
 
           <div className="mt-2 flex items-center justify-between gap-2 border-t border-border/40 pt-1.5">
@@ -93,7 +117,7 @@ export function Composer({
                   onClick={onAbort}
                   disabled={sending}
                   aria-label="在输入区中断运行"
-                  className="gap-1 h-7.5 text-xs border-destructive/40 text-destructive hover:bg-destructive/10"
+                  className="h-7.5 text-xs border-destructive/40 text-destructive hover:bg-destructive/10"
                 >
                   <Square className="size-3 fill-current" /> 中断
                 </Button>
@@ -101,11 +125,12 @@ export function Composer({
               <Button
                 type="submit"
                 size="sm"
+                loading={sending || submitting}
                 disabled={disabled || !value.trim()}
-                className="gap-1 h-7.5 px-3 text-xs font-medium rounded-lg"
+                className="h-7.5 px-3 text-xs font-medium rounded-lg"
               >
                 <ArrowUp className="size-3.5" />
-                <span>{sending || submitting ? "发送中…" : "发送"}</span>
+                <span>发送</span>
               </Button>
             </div>
           </div>

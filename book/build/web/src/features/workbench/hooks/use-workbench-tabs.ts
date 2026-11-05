@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import {
+  BRIEF_TAB_ID,
   closeTabInState,
   defaultTabsState,
   openArtifactInState,
+  openBriefInState,
   openRunRecordInState,
   OVERVIEW_TAB_ID,
   type OpenArtifactTabInput,
@@ -31,6 +33,10 @@ export function useWorkbenchTabs(projectId: string) {
 
   const openRunRecordTab = useCallback((recordId: string) => {
     setState(current => openRunRecordInState(current, recordId));
+  }, []);
+
+  const openBriefTab = useCallback((version: number | null = null) => {
+    setState(current => openBriefInState(current, version));
   }, []);
 
   const closeTab = useCallback((tabId: string) => {
@@ -64,6 +70,19 @@ export function useWorkbenchTabs(projectId: string) {
     }));
   }, []);
 
+  const setActiveBriefMeta = useCallback((patch: { version?: number | null }) => {
+    setState(current => ({
+      ...current,
+      tabs: current.tabs.map(tab => {
+        if (tab.kind !== "brief" || tab.id !== BRIEF_TAB_ID) return tab;
+        return {
+          ...tab,
+          version: patch.version === undefined ? tab.version : patch.version,
+        };
+      }),
+    }));
+  }, []);
+
   const activeTab: WorkbenchTab = state.tabs.find(tab => tab.id === state.activeId)
     ?? state.tabs[0]
     ?? { id: OVERVIEW_TAB_ID, kind: "overview" };
@@ -74,10 +93,12 @@ export function useWorkbenchTabs(projectId: string) {
     activeTab,
     openArtifactTab,
     openRunRecordTab,
+    openBriefTab,
     closeTab,
     focusTab,
     focusOverview,
     setActiveArtifactMeta,
+    setActiveBriefMeta,
     reset: () => setState(defaultTabsState()),
   };
 }

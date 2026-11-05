@@ -36,6 +36,7 @@ export function ArtifactTree({
   onCollapsedChange,
   onOpen,
   onOpenRun,
+  onOpenBrief,
 }: {
   projectId: string;
   project: ProjectDetail | null;
@@ -44,6 +45,7 @@ export function ArtifactTree({
   onCollapsedChange: (collapsed: boolean) => void;
   onOpen: (input: OpenArtifactTabInput) => void;
   onOpenRun: (recordId: string) => void;
+  onOpenBrief: () => void;
 }) {
   const contents = useTreeContents(projectId, project);
   const [query, setQuery] = useState("");
@@ -119,6 +121,7 @@ export function ArtifactTree({
         onExpandedChange={setExpanded}
         onOpen={onOpen}
         onOpenRun={onOpenRun}
+        onOpenBrief={onOpenBrief}
       />
     </div>
   );

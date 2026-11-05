@@ -13,13 +13,17 @@ export {
 } from "./lib/build-tree";
 export {
   OVERVIEW_TAB_ID,
+  BRIEF_TAB_ID,
   artifactTabId,
   openArtifactInState,
+  openBriefInState,
   tabTitle,
   type ArtifactTab,
+  type BriefTab,
   type OpenArtifactTabInput,
   type WorkbenchTab,
   type WorkbenchTabsState,
 } from "./lib/tabs";
+export { BRIEF_NODE_ID } from "./lib/build-tree";
 export { RunRecordsPreview } from "./components/RunRecordsPreview";
 export { storageKey } from "./lib/tab-storage";

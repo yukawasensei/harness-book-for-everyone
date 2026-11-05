@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Stage } from "../../../../../src/contracts/index.js";
+import type { DirectionSelection } from "../../../../../src/contracts/directions.js";
 import type { ProjectDetail, ServerConfig, TimelineItem } from "../../../../../src/server/protocol.js";
 import { api, applyProjectEvent, connectProject, endpoints, queryKeys, threadTimeline, type Connection } from "@/lib/api";
 import { readerMessage } from "@/features/artifacts";
@@ -105,12 +106,26 @@ export function useProjectWorkspace(id: string, config: ServerConfig, threadId =
     }
   }
 
+  async function selectDirection(selection: DirectionSelection) {
+    setError("");
+    try {
+      await endpoints.projects.directions.select(id, selection);
+      await endpoints.projects.run(id, "story", { thread_id: threadId });
+      await feed.current?.refresh();
+      void client.invalidateQueries({ queryKey: queryKeys.timeline(id, threadId) });
+      void client.invalidateQueries({ queryKey: queryKeys.project(id) });
+      void client.invalidateQueries({ queryKey: queryKeys.directions(id) });
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
   return {
     project, connection, error, liveRows, items, placeholder,
     loading: timelineQuery.isLoading,
     sending: sendMessage.isPending,
     running: !!project?.running,
     connectionLabel: `${connectionLabel[connection]} · ${config.mode === "demo" ? "演示" : "模型"}`,
-    send, abort, adopt, discard, requestChanges,
+    send, abort, adopt, discard, requestChanges, selectDirection,
   };
 }

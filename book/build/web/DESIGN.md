@@ -25,6 +25,7 @@
    - 工具步骤组（ToolStepGroup）：相邻工具调用自动合并为一个步骤组，折叠时一行展示状态与摘要（如「已完成 4 步 · 读取上游产物、提交单场剧本 ×3、汇总草稿」；运行态显示进行中与当前步骤；含被拒绝且自我修正的步骤时标亮 warning 并显示「其中 1 步被拒绝，已自动修正」）。展开后每步为无边框细行（状态图标 + 中文名 + 简短参数摘要），点击可二级展开查看参数与 TechnicalDetails 及执行结果。
    - 工具调用卡（ToolCallCard）：极简轻量折叠行，状态以微型 Badge 呈现，保留用于独立展示与设计预览。
    - 交稿卡（ReviewCard）：对话流中的核心重点卡片，`w-full max-w-2xl rounded-xl border`，细边框分割线清晰区分场次摘要与审阅操作。
+   - 方向卡（DirectionsCard）：与交稿卡同级的重点决策卡，`w-full max-w-2xl rounded-xl border`，结构化呈现 2–3 个故事候选方向、补充意见输入框与「按此方向写故事 / 跳过」推进按钮。
 3. **右栏工作台（Workbench）**：
    - 标签栏、内容头、文件树三者采用统一度量衡：细边框分隔（`border-border/70`），对齐高度（TabBar `h-9`、文件树顶部筛选栏 `h-9`、内容头视图栏 `h-7.5`），避免高低错落。
    - 文件树：行高严格保持在 28–32px（`min-h-[1.875rem]`），字号 `text-ui`（13px），选中态浅灰填充（`bg-accent`），状态圆点尺寸小巧（`size-1.5`）不抢眼。
@@ -65,12 +66,38 @@
 | Token | 时长 / 曲线 | 用途 |
 |---|---|---|
 | `duration-fast` / `duration-fast-exit` | 80ms / 60ms | 按钮悬停与按下、小反馈、菜单项、标签切换 |
-| `duration-moderate` / `duration-moderate-exit` | 160ms / 120ms | 下拉菜单展开收起、滚动条滑块变宽与显隐、折叠展开 |
+| `duration-moderate` / `duration-moderate-exit` | 160ms / 120ms | 下拉菜单展开收起、滚动条滑块变宽与显隐、折叠展开、列表跟随悬停滑移、标签滑块 |
 | `duration-slow` / `duration-slow-exit` | 240ms / 160ms | 模态弹窗（Dialog / AlertDialog / Sheet）进入与退出 |
 | `ease-out-fluid` | `cubic-bezier(0.23, 1, 0.32, 1)` | 进场、展开、减速到位的平滑缓动 |
 | `ease-fluid` | `cubic-bezier(0.4, 0, 0.2, 1)` | 通用标准过渡缓动 |
 
-`prefers-reduced-motion: reduce` 下强制去掉位移（translate）与缩放（scale），仅保留颜色、透明度与阴影反馈。
+`prefers-reduced-motion: reduce` 下强制去掉位移（translate）、缩放（scale）与高度展开位移动画，仅保留颜色、透明度与阴影反馈。
+
+### 交互动效规则（Interaction Motions · V3b）
+
+1. **跟随悬停（TreeRow、会话树、产物文件树）**：
+   - 同一列表容器内共享一块轻 hover 背景（`bg-accent/50`），随指针平滑滑移到当前行（`duration-moderate`，`ease-out-fluid`），鼠标移出容器快速淡出（`duration-fast-exit`）。
+   - 选中态（selected）背景持续显示，键盘焦点（focus-visible）使用独立描边环（`ring-ring ring-1`），两者与悬停互不干扰。
+   - 不跨分组：项目树各项目的会话列表拥有独立跟随容器；项目列表本身拥有独立容器。
+   - **绝不做空隙点击代理**：浮层设置 `pointer-events-none`，不遮挡行内改名、加号、展开箭头等动作按钮。
+   - 展开、折叠或筛选变动后，通过尺寸监听与几何测算（`useFollowHighlight`）保持高亮位置实时对齐。
+2. **标签滑块（TabsList / ClosableTabsTrigger / 工作台标签栏）**：
+   - 选中底以 `duration-moderate` 平滑滑到当前标签，hover 状态以 `duration-fast` 轻扫，移出快速淡出。
+   - 关闭按钮在 hover/focus 状态下清晰显现（opacity 60% → 100%），标签字宽与关闭命中区稳定（字重保持 `font-medium` 不变，彻底杜绝重排抖动）。
+   - 1024px 视口下标签栏允许横向滚动，激活或新开标签时自动滚入可见区（`scrollIntoView({ block: "nearest", inline: "nearest" })`），边缘被遮挡一侧显示轻量渐变提示（`from-card to-transparent`，`pointer-events-none` 不遮挡操作）。
+   - 关闭标签后选中态平滑稳定迁移。
+3. **输入框自适应（Composer + Textarea）**：
+   - 高度随内容行数自适应增长，起始保持两行（约 56px），增长至约 8 行（约 168px）后限制高度并开启内部滚动（`calculateComposerHeight`）；动态几何值通过 CSS 变量传导。
+   - 聚焦时仅加强外层圆角卡片边框与环（`focus-within:border-ring/70`），文本框本身无内圈光斑。
+   - 发送与中断按钮在 loading 态保持尺寸完全恒定（基于 Button `loading` 占位居中技术）。
+   - 严格保留中文输入法组字防误发（IME composition 判断）、Enter 发送 / Shift+Enter 换行、运行锁与禁用语义。
+4. **折叠动效（Collapsible 原语及业务复用）**：
+   - 高度展开/收起统一做在 `CollapsibleContent` 原语内：`grid-template-rows`（`0fr` ↔ `1fr`）过渡（展开 `duration-moderate`，收起 `duration-moderate-exit`，`ease-fluid`）；业务组件不各写一份。
+   - 不用 height 关键帧：Radix Presence 仅在 `animationName` 变化时挂起卸载，而 Collapsible Content 测量高度时会短暂把 `animationName` 设为 `none`，与 Presence 退场判断竞态，导致收起常被直接 UNMOUNT（满值→0、无中间帧）。grid 过渡不依赖 Presence 退场动画。
+   - **懒挂载**：首次展开前不挂载子内容；展开过一次后 `forceMount` 保持挂载，以便收起过渡仍有内容可动画。
+   - **关闭可达性**：关闭且已挂载时设 `inert` + `aria-hidden`；`visibility` 在收起 `duration-moderate-exit` 结束后再 `hidden`，展开时立即 `visible`。
+   - 触发行箭头旋转与展开高度节奏协调（`duration-moderate`）；中途反向由 transition 从当前值插值；展开内容不加额外厚框；新 SSE 步骤到来时不重播旧步骤动画。
+   - `prefers-reduced-motion: reduce` 下全局把 `transition-property` 收窄为颜色类，grid/visibility 过渡随之失效，折叠与显隐瞬时切换。
 
 ### 浮层层级刻度（Z-Index Tokens）
 
@@ -135,21 +162,24 @@ button、card、badge、dialog、alert-dialog、alert、dropdown-menu、tabs（�
 
 路径：`features/chat` 时间线卡片；`features/artifacts` 右栏产物；`features/sessions` 会话列表。跨 feature 只经对方 `index.ts`。
 
-1. **EmptyState（空状态）**：居中引导；标题「你想拍一部什么样的短片？」；内嵌 Composer；三张示例（深空孤舰、老钟表店、雨夜古渡）；底注六阶段交稿说明。
+1. **EmptyState（空状态）**：居中引导；标题「你想拍一部什么样的短片？」；内嵌 Composer；次要入口「先填写项目简报」（创建空项目并打开工作台简报标签，不改变直接发送点子的路径）；三张示例；底注交稿说明。
 2. **PlanCard（计划卡，已废弃删除）**：v2 全面重构为四道工序（故事 → 剧本 → 设定集 → 分镜板），工序进度与状态统一收敛至工作台标签栏 + 总览标签与对话流交稿卡，废弃旧版六工序纵向计划卡。
 3. **ReviewCard（交稿卡）**：学 Codex「已编辑 N 个文件」——标题「{工序} vN · 已交稿」+ `StatusIndicator`；剧本/分镜板列出重交/沿用/删除场号（`version_metadata.revision` / `SceneChanges`），故事/设定集显示「基于 vN 修改」或「首版」；超过 3 行用 `SceneChangeSummary`（`collapsible`）折叠。按钮「查看变更」（有 `revise_from` 时，打开对比视图）、「查看并审阅」（预览）。`openArtifactTab({ view })` 传初始视图。签字只在右栏 ReviewPanel。
+3.1 **DirectionsCard（方向卡）**：故事阶段提出方向时在中栏时间线呈现（与 ReviewCard 同级），展示 2–3 个方向（标题、一句话冲突、主人公关键选择、结局、与简报适配、风险）。交互态支持单选、补充意见输入、主按钮「按此方向写故事」（未选时禁用，支持 loading 动效）、次要按钮「跳过，直接写故事」；提交后切为只读「已选 D2（附意见）」或「已跳过」；新方向集提出时旧卡显示为「已被新方向集替代」。纯函数抽至 `lib/direction-status`。
 4. **SceneChangeSummary**：改动摘要行列表（重交/沿用/删除等）；超 3 行折叠「再显示 N 项」；交稿卡与场次变更展示共用。
 5. **ToolStepGroup（工具步骤组）与 ToolStepRow**：相邻工具纯函数合并；折叠单行紧凑摘要，按中文名去重并聚合连续次数（`×N`）；支持运行中状态指示与自我修正 warning 标记；展开后无框分步骤行，二级折叠复用 TechnicalDetails 查看参数与结果。
 6. **ToolCallCard（工具调用卡）**：独立工具中文名展示；running / success / error；折叠参数与结果。
 6. **SystemNotice（系统提示卡）**：error / quota / stale / info 四型；可选操作按钮。
 7. **RunStatusBar（运行状态条）**：「正在写{阶段}…」+ 可选「中断」。
-8. **工作台标签栏 + 总览标签**：右栏多标签；固定「总览」展示四工序状态、当前版本与下一步；每道工序一个可关标签（再次打开则聚焦并更新版本/锚点）。`OpenArtifactTabInput.view` 可选初始视图（预览/源文件/对比），不持久化。
+8. **工作台标签栏 + 总览标签**：右栏多标签；固定「总览」展示四工序状态、当前版本与下一步；每道工序一个可关标签（再次打开则聚焦并更新版本/锚点）。`OpenArtifactTabInput.view` 可选初始视图（预览/源文件/对比），不持久化。**项目简报**标签（`kind: "brief"`，ID `brief`）：文件树顶部入口（无简报显示「未填写」）；查看按创作/制作规模/视觉风格/例外分组并标来源徽标；编辑整份 PUT 保存为新版本；持久化可选 `openBrief` / `briefVersion`，兼容旧数据。
 9. **ArtifactTabHeader（标签内容头）**：面包屑（工序 / 版本 / 锚点）+ `StatusIndicator` + 视图切换「预览 | 源文件 | 对比」（`tabs`）+ 紧凑 `VersionPicker` + 审阅入口（采用 / 要求修改；窄宽收进 `MoreActionsMenu`）+ 更多菜单。读取 `initialView` + `viewEpoch` 应用外部打开请求的初始视图。源文件为只读格式化 JSON（`SourceView` + `CopyTextButton`）；`CompareView` 对比所选版本与来源/上一版，默认可读正文，支持「正文 / JSON」与「只看变化」（规则见下文）。
-10. **ArtifactPreview（产物预览）与 BoardPreview（分镜板）**：按阶段结构化渲染；强制换行防横向滚动。分镜板按场分组，展示场次小标题（场号、地点、时间）、镜号、景别、运镜、动作与画面、对白与声音、时长、设定引用名称与等宽 ID；画面提示词分蓝色镜头描写（model）与绿色设定注入（injected），配图例与单镜复制；顶部支持 Markdown 导出；待更新状态下提供黄色横幅与零模型重新拼装。
+10. **ArtifactPreview（产物预览）与 BoardPreview（分镜板）**：按阶段结构化渲染；强制换行防横向滚动。分镜板按场分组，展示场次小标题（场号、地点、时间）、镜号、景别、运镜、动作与画面、对白与声音、时长、设定引用名称与等宽 ID；有 `purpose` 时弱化一行「意图：…」，旧板缺字段不显示；画面提示词分蓝色镜头描写（model）与绿色设定注入（injected），配图例与单镜复制；顶部支持 Markdown 导出；待更新状态下提供黄色横幅与零模型重新拼装。
 11. **RunSummaryCard（运行摘要）**：当前/最近运行文案、开始时间、耗时与用量、错误明细。
-12. **ArtifactTree（产物文件树）**：工作台内容区右侧可拖拽收起的文件树（`resizable`）；按工序/版本/场次·设定·镜头展开；筛选用 `input`、滚动用 `scroll-area`、折叠用 `collapsible`；状态用 `StatusIndicator`；单击打开对应工序标签并定位锚点。
+12. **ArtifactTree（产物文件树）**：工作台内容区右侧可拖拽收起的文件树（`resizable`）；顶部「项目简报」+ 按工序/版本/场次·设定·镜头展开；筛选用 `input`、滚动用 `scroll-area`、折叠用 `collapsible`；状态用 `StatusIndicator`；单击打开对应工序或简报标签并定位锚点。
+13. **DiagnosisPanel / DiagnosisResult（模型诊断）**：审阅区下方；「请模型诊断这一版」对 discarded 隐藏、运行中禁用；结果顶部固定「仅参考 · 由模型生成，不是评分」，展示摘要、读取范围与按严重度排序的问题列表（位置、引用块、问题/病因/处方、维度中文名复用 `SCORE_LABELS`）；可切换历史诊断；勾选问题后「按选中问题返工」走现有 `request-changes`（带 `diagnosis_issue_ids`）并开跑；无问题时显示「未发现问题（仅就已读范围）」。纯函数在 `lib/diagnosis-display` / `lib/diagnosis-rework`。
+14. **BriefTab / BriefView / BriefForm（项目简报）**（`features/brief`）：查看与编辑；`BriefSourceBadge` 标用户/建议·未确认/已接受（建议注明「不会进入生成」）；`BriefVersionPicker` 对齐 VersionPicker 风格；字段元数据在 `lib/fields`；例外目标从采用设定集解析名称。
 
-相关配套：SessionList、Composer、VersionPicker、MoreActionsMenu、ReviewPanel / ReviewActions、RatingDialog / RatingPanel。
+相关配套：SessionList、Composer、VersionPicker、MoreActionsMenu、ReviewPanel / ReviewActions、RatingDialog / RatingPanel、DiagnosisPanel、BriefSourceBadge。
 
 ### 版本对比
 

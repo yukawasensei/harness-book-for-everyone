@@ -11,6 +11,7 @@ import { SourceView } from "./SourceView";
 import { useScrollToAnchor } from "../hooks/use-scroll-to-anchor";
 import { useReviewFlow } from "../hooks/use-review-flow";
 import { ReviewPanel } from "./ReviewPanel";
+import { ArtifactDiagnosis } from "./ArtifactDiagnosis";
 import { RatingDialog } from "./RatingDialog";
 import { ArtifactStaleNotice } from "./ArtifactStaleNotice";
 import { BibleImpactNotice, ReworkDialog, type ReworkOperation } from "./ReworkPanel";
@@ -154,10 +155,13 @@ export function ArtifactPanel({
           loaded={loaded} revision={revision} implemented={implemented}
           programAssembled={version !== null && project?.provenance?.[stage]?.[version]?.generated_by === "reassemble"}
           busy={busy} runReason={blockedReason} error={error} demo={demo}
-          flow={reviewFlow} showActions={false}
-          onReview={async () => false} onRevise={() => {}}
+          flow={reviewFlow} showActions={false} onReview={async () => false} onRevise={() => {}}
         />
-
+        <ArtifactDiagnosis
+          key={`diagnosis:${stage}:${version}`} id={id} path={preview.path} project={project}
+          stage={stage} version={version} reviewStatus={reviewFlow.status} busy={busy}
+          runReason={blockedReason} onAction={onAction} onExecuteRun={onExecuteRun} onRequestRun={requestRun}
+        />
         <RunSummaryCard project={project} stage={stage} running={project?.running} implemented={implemented} rows={rows} />
         <p className="text-muted-foreground text-xs leading-relaxed">{guidance.footer}</p>
       </div>
@@ -167,27 +171,22 @@ export function ArtifactPanel({
           staging={(preview.confirm.operation === "run" || preview.confirm.operation === "revise") && Boolean(project?.staging?.[stage])}
           busy={submitting} error={error} onCancel={() => preview.setConfirm(null)}
           onConfirm={async (reason, choice) => {
-            const ok = preview.confirm!.operation === "run" || preview.confirm!.operation === "revise"
+            const op = preview.confirm!.operation;
+            const ok = op === "run" || op === "revise"
               ? await onExecuteRun(preview.confirm!.reviseFrom, choice, true)
-              : await onAction(async () => {
-                await api(`${preview.path}/stages/${stage}/${preview.confirm!.operation}`, { confirmed: true, reason });
-              });
+              : await onAction(async () => { await api(`${preview.path}/stages/${stage}/${op}`, { confirmed: true, reason }); });
             if (ok) preview.setConfirm(null);
             return ok;
           }}
         />
       )}
-
       {version !== null && (
         <RatingDialog
           key={`rating:${id}:${stage}:${version}`} open={ratingOpen} onOpenChange={setRatingOpen}
           path={preview.path} stage={stage} version={version} rating={currentRating} busy={busy}
-          onSave={(scores, note) => onAction(async () => {
-            await api(`${preview.path}/stages/${stage}/rating`, { version, scores, note });
-          })}
+          onSave={(scores, note) => onAction(async () => { await api(`${preview.path}/stages/${stage}/rating`, { version, scores, note }); })}
         />
       )}
-
       {preview.expanded && preview.visiblePreview && (
         <ExpandedPreview
           dialogRef={preview.previewDialog} stage={stage} version={version} projectId={id}

@@ -11,6 +11,7 @@ import { runSearchText, RUNS_FOLDER_ID } from "./run-tree";
 import { stageChildren } from "./build-tree-children";
 
 export type TreeNodeKind =
+  | "brief"
   | "run"
   | "run-notice"
   | "stage"
@@ -19,6 +20,8 @@ export type TreeNodeKind =
   | "scene"
   | "bible-entry"
   | "shot";
+
+export const BRIEF_NODE_ID = "brief" as const;
 
 export type TreeNode = {
   id: string;
@@ -69,13 +72,20 @@ export function processStatusForStage(
   return project.stages[stage]?.status ?? "locked";
 }
 
-/** 产物数据 → 文件树根节点（四道工序）。 */
+/** 产物数据 → 文件树根节点（项目简报 + 四道工序）。 */
 export function buildTree(
   project: ProjectDetail | null,
   contents: ArtifactTreeContents = {},
 ): TreeNode[] {
-  return PROCESS_STAGES.map(({ stage, label }, index) => {
-    const state = project?.stages[stage];
+  const hasBrief = project?.brief?.current_version != null;
+  const briefNode: TreeNode = {
+    id: BRIEF_NODE_ID,
+    kind: "brief",
+    label: hasBrief ? "项目简报" : "项目简报 · 未填写",
+    openable: true,
+  };
+  const stages = PROCESS_STAGES.map(({ stage, label }, index) => {
+    const state = project?.stages?.[stage];
     const status: StatusIndicatorValue = {
       kind: "process",
       status: processStatusForStage(project, stage),
@@ -92,6 +102,7 @@ export function buildTree(
       children: stageChildren(stage, state, contents),
     };
   });
+  return [briefNode, ...stages];
 }
 
 function nodeMatches(node: TreeNode, query: string): boolean {

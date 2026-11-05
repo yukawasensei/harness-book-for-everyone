@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { BriefSourceBadge } from "@/features/brief";
 import { RunRecordsPreview } from "@/features/workbench";
 import { CopyTextButton } from "@/components/common/CopyTextButton";
 import { StatusIndicator } from "@/components/common/StatusIndicator";
@@ -11,6 +12,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { ClosableTabsTrigger, Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MotionPrimitivesDemos } from "./MotionPrimitivesDemos";
+import { InteractionMotionDemos } from "./InteractionMotionDemos";
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="text-sm font-semibold">{children}</h2>;
@@ -35,6 +37,10 @@ export function DesignSystemDemos() {
       <Separator />
 
       <MotionPrimitivesDemos />
+
+      <Separator />
+
+      <InteractionMotionDemos />
 
       <Separator />
 
@@ -113,6 +119,17 @@ export function DesignSystemDemos() {
       <section className="space-y-3">
         <SectionTitle>运行记录（只读标签 · 懒加载目录）</SectionTitle>
         <RunRecordsPreview />
+      </section>
+
+      <Separator />
+
+      <section className="space-y-3">
+        <SectionTitle>项目简报来源徽标</SectionTitle>
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <BriefSourceBadge source="user" />
+          <BriefSourceBadge source="suggested" />
+          <BriefSourceBadge source="accepted" />
+        </div>
       </section>
     </>
   );

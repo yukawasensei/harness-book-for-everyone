@@ -76,7 +76,7 @@ function Button({
     >
       {loading ? (
         <>
-          <span className="invisible inline-flex items-center gap-2">
+          <span className="invisible inline-flex items-center gap-[inherit]">
             {children}
           </span>
           <span className="absolute inset-0 flex items-center justify-center">

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BookOpen, Clapperboard, LayoutGrid, ScrollText, Users } from "lucide-react";
+import { BookOpen, Clapperboard, ClipboardList, LayoutGrid, ScrollText, Users } from "lucide-react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 
 export const stageIcons: Record<Stage, LucideIcon> = {
@@ -10,3 +10,4 @@ export const stageIcons: Record<Stage, LucideIcon> = {
 };
 
 export const OverviewIcon = LayoutGrid;
+export const BriefIcon = ClipboardList;

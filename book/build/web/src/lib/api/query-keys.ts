@@ -10,4 +10,9 @@ export const queryKeys = {
     ["bible-impact", id, version, boardVersion, source] as const,
   stageVersion: (id: string, stage: Stage, version: number) =>
     ["stage-version", id, stage, version] as const,
+  diagnosis: (id: string, stage: Stage, version: number) =>
+    ["diagnosis", id, stage, version] as const,
+  brief: (id: string) => ["brief", id] as const,
+  briefVersion: (id: string, version: number) => ["brief-version", id, version] as const,
+  directions: (id: string) => ["directions", id] as const,
 };

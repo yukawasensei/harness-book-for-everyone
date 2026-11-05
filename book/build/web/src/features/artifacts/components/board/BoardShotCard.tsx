@@ -61,6 +61,10 @@ export function BoardShotCard({
         </div>
       </header>
 
+      {shot.purpose?.trim() ? (
+        <p className="text-muted-foreground text-xs leading-relaxed">意图：{shot.purpose}</p>
+      ) : null}
+
       <div className="grid gap-2 text-xs">
         <div className="space-y-0.5">
           <span className="text-xs font-medium text-muted-foreground">机位与运镜</span>

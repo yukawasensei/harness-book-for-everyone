@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useFollowHighlight, FollowHighlightOverlay } from "@/hooks/use-follow-highlight";
 import { flattenVisible, isFolder, type TreeNode } from "../lib/build-tree";
 import type { OpenArtifactTabInput } from "../lib/tabs";
+import { resolveTreeOpen } from "../lib/tree-open";
 import { TreeRow } from "./TreeRow";
 
 function parentIdOf(id: string, nodes: TreeNode[]): string | null {
@@ -28,6 +30,7 @@ export function TreeView({
   onExpandedChange,
   onOpen,
   onOpenRun,
+  onOpenBrief,
 }: {
   nodes: TreeNode[];
   expanded: Set<string>;
@@ -35,6 +38,7 @@ export function TreeView({
   onExpandedChange: (next: Set<string>) => void;
   onOpen: (input: OpenArtifactTabInput) => void;
   onOpenRun?: (recordId: string) => void;
+  onOpenBrief?: () => void;
 }) {
   const visible = useMemo(() => flattenVisible(nodes, expanded), [nodes, expanded]);
   const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -54,13 +58,11 @@ export function TreeView({
   }
 
   function openNode(node: TreeNode) {
-    if (node.kind === "run" && node.record) { onOpenRun?.(node.record.id); return; }
-    if (!node.openable || !node.stage) return;
-    onOpen({
-      stage: node.stage,
-      version: node.version === undefined ? null : node.version,
-      anchor: node.anchor ?? null,
-    });
+    const action = resolveTreeOpen(node);
+    if (!action) return;
+    if (action.type === "run") onOpenRun?.(action.recordId);
+    else if (action.type === "brief") onOpenBrief?.();
+    else onOpen(action.input);
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -98,15 +100,22 @@ export function TreeView({
     }
   }
 
+  const { containerRef, onPointerMove, onPointerLeave, isVisible, highlightStyle } =
+    useFollowHighlight<HTMLDivElement>();
+
   return (
     <ScrollArea className="@container min-h-0 flex-1">
       <div
+        ref={containerRef}
         role="tree"
         aria-label="产物文件树"
-        className="space-y-0.5 p-1.5 outline-none"
+        className="relative space-y-0.5 p-1.5 outline-none"
         tabIndex={0}
         onKeyDown={onKeyDown}
+        onPointerMove={onPointerMove}
+        onPointerLeave={onPointerLeave}
       >
+        <FollowHighlightOverlay isVisible={isVisible} style={highlightStyle} />
         <TreeBranch
           nodes={nodes}
           depth={0}

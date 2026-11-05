@@ -1,27 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import type { Stage } from "../../../../../src/contracts/index.js";
+import type { DirectionSelection } from "../../../../../src/contracts/directions.js";
 import type { ProjectDetail, TimelineItem } from "../../../../../src/server/protocol.js";
 import type { TimelineRow } from "../lib/append-event.js";
 import { renderLiveRows, renderRunTranscript } from "../lib/render-timeline.js";
+import { findReviewDecision, isFirstDirectionNote } from "../lib/direction-status.js";
 import { threadTimeline } from "@/lib/api";
 import { progressChip, type ArtifactViewMode } from "@/features/artifacts";
 import { EmptyState } from "./EmptyState";
 import { UserMessage } from "./UserMessage";
 import { AssistantText } from "./AssistantText";
+import { DirectionsCard } from "./DirectionsCard";
 import { ReviewCard } from "./ReviewCard";
 import { SystemNotice } from "./SystemNotice";
 import { RunStatusBar } from "./RunStatusBar";
 import { Composer } from "./Composer";
-
-function findDecision(items: TimelineItem[], stage: Stage, version: number) {
-  for (let i = items.length - 1; i >= 0; i -= 1) {
-    const item = items[i];
-    if (item.kind === "review_decision" && item.stage === stage && item.version === version) {
-      return item;
-    }
-  }
-  return undefined;
-}
 
 function openChipArtifact(
   project: ProjectDetail,
@@ -50,6 +43,7 @@ export function ChatPane({
   onAdopt,
   onDiscard,
   onRequestChanges,
+  onSelectDirection,
 }: {
   items: TimelineItem[];
   threadId?: string;
@@ -67,6 +61,7 @@ export function ChatPane({
   onAdopt?: (stage: Stage, version: number) => Promise<void> | void;
   onDiscard?: (stage: Stage, version: number) => Promise<void> | void;
   onRequestChanges?: (stage: Stage, version: number, note: string) => Promise<void> | void;
+  onSelectDirection?: (selection: DirectionSelection) => Promise<void> | void;
 }) {
   const items = threadId ? threadTimeline(allItems, threadId) : allItems;
   const [inputText, setInputText] = useState("");
@@ -116,6 +111,25 @@ export function ChatPane({
             return <UserMessage key={item.id} text={item.text} at={item.at} />;
           }
           if (item.kind === "assistant_note") {
+            if (typeof item.direction_set === "number") {
+              if (!isFirstDirectionNote(items, item)) return null;
+              const dirVer = item.direction_set;
+              const curVer = project?.directions?.current_version ?? dirVer;
+              const isReplaced = curVer > dirVer;
+              const selection = curVer === dirVer ? project?.directions?.selection : null;
+              return (
+                <DirectionsCard
+                  key={item.id}
+                  version={dirVer}
+                  isReplaced={isReplaced}
+                  selection={selection}
+                  projectId={project?.id}
+                  threadId={threadId}
+                  disabled={running || sending}
+                  onSelect={onSelectDirection}
+                />
+              );
+            }
             if (item.notice_kind && item.notice_kind !== "info") {
               const noticeType = item.notice_kind === "interrupted" ? "error" : item.notice_kind;
               return <SystemNotice key={item.id} type={noticeType} title="系统提示" message={item.text} />;
@@ -133,7 +147,7 @@ export function ChatPane({
             );
           }
           if (item.kind === "review_request") {
-            const decision = findDecision(items, item.stage, item.version);
+            const decision = findReviewDecision(items, item.stage, item.version);
             return (
               <ReviewCard
                 key={item.id}

@@ -61,12 +61,14 @@ test("buildTree 含四道工序节点与状态", () => {
     },
   });
   const tree = buildTree(project);
-  assert.equal(tree.length, 4);
-  assert.deepEqual(tree.map(n => n.label), ["01 故事", "02 剧本", "03 设定集", "04 分镜板"]);
-  assert.deepEqual(tree[0]!.status, { kind: "process", status: "adopted" });
-  assert.deepEqual(tree[1]!.status, { kind: "process", status: "pending_review" });
-  assert.deepEqual(tree[2]!.status, { kind: "process", status: "ready" });
+  assert.equal(tree.length, 5);
+  assert.equal(tree[0]!.kind, "brief");
+  assert.match(tree[0]!.label, /项目简报/);
+  assert.deepEqual(tree.slice(1).map(n => n.label), ["01 故事", "02 剧本", "03 设定集", "04 分镜板"]);
+  assert.deepEqual(tree[1]!.status, { kind: "process", status: "adopted" });
+  assert.deepEqual(tree[2]!.status, { kind: "process", status: "pending_review" });
   assert.deepEqual(tree[3]!.status, { kind: "process", status: "ready" });
+  assert.deepEqual(tree[4]!.status, { kind: "process", status: "ready" });
 });
 
 test("版本节点带审阅状态；viewingVersion 优先采用", () => {

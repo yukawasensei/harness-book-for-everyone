@@ -19,7 +19,17 @@ export type ArtifactTab = {
 export type OverviewTab = { id: typeof OVERVIEW_TAB_ID; kind: "overview" };
 
 export type RunRecordTab = { id: string; kind: "run-record"; recordId: string };
-export type WorkbenchTab = OverviewTab | ArtifactTab | RunRecordTab;
+
+export const BRIEF_TAB_ID = "brief" as const;
+
+/** 项目简报标签；version null = 当前版本。 */
+export type BriefTab = {
+  id: typeof BRIEF_TAB_ID;
+  kind: "brief";
+  version: number | null;
+};
+
+export type WorkbenchTab = OverviewTab | ArtifactTab | RunRecordTab | BriefTab;
 
 export type WorkbenchTabsState = {
   tabs: WorkbenchTab[];
@@ -37,6 +47,9 @@ export type OpenArtifactTabInput = {
 export type PersistedWorkbenchTabs = {
   openStages: Array<{ stage: Stage; version: number | null; anchor: string | null }>;
   openRuns?: string[];
+  /** 是否打开项目简报标签；旧数据无此字段。 */
+  openBrief?: boolean;
+  briefVersion?: number | null;
   tabOrder?: string[];
   activeId: string;
 };
@@ -73,11 +86,33 @@ export function defaultTabsState(): WorkbenchTabsState {
 
 export function tabTitle(tab: WorkbenchTab): string {
   if (tab.kind === "overview") return "总览";
+  if (tab.kind === "brief") {
+    return tab.version != null ? `项目简报 v${tab.version}` : "项目简报";
+  }
   if (tab.kind === "run-record") return `运行记录 · ${tab.recordId}`;
   const name = stageNames[tab.stage];
   if (tab.anchor) return `${tab.anchor} · ${name}`;
   if (tab.version !== null) return `${name} v${tab.version}`;
   return name;
+}
+
+export function createBriefTab(version: number | null = null): BriefTab {
+  return { id: BRIEF_TAB_ID, kind: "brief", version };
+}
+
+export function openBriefInState(
+  state: WorkbenchTabsState,
+  version: number | null = null,
+): WorkbenchTabsState {
+  const existing = state.tabs.find((tab): tab is BriefTab => tab.kind === "brief");
+  if (existing) {
+    return {
+      tabs: state.tabs.map(tab =>
+        tab.kind === "brief" ? { ...tab, version } : tab),
+      activeId: BRIEF_TAB_ID,
+    };
+  }
+  return { tabs: [...state.tabs, createBriefTab(version)], activeId: BRIEF_TAB_ID };
 }
 
 export function openArtifactInState(

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ServerConfig } from "../../../../../src/server/protocol.js";
+import { BriefTab } from "@/features/brief";
 import { RunRecordTab } from "@/features/runs";
 import { ArtifactPanel, useProjectArtifacts } from "@/features/artifacts";
 import {
@@ -19,14 +20,17 @@ export function Workbench({
   id,
   config,
   openRequest,
+  briefOpenRequest,
 }: {
   id: string;
   config: ServerConfig;
   /** 对话区「查看并审阅」等外部打开请求；nonce 变化即执行。 */
   openRequest?: (OpenArtifactTabInput & { nonce: number }) | null;
+  /** 空状态「先填写项目简报」等外部打开请求；nonce 变化即执行。 */
+  briefOpenRequest?: { nonce: number } | null;
 }) {
   const tabs = useWorkbenchTabs(id);
-  const { openArtifactTab, setActiveArtifactMeta, activeTab } = tabs;
+  const { openArtifactTab, openBriefTab, setActiveArtifactMeta, setActiveBriefMeta, activeTab } = tabs;
   const stage = activeTab.kind === "artifact" ? activeTab.stage : "story";
   const a = useProjectArtifacts(id, config, stage);
   const version = activeTab.kind === "artifact"
@@ -39,6 +43,11 @@ export function Workbench({
     if (!openRequest) return;
     openArtifactTab(openRequest);
   }, [openRequest, openArtifactTab]);
+
+  useEffect(() => {
+    if (!briefOpenRequest) return;
+    openBriefTab(null);
+  }, [briefOpenRequest, openBriefTab]);
 
   function setTreeOpen(open: boolean) {
     const panel = treeRef.current;
@@ -68,6 +77,15 @@ export function Workbench({
             <OverviewTab
               project={a.project}
               runnableStages={config.runnable_stages}
+              onOpenStage={stage => openArtifactTab({ stage })}
+            />
+          ) : activeTab.kind === "brief" ? (
+            <BriefTab
+              projectId={id}
+              project={a.project}
+              version={activeTab.version}
+              runnableStages={config.runnable_stages}
+              onVersionChange={next => setActiveBriefMeta({ version: next })}
               onOpenStage={stage => openArtifactTab({ stage })}
             />
           ) : activeTab.kind === "run-record" ? (
@@ -114,6 +132,7 @@ export function Workbench({
             onCollapsedChange={collapsed => setTreeOpen(!collapsed)}
             onOpen={openArtifactTab}
             onOpenRun={tabs.openRunRecordTab}
+            onOpenBrief={() => openBriefTab(null)}
           />
         </ResizablePanel>
       </ResizablePanelGroup>

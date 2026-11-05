@@ -1,5 +1,5 @@
 import {
-  Clapperboard, FileText, Folder, FolderOpen, BookOpen, ScrollText, Users,
+  Clapperboard, ClipboardList, FileText, Folder, FolderOpen, BookOpen, ScrollText, Users,
 } from "lucide-react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import { RunStatus } from "@/features/runs";
@@ -9,6 +9,9 @@ import { stageIcons } from "../lib/stage-icons";
 import { isFolder, type TreeNode } from "../lib/build-tree";
 
 function NodeIcon({ node, expanded }: { node: TreeNode; expanded: boolean }) {
+  if (node.kind === "brief") {
+    return <ClipboardList className="text-muted-foreground size-3.5 shrink-0" aria-hidden />;
+  }
   if (node.kind === "stage" && node.stage) {
     const Icon = stageIcons[node.stage as Stage];
     return <Icon className="text-muted-foreground size-3.5 shrink-0" aria-hidden />;

@@ -7,16 +7,23 @@ import {
   TOOL_NAMES,
 } from "../src/features/chat/lib/tool-step-models.js";
 import { createStageTools } from "../../src/agent/session.js";
+import { DiagnosisTask } from "../../src/agent/diagnosis.js";
+import { BriefDraftTask } from "../../src/agent/brief-draft.js";
 import { STAGES } from "../../src/contracts/index.js";
-import { fixture } from "../../src/testing/fixtures.js";
+import { fixture, sample } from "../../src/testing/fixtures.js";
 
-test("工具中文名仅覆盖实际挂载工具，分镜提交与删除命名统一", () => {
+test("工具中文名覆盖阶段工具与诊断工具，分镜提交与删除命名统一", () => {
   const f = fixture();
   try {
-    const names = new Set(STAGES.flatMap(stage => createStageTools(f.store, f.project.id, stage).map(tool => tool.name)));
-    assert.deepEqual(Object.keys(TOOL_NAMES).sort(), [...names].sort());
+    f.store.writeDraft(f.project.id, "story", sample("story"));
+    const stageNames = new Set(STAGES.flatMap(stage => createStageTools(f.store, f.project.id, stage).map(tool => tool.name)));
+    const diagnosisNames = new Set(new DiagnosisTask(f.store, f.project.id, "story", 1).tools().map(tool => tool.name));
+    const briefNames = new Set(new BriefDraftTask(f.store, f.project.id, "一把钥匙").tools().map(tool => tool.name));
+    assert.deepEqual(Object.keys(TOOL_NAMES).sort(), [...new Set([...stageNames, ...diagnosisNames, ...briefNames])].sort());
     assert.equal(TOOL_NAMES.write_scene_shots, "提交单场分镜");
     assert.equal(TOOL_NAMES.remove_scene_shots, "删除单场分镜");
+    assert.equal(TOOL_NAMES.read_version, "读取被评版本");
+    assert.equal(TOOL_NAMES.submit_diagnosis, "提交诊断（仅参考）");
   } finally { f.cleanup(); }
 });
 import {

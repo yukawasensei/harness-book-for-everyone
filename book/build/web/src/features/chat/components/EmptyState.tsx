@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Clapperboard } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Composer } from "./Composer";
 
@@ -26,11 +27,14 @@ export function EmptyState({
   sending,
   errorMessage,
   onSelectPrompt,
+  onOpenBrief,
 }: {
   onSend?: (text: string) => Promise<void> | void;
   sending?: boolean;
   errorMessage?: string;
   onSelectPrompt?: (text: string) => void;
+  /** 次要入口：先创建空项目并打开工作台「项目简报」。 */
+  onOpenBrief?: () => Promise<void> | void;
 }) {
   const [text, setText] = useState("");
 
@@ -51,6 +55,18 @@ export function EmptyState({
         <p className="text-muted-foreground text-xs sm:text-sm">
           说一句想法，织影按「故事 → 剧本 → 设定集 → 分镜板」逐道交稿，每一步等你确认签字。
         </p>
+        {onOpenBrief && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={sending}
+            className="text-muted-foreground"
+            onClick={() => { void onOpenBrief(); }}
+          >
+            先填写项目简报
+          </Button>
+        )}
       </div>
 
       {onSend && (
