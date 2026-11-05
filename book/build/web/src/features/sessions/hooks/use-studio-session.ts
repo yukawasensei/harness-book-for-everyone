@@ -4,13 +4,11 @@ import type { ServerConfig } from "../../../../../src/server/protocol.js";
 import { ApiError, endpoints, queryKeys, setProjectThread } from "@/lib/api";
 import { rememberSelectedProject, restoreSelectedProject } from "../lib/project-selection.js";
 import { readerMessage } from "@/features/artifacts";
-import { rememberSelectedThread, restoreSelectedThread } from "../lib/thread-selection";
-import { useThreads } from "./use-threads";
 import { useProjects } from "./use-projects";
 
 const errorMessage = (error: unknown) => error instanceof Error ? readerMessage(error.message) : "操作失败";
 
-/** 顶栏会话列表、鉴权与新建任务。项目列表走 Query，以便 SSE 写入后左侧进度同步。 */
+/** 顶栏项目列表、鉴权与新建项目。点选项目固定进入主线；threads 接口仍由服务端保留。 */
 export function useStudioSession() {
   const client = useQueryClient();
   const projectsQuery = useProjects();
@@ -21,26 +19,17 @@ export function useStudioSession() {
   const [config, setConfig] = useState<ServerConfig | null>(null);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
+  const threadId = "main";
 
-  const [threadId, setThreadId] = useState("main");
-  const selectThread = useCallback((projectId: string, nextThreadId: string) => {
-    setProjectThread(projectId, nextThreadId);
-    rememberSelectedThread(projectId, nextThreadId);
-    setProjectId(projectId);
-    setThreadId(nextThreadId);
-  }, []);
   const setId = useCallback((projectId: string) => {
-    if (projectId) selectThread(projectId, restoreSelectedThread(projectId));
-    else { setProjectId(""); setThreadId("main"); }
-  }, [selectThread]);
-  const projects = projectsQuery.data;
-  const threads = useThreads(projects ?? [], selectThread);
-  const selectedThreads = threads.threadsByProject[id];
-  useEffect(() => {
-    if (selectedThreads && !selectedThreads.some(thread => thread.id === threadId)) {
-      selectThread(id, "main");
+    if (projectId) {
+      setProjectThread(projectId, "main");
+      setProjectId(projectId);
+    } else {
+      setProjectId("");
     }
-  }, [id, threadId, selectedThreads, selectThread]);
+  }, []);
+  const projects = projectsQuery.data;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -88,7 +77,7 @@ export function useStudioSession() {
     setCreating(true); setError("");
     try {
       const text = message?.trim();
-      const body = text ? { title: text.slice(0, 20), message: text } : { title: "新任务" };
+      const body = text ? { title: text.slice(0, 20), message: text } : { title: "新项目" };
       const project = await endpoints.projects.create(body);
       client.setQueryData(queryKeys.projects, (list: typeof projects | undefined) =>
         list ? [...list.filter(item => item.id !== project.id), project] : [project]);
@@ -111,7 +100,6 @@ export function useStudioSession() {
 
   return {
     authRequired, authRevision, projects: projects ?? [], id, setId,
-    threadId, selectThread, threads,
-    config, error, creating, create, reconnect,
+    threadId, config, error, creating, create, reconnect,
   };
 }

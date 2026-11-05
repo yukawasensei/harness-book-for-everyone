@@ -105,7 +105,8 @@ export function ReviewCard({
               onClick={() => onViewArtifact(stage, version, "preview")}
               className="h-8 gap-1.5 text-xs font-medium"
             >
-              查看并审阅 <ChevronRight className="size-3.5" />
+              {decision === "adopted" ? "查看" : "查看并审阅"}
+              <ChevronRight className="size-3.5" />
             </Button>
           </div>
         )}

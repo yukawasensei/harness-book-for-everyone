@@ -1,6 +1,7 @@
 import type { Stage } from "../../../src/contracts/index.js";
 import { BrandMark } from "@/components/common/BrandMark";
 import { stageNames } from "@/features/artifacts";
+import { displayProjectTitle } from "@/features/sessions";
 
 export function StudioHeader({
   projectTitle,
@@ -18,7 +19,7 @@ export function StudioHeader({
         <span className="sr-only">织影 Reelloom</span>
       </h1>
       {projectTitle ? (
-        <span className="text-foreground truncate text-sm font-medium">{projectTitle}</span>
+        <span className="text-foreground truncate text-sm font-medium">{displayProjectTitle(projectTitle)}</span>
       ) : null}
       {runningStage ? (
         <span className="text-muted-foreground shrink-0 text-xs" role="status">

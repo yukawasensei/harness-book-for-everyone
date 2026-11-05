@@ -73,10 +73,10 @@ export function DirectionOptionItem({
             type="button"
             className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs transition-colors cursor-pointer select-none"
           >
-            <span>展开详情</span>
+            <span>{detailsOpen ? "收起详情" : "展开详情"}</span>
             <ChevronDown
               className={cn(
-                "size-3.5 text-muted-foreground/60 shrink-0 transition-transform duration-moderate ease-fluid",
+                "size-3.5 text-muted-foreground shrink-0 transition-transform duration-moderate ease-fluid",
                 detailsOpen && "rotate-180",
               )}
             />

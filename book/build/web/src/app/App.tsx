@@ -12,7 +12,7 @@ import { InterruptedRunNotice, readerMessage, type ArtifactViewMode } from "@/fe
 import { Workbench, type OpenArtifactTabInput } from "@/features/workbench";
 import { TokenGate } from "@/features/auth";
 
-const errorText = (err: unknown) => err instanceof Error ? readerMessage(err.message) : "创建任务失败";
+const errorText = (err: unknown) => err instanceof Error ? readerMessage(err.message) : "创建项目失败";
 
 function showDesign(): boolean {
   if (typeof window === "undefined") return false;
@@ -85,9 +85,6 @@ function StudioApp() {
           <SessionList
             projects={s.projects}
             selectedId={s.id}
-            selectedThreadId={s.threadId}
-            {...s.threads}
-            onSelectThread={s.selectThread}
             creating={s.creating}
             onSelect={s.setId}
             onCreate={() => { setCreateError(""); s.setId(""); }}
@@ -144,7 +141,7 @@ function StudioApp() {
               briefOpenRequest={briefOpenRequest}
             />
           )
-          : <div className="text-muted-foreground p-6 text-center text-xs">选择或新建任务后在此查看产物。</div>
+          : <div className="text-muted-foreground p-6 text-center text-xs">选择或新建项目后在此查看产物。</div>
       }
     />
   );

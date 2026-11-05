@@ -103,6 +103,19 @@ test("ReviewCard：标题、场号摘要、查看变更与查看并审阅", () =
   assert.ok(!first.includes("查看变更"));
 });
 
+test("ReviewCard：已采用时按钮为查看，未采用仍为查看并审阅", () => {
+  const adopted = renderToStaticMarkup(
+    <ReviewCard stage="board" version={1} decision="adopted" onViewArtifact={() => {}} />,
+  );
+  assert.ok(adopted.includes("查看"));
+  assert.ok(!adopted.includes("查看并审阅"));
+
+  const pending = renderToStaticMarkup(
+    <ReviewCard stage="board" version={1} onViewArtifact={() => {}} />,
+  );
+  assert.ok(pending.includes("查看并审阅"));
+});
+
 test("查看变更得到 view=compare，经 App/ChatPane 写入 openRequest", () => {
   const card = readFileSync(join(here, "../src/features/chat/components/ReviewCard.tsx"), "utf8");
   assert.ok(card.includes('onViewArtifact(stage, version, "compare")'));

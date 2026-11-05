@@ -49,12 +49,12 @@ test("DirectionsCard: 默认只露编号、标题与一句差异", () => {
   assert.ok(html.includes("跳过，直接写故事"));
 });
 
-test("DirectionOptionItem: 详情字段收在展开详情里", () => {
+test("DirectionOptionItem: 详情字段收在展开详情里，展开后改为收起详情", () => {
   const src = readFileSync(
     join(dirname(fileURLToPath(import.meta.url)), "../src/features/chat/components/DirectionOptionItem.tsx"),
     "utf8",
   );
-  assert.ok(src.includes("展开详情"));
+  assert.ok(src.includes('detailsOpen ? "收起详情" : "展开详情"'));
   assert.ok(src.includes("关键选择："));
   assert.ok(src.includes("结局："));
   assert.ok(src.includes("简报适配："));

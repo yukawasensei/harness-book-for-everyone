@@ -94,8 +94,8 @@ export function AppShell({
         <div className="hidden shrink-0 items-center gap-0.5 lg:flex">
           <PanelToggle
             collapsed={leftCollapsed}
-            expandLabel="展开会话栏"
-            collapseLabel="收起会话栏"
+            expandLabel="展开项目栏"
+            collapseLabel="收起项目栏"
             onToggle={toggleLeft}
             ExpandIcon={PanelLeft}
             CollapseIcon={PanelLeftClose}

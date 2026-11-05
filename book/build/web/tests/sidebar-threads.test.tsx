@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient } from "@tanstack/react-query";
-import type { ProjectDetail, ProjectEvent, TimelineItem, ThreadSummary } from "../../src/server/protocol.js";
+import type { ProjectDetail, ProjectEvent, TimelineItem } from "../../src/server/protocol.js";
 import { initialWorkflow } from "../../src/workflow/index.js";
 import { SessionList } from "../src/features/sessions/components/SessionList.js";
 import { updateThreadRows } from "../src/features/chat/hooks/thread-events.js";
-import { projectStatus, threadTime } from "../src/features/sessions/lib/thread-list.js";
+import { filterProjects, projectStatus, threadTime } from "../src/features/sessions/lib/thread-list.js";
 import { ChatPane } from "../src/features/chat/components/ChatPane.js";
 import { rememberSelectedThread, restoreSelectedThread } from "../src/features/sessions/lib/thread-selection.js";
 import { api, endpoints, applyProjectEvent, queryKeys } from "../src/lib/api/index.js";
@@ -17,30 +17,26 @@ const project = (id: string, title: string): ProjectDetail => ({
   format_version: 2, id, title, stages: initialWorkflow(), updated_at: at, running: null, last_run: null,
   run_blocked_reasons: { story: null, script: null, bible: null, board: null },
 });
-const thread = (id: string, title: string): ThreadSummary => ({ id, title, created_at: at, updated_at: at });
 const projects = [project("p1", "钟表店"), project("p2", "孤舰")];
-const threads = { p1: [thread("main", "主线"), thread("ending", "另一个结局")], p2: [thread("main", "主线")] };
-function sidebar(search = "") {
-  return renderToStaticMarkup(<SessionList projects={projects} selectedId="p1" selectedThreadId="main"
-    threadsByProject={threads} search={search} onSearchChange={() => {}}
-    onSelect={() => {}} onSelectThread={() => {}} onCreate={() => {}}
-    onCreateThread={async () => {}} onRenameThread={async () => {}} />);
+function sidebar(selectedId = "p1") {
+  return renderToStaticMarkup(<SessionList projects={projects} selectedId={selectedId}
+    onSelect={() => {}} onCreate={() => {}} />);
 }
-test("项目—会话树显示主线、时间、项目状态与操作原语", () => {
+test("左栏只列项目：无会话子列表、新会话与改名入口", () => {
   projects[0].stages.story.status = "pending_review";
   const html = sidebar();
-  for (const text of ["新建项目", "搜索项目与会话", "钟表店", "主线", "另一个结局", "待审阅", "新会话", "改名"]) assert.ok(html.includes(text), text);
-  assert.match(html, /data-slot="collapsible"/);
+  for (const text of ["新建项目", "搜索项目", "钟表店", "孤舰", "待审阅"]) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /主线|另一个结局|新会话|改名|搜索项目与会话/);
+  assert.doesNotMatch(html, /data-slot="collapsible"/);
   assert.match(html, /data-slot="scroll-area"/);
-  assert.match(html, /<time/);
+  assert.match(html, /aria-current="page"/);
 });
-test("搜索会话仅显示匹配会话及所属项目；搜索项目保留其全部会话", () => {
-  assert.match(sidebar("结局"), /钟表店/);
-  assert.match(sidebar("结局"), /另一个结局/);
-  assert.doesNotMatch(sidebar("结局"), /孤舰|>主线</);
-  assert.match(sidebar("钟表店"), />主线</);
-  assert.doesNotMatch(sidebar("钟表店"), /孤舰/);
-  assert.match(sidebar("不存在"), /没有匹配的项目或会话/);
+test("搜索只匹配项目名；空结果提示无项目", () => {
+  assert.deepEqual(filterProjects(projects, "钟表").map(row => row.id), ["p1"]);
+  assert.deepEqual(filterProjects(projects, "孤舰").map(row => row.id), ["p2"]);
+  assert.deepEqual(filterProjects(projects, "不存在"), []);
+  const empty = renderToStaticMarkup(<SessionList projects={[]} selectedId="" onSelect={() => {}} onCreate={() => {}} />);
+  assert.match(empty, /尚无项目/);
 });
 test("旧项目默认主线；按项目记忆选择；存储不可用仍可操作", () => {
   const values = new Map<string, string>();

@@ -1,4 +1,4 @@
-import type { ProjectDetail, ThreadSummary } from "../../../../../src/server/protocol.js";
+import type { ProjectDetail } from "../../../../../src/server/protocol.js";
 import type { ProcessStatus } from "@/components/common/StatusIndicator";
 import { formatLocalDateTime } from "@/lib/format/date-time";
 
@@ -9,14 +9,14 @@ export function projectStatus(project: ProjectDetail): ProcessStatus {
   if (stages.some(stage => stage.status === "stale")) return "stale";
   return stages.every(stage => stage.status === "adopted") ? "adopted" : "ready";
 }
-export function filterProjectThreads(projects: ProjectDetail[], threads: Record<string, ThreadSummary[]>, search: string) {
+
+export function filterProjects(projects: ProjectDetail[], search: string) {
   const query = search.trim().toLocaleLowerCase();
-  return [...projects].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at)).flatMap(project => {
-    const projectMatches = (project.title || "未命名项目").toLocaleLowerCase().includes(query);
-    const children = (threads[project.id] ?? []).filter(thread => projectMatches || thread.title.toLocaleLowerCase().includes(query));
-    return projectMatches || children.length ? [{ project, threads: children }] : [];
-  });
+  return [...projects]
+    .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
+    .filter(project => !query || (project.title || "未命名项目").toLocaleLowerCase().includes(query));
 }
+
 export function threadTime(value: string, now = Date.now()): string {
   const delta = Math.max(0, now - Date.parse(value));
   if (!Number.isFinite(delta)) return formatLocalDateTime(value);

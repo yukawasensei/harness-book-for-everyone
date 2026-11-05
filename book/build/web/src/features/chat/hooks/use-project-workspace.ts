@@ -18,6 +18,19 @@ const connectionLabel: Record<Connection, string> = {
 
 type DraftRequest = { stage: Stage; version: number; anchor: null; view: "preview" };
 
+/** 输入框占位：按运行中 / 待审阅 / 全部采用切换。 */
+export function composerPlaceholder(project: ProjectDetail | null): string {
+  if (project?.running) return "正在生成草稿，请稍候…";
+  const stages = Object.values(project?.stages ?? {});
+  if (stages.some(s => s.status === "pending_review")) {
+    return "直接输入修改意见，例如：把第二场的对话改得更紧凑…";
+  }
+  if (stages.length > 0 && stages.every(s => s.status === "adopted")) {
+    return "全部完成。可以导出分镜板，或写下想改的地方";
+  }
+  return "描述你想拍的短片，例如题材、主角或一个画面…";
+}
+
 /** SSE 和轮询共用版本增量；首份快照只作基线，不打开历史稿件。 */
 export function newDraftRequests(previous: ProjectDetail | null, next: ProjectDetail): DraftRequest[] {
   if (!previous || previous.id !== next.id) return [];
@@ -69,11 +82,7 @@ export function useProjectWorkspace(id: string, config: ServerConfig, threadId =
   }, [id, threadId, client]);
 
   const items: TimelineItem[] = threadTimeline(timelineQuery.data?.items ?? [], threadId);
-  const placeholder = project?.running
-    ? "正在生成草稿，请稍候…"
-    : Object.values(project?.stages ?? {}).some(s => s.status === "pending_review")
-      ? "直接输入修改意见，例如：把第二场的对话改得更紧凑…"
-      : "描述你想拍的短片，例如题材、主角或一个画面…";
+  const placeholder = composerPlaceholder(project);
 
   async function send(text: string) {
     setError("");
