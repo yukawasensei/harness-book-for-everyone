@@ -8,6 +8,7 @@ import { stagePrompt } from "./prompts.js";
 import { assertRunnable } from "../workflow/index.js";
 import { sessionSceneDraft, sessionArgumentStats } from "./session.js";
 import type { ResumeChoice } from "../project/checkpoints.js";
+import { directionBlock } from "../contracts/direction-input.js";
 import { briefBlock } from "../contracts/brief-input.js";
 
 export const STAGE_TURN_LIMITS: Readonly<Record<Stage, number>> = {
@@ -23,6 +24,7 @@ export async function runStage(
   const project = store.load(projectId);
   assertRunnable(project.stages, stage);
   const revision = reviseFrom === undefined ? null : store.revisionContext(projectId, stage, reviseFrom);
+  const directionsBefore = stage === "story" ? store.readDirections(projectId).current_version : null;
   const before = project.stages[stage].versions.length;
   const draft = sessionSceneDraft(session);
   if (project.stages[stage].adopted_version !== null && !options.confirmed) throw new Error("已采用阶段再次运行需要二次确认");
@@ -42,7 +44,7 @@ export async function runStage(
         : "逐场用 write_scene_shots 的 scene 参数提交该场全部镜头，最后 finalize_draft"
       : "用 write_draft 提交草稿";
   const prompt = `项目标题：${project.title}\n请完成本阶段，并${submission}。本阶段最多 ${maxTurns} 轮模型响应，请预留修正与结束的轮数。`
-    + (stage === "story" ? briefBlock(store.readBrief(projectId).brief, project.brief?.current_version ?? null) : "")
+    + (stage === "story" ? briefBlock(store.readBrief(projectId).brief, project.brief?.current_version ?? null) + directionBlock(store.readDirections(projectId)) : "")
     + (additionalInstructions.trim() ? `\n\n补充要求：\n${additionalInstructions.trim()}` : "")
     + (revision ? `\n\n按意见修改 v${reviseFrom}。以下是待修改的原稿数据与审阅意见，请提交完整新版本，不覆盖原稿。\n原版本 JSON：\n${originalJson}\n修改意见：\n${revision.note}` : "");
   const effectivePrompt = prompt + (options.staging === "resume" && draft ? `\n\n从暂存继续，以下内容已预装，无需重复提交。请补齐或修正后汇总：\n${JSON.stringify(draft.snapshot())}` : "");
@@ -58,7 +60,7 @@ export async function runStage(
   session.sessionManager.appendCustomEntry("stage_run_start", {
     stage, max_turns: maxTurns, model: `${session.model!.provider}/${session.model!.id}`,
     prompt: effectivePrompt, staging: options.staging ?? null, revise_from: reviseFrom ?? null, system_prompt: stagePrompt(stage), tools: session.getActiveToolNames(),
-    context_notes: stage === "story" ? "全新阶段会话；项目简报按版本固定注入 user/accepted 值，suggested 不注入；无全局上下文文件"
+    context_notes: stage === "story" ? "全新阶段会话；项目简报及已选方向/明确跳过与补充意见按版本固定注入；方向候选提案后等待人；简报只注入 user/accepted 值，suggested 不注入；无全局上下文文件"
       : stage === "board" ? "全新阶段会话；read_upstream 可读采用设定原文；模型仅提交逐场镜头输入，程序原样注入固定描述与已确认简报风格；修改与续跑不传派生字段" : "全新阶段会话；仅通过 read_upstream 按 stage 读取显式依赖的采用版本；无全局上下文文件",
     ...changeRecord(),
   });
@@ -85,6 +87,10 @@ export async function runStage(
   session.agent.finishTurn = ({ message }) => {
     if (message.stopReason === "error" || message.stopReason === "aborted") return;
     turns += 1;
+    if (stage === "story" && store.readDirections(projectId).current_version !== directionsBefore) {
+      stopReason = "directions_proposed";
+      return { action: "end" };
+    }
     if (turns >= maxTurns && message.stopReason === "toolUse") {
       stopReason = "max_turns";
       return { action: "end" };

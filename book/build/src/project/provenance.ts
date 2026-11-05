@@ -3,9 +3,11 @@ import { DEPENDENCIES, type Workflow } from "../workflow/index.js";
 import type { Brief } from "../contracts/brief.js";
 import { briefInput } from "../contracts/brief-input.js";
 
-export type Basis = Partial<Record<Stage | "brief", number>>;
+export type Basis = Partial<Record<Stage | "brief" | "direction_set", number>>;
 export interface Source {
   based_on: Basis;
+  selected_option_id?: string;
+  skipped?: true;
   original_based_on?: Basis;
   validity_confirmation?: { reason: string; at: string };
   generated_by?: "reassemble";
@@ -14,7 +16,7 @@ export interface Source {
 }
 export type Provenance = Partial<Record<Stage, Record<number, Source>>>;
 export function sameBasis(a: Basis, b: Basis) {
-  return Object.keys(a).length === Object.keys(b).length && [...STAGES, "brief" as const].every(s => a[s] === b[s]);
+  return Object.keys(a).length === Object.keys(b).length && [...STAGES, "brief" as const, "direction_set" as const].every(s => a[s] === b[s]);
 }
 export function currentBasis(states: Workflow, stage: Stage, briefVersion?: number): Basis {
   return { ...Object.fromEntries(DEPENDENCIES[stage].map(s => [s, states[s].adopted_version])),

@@ -16,6 +16,7 @@ test("CLI 离线 new/status/adopt，可选较早版本", async () => {
     assert.deepEqual(lines.slice(1).map(line => line.split(':')[0]), ['story', 'script', 'bible', 'board']);
     assert.match(lines.join("\n"), /story: ready/);
     assert.match(lines.join("\n"), /script: locked/);
+    f.store.selectDirection(id, { skip: true });
     f.store.writeDraft(id, "story", sample("story"));
     await main(["adopt", id, "story", "1"], f.dir);
     f.store.writeDraft(id, "story", sample("story"));

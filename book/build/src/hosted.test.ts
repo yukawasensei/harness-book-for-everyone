@@ -32,7 +32,11 @@ async function setup(t: TestContext, config = hosting, sessionFactory = factory)
     headers: { ...(user ? { Authorization: `Bearer ${tokens[user]}` } : {}), ...(data === undefined ? {} : { "Content-Type": "application/json" }), ...extra.headers },
     ...(data === undefined ? {} : { body: JSON.stringify(data) }),
   });
-  const create = async (user: keyof typeof tokens = "alice") => (await (await request("/api/projects", user, { title: `${user} 的项目` })).json()) as ProjectDetail;
+  const create = async (user: keyof typeof tokens = "alice") => {
+    const project = await (await request("/api/projects", user, { title: `${user} 的项目` })).json() as ProjectDetail;
+    new ProjectStore(f.dir, user).selectDirection(project.id, { skip: true });
+    return project;
+  };
   return { ...f, app, base, request, create };
 }
 async function ended(f: Awaited<ReturnType<typeof setup>>, id: string) {

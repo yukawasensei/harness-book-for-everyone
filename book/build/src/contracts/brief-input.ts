@@ -1,3 +1,4 @@
+import { inputBlock } from "./input-block.js";
 import { BriefSchema, type Brief } from "./brief.js";
 
 const confirmed = (source: unknown) => source === "user" || source === "accepted";
@@ -18,5 +19,5 @@ export function briefInput(brief?: Brief | null): Partial<Omit<Brief, "sources">
 }
 
 export function briefBlock(brief: Brief | null, version: number | null): string {
-  return brief ? `\n\n[项目简报 v${version}]\n${JSON.stringify(briefInput(brief), null, 2)}\n[/项目简报]` : "";
+  return brief ? inputBlock(`项目简报 v${version}`, briefInput(brief), "项目简报") : "";
 }

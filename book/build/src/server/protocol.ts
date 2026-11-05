@@ -11,7 +11,7 @@ interface TimelineBase { id: string; at: string; thread_id?: string }
 export type NoticeKind = "quota" | "stale" | "error" | "interrupted" | "info";
 export type TimelineItem = TimelineBase & (
   | { kind: "user_message"; text: string }
-  | { kind: "assistant_note"; text: string; notice_kind?: NoticeKind }
+  | { kind: "assistant_note"; text: string; notice_kind?: NoticeKind; direction_set?: number | null }
   | { kind: "run"; run_id: string; stage: Stage; revise_from?: number; status: "running" | "done" | "failed" | "interrupted"; stop_reason?: string; version?: number; transcript?: TranscriptItem[] }
   | { kind: "review_request"; stage: Stage; version: number }
   | { kind: "review_decision"; stage: Stage; version: number; decision: "adopted" | "discarded" | "changes_requested"; note?: string }

@@ -11,6 +11,7 @@ import { assertRunnable, DEPENDENCIES } from "../workflow/index.js";
 import { configuredModel } from "./model.js";
 import { stagePrompt } from "./prompts.js";
 import { ScriptDraft } from "./script-draft.js";
+import { DirectionSetSchema } from "../contracts/directions.js";
 import { BoardDraft } from "./board-draft.js";
 
 const argumentStats = new WeakMap<AgentSession, ArgumentStats>();
@@ -78,7 +79,15 @@ export function createStageTools(store: ProjectStore, projectId: string, stage: 
       },
     }),
   ];
-  return [readTool, defineTool({
+  return [readTool, ...(stage === "story" ? [defineTool({
+      name: "propose_directions", label: "提出故事方向 / Propose directions",
+      description: "提出 2–3 个冲突、关键选择或结局有实质差异的故事方向。保存新方向集并清空选择，结束本次运行等待人。",
+      parameters: DirectionSetSchema,
+      async execute(_callId, params) {
+        const version = store.proposeDirections(projectId, params);
+        return { content: [{ type: "text" as const, text: `故事方向 v${version} 已保存，等待用户选择或明确跳过。` }], details: { direction_set: version } };
+      },
+    })] : []), defineTool({
       name: "write_draft", label: "写草稿 / Write draft",
       description: `提交本阶段完整 JSON 产物，只保存草稿，不采用。产物契约：${JSON.stringify(schemas[stage])}`,
       // Unknown 同时容纳对象与 JSON 字符串，避免 SDK 隐式转换；harness 解码后严格执行原契约。

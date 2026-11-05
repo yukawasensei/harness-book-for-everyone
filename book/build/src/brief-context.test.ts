@@ -26,6 +26,6 @@ test("story 的真实输入与审计固定注入已确认简报，不注入建�
     assert.ok(start?.type === "custom");
     assert.ok((start.data as { prompt: string }).prompt.includes("[项目简报 v1]"));
     assert.deepEqual(f.store.load(f.project.id).provenance?.story?.[1].based_on, { brief: 1 });
-    assert.deepEqual(session.getActiveToolNames().sort(), ["read_upstream", "write_draft"]);
+    assert.deepEqual(session.getActiveToolNames().sort(), ["propose_directions", "read_upstream", "write_draft"]);
   } finally { session?.dispose(); f.cleanup(); }
 });

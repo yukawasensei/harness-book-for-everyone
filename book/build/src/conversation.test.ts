@@ -16,6 +16,8 @@ import { fakeStream } from "./testing/fake-model.js";
 import { fixture, packageRoot, sample } from "./testing/fixtures.js";
 
 const factory: SessionFactory = async options => {
+  // 这些结构/隔离测试使用明确的固定故事，不评测方向选择。
+  if (options.stage === "story") options.store.selectDirection(options.projectId, { skip: true });
   const session = await createStageSession({ ...options, root: packageRoot, model: { provider: "ollama", id: "qwen3.8:27b" } });
   session.agent.streamFunction = fakeStream(session.model!, options.stage === "story" ? [
     { call: "write_draft", args: { artifact: sample(options.stage) }, text: `开始创作 ${options.stage}` }, { text: "请审阅" },

@@ -1,7 +1,7 @@
 import { boardInput } from "../contracts/board.js";
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { STAGES, type Stage } from '../contracts/index.js';
+import { STAGES, type Stage, type Scene } from '../contracts/index.js';
 import { ProjectStore } from '../project/store.js';
 import { createStageSession } from '../agent/session.js';
 import { runStage } from '../agent/run.js';
@@ -14,14 +14,14 @@ function fakeTurns(root: string, stage: Stage): Turn[] {
   const artifact = JSON.parse(readFileSync(join(root, 'evals/fixtures', `${stage}.json`), 'utf8'));
   if (stage === 'script') return [
     { call: 'write_scene', args: { scene: {} } },
-    ...artifact.scenes.map((scene: any) => ({ call: 'write_scene', args: { scene } })),
+    ...artifact.scenes.map((scene: Scene) => ({ call: 'write_scene', args: { scene } })),
     { call: 'finalize_draft', args: {} }, { text: '完成，等待人审' },
   ];
   if (stage === 'board') {
     const artifactInput = boardInput(artifact);
     return [
     { call: 'write_scene_shots', args: { scene: {} } },
-    ...[...new Set<string>(artifactInput.shots.map((s: any) => s.scene_id))].map(scene_id => ({ call: 'write_scene_shots', args: { scene: { scene_id, shots: artifactInput.shots.filter((s: any) => s.scene_id === scene_id) } } })),
+    ...[...new Set<string>(artifactInput.shots.map(s => s.scene_id))].map(scene_id => ({ call: 'write_scene_shots', args: { scene: { scene_id, shots: artifactInput.shots.filter(s => s.scene_id === scene_id) } } })),
     { call: 'finalize_draft', args: {} }, { text: '完成，等待人审' },
   ];
   }
@@ -29,6 +29,8 @@ function fakeTurns(root: string, stage: Stage): Turn[] {
 }
 export async function evaluateCase(root: string, outputRoot: string, spec: EvalCase, fake: boolean, options: { turns?: Turn[]; timeoutMs?: number; waitForAbort?: boolean } = {}): Promise<Result> {
   const store = new ProjectStore(outputRoot), project = store.create(spec.id);
+  // v2 结构回归沿用已明确的固定故事输入；不纳入方向创作评分。
+  store.selectDirection(project.id, { skip: true, note: "结构评测使用既定故事方向" });
   const started = Date.now();
   const base: Result = { id: spec.id, stage: spec.stage, pass: false, completed: false, version: null,
     stop_reason: 'runtime_error', turns: 0, max_turns: spec.max_turns, duration_ms: 0, tool_calls: 0, rejected_calls: 0, coerced_args: 0, errors: [], project: relative(outputRoot, store.projectDir(project.id)) };

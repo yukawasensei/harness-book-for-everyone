@@ -4,6 +4,7 @@ import { validateBoard } from "../contracts/board.js";
 import { parseStage, validateArtifact, validateBibleCoverage, type Artifacts, type Stage, type VersionMetadata } from "../contracts/index.js";
 import { adoptDraft, assertAdopted, assertRunnable, recordDraft, reviewDraft, reviewOf, type Workflow } from "../workflow/index.js";
 import { currentBasis, refreshStale, type Basis, type Provenance, type Source } from "./provenance.js";
+import { ProjectDirections, directionSource, type DirectionVersions } from "./directions.js";
 import { ProjectBriefs, type BriefVersions } from "./briefs.js";
 import { ProjectFiles } from "./files.js";
 import { ProjectRecords } from "./records.js";
@@ -15,6 +16,7 @@ import type { RunInfo } from "../server/protocol.js";
 
 export interface Project {
   brief?: BriefVersions;
+  directions?: DirectionVersions;
   format_version: typeof PROJECT_FORMAT;
   id: string;
   title: string;
@@ -29,6 +31,11 @@ export class ProjectStore extends ProjectFiles {
   private readonly records = new ProjectRecords(this, (id, ...parts) => this.path(id, ...parts), project => this.save(project));
   private readonly sources = new ProjectSources(this);
   private readonly briefs = new ProjectBriefs({ load: id => this.load(id), save: (project, brief) => { this.refresh(project, "brief", brief); this.save(project); }, path: (id, ...parts) => this.path(id, ...parts) });
+  private readonly directions = new ProjectDirections({ load: id => this.load(id), save: project => this.save(project), path: (id, ...parts) => this.path(id, ...parts) });
+  readDirections(id: string) { return this.directions.read(id); }
+  readDirectionVersion(id: string, version: number) { return this.directions.readVersion(id, version); }
+  proposeDirections(id: string, input: unknown) { return this.directions.propose(id, input); }
+  selectDirection(id: string, input: unknown) { return this.directions.select(id, input); }
   readBrief(id: string) { return this.briefs.read(id); }
   readBriefVersion(id: string, version: number) { return this.briefs.readVersion(id, version); }
   saveBrief(id: string, input: unknown) { return this.briefs.save(id, input); }
@@ -49,6 +56,7 @@ export class ProjectStore extends ProjectFiles {
     parseStage(stage);
     const project = this.load(id);
     assertRunnable(project.stages, stage);
+    const direction = stage === "story" ? directionSource(this.readDirections(id)) : null;
     this.validate(id, stage, artifact); // 在创建目录或文件之前验收。
     const version = (project.stages[stage].versions.at(-1) ?? 0) + 1;
     const file = this.artifactPath(id, stage, version);
@@ -57,7 +65,7 @@ export class ProjectStore extends ProjectFiles {
     recordDraft(project.stages, stage, version);
     const sources: Provenance = project.provenance ??= {};
     const stageSources: Record<number, Source> = sources[stage] ??= {};
-    stageSources[version] = { based_on: currentBasis(project.stages, stage, project.brief?.current_version), ...(stage === "board" ? { assembly_template: (artifact as Artifacts["board"]).assembly_template } : {}), ...(generatedBy ? { generated_by: generatedBy, reassembled_from: reassembledFrom } : {}) };
+    stageSources[version] = { ...direction, based_on: { ...currentBasis(project.stages, stage, project.brief?.current_version), ...direction?.based_on }, ...(stage === "board" ? { assembly_template: (artifact as Artifacts["board"]).assembly_template } : {}), ...(generatedBy ? { generated_by: generatedBy, reassembled_from: reassembledFrom } : {}) };
     if (stage === "board" || stage === "story") this.refresh(project, stage);
     this.save(project);
     return version;
@@ -150,7 +158,8 @@ export class ProjectStore extends ProjectFiles {
     this.validate(id, stage, artifact, currentBasis(project.stages, stage, project.brief?.current_version));
     const sources = ((project.provenance ??= {})[stage] ??= {});
     const previous = sources[version]?.based_on;
-    sources[version] = { ...sources[version], based_on: currentBasis(project.stages, stage, project.brief?.current_version), ...(previous ? { original_based_on: sources[version]?.original_based_on ?? previous } : {}), validity_confirmation: { reason, at: new Date().toISOString() } };
+    const basis = { ...currentBasis(project.stages, stage, project.brief?.current_version), ...(previous?.direction_set === undefined ? {} : { direction_set: previous.direction_set }) };
+    sources[version] = { ...sources[version], based_on: basis, ...(previous ? { original_based_on: sources[version]?.original_based_on ?? previous } : {}), validity_confirmation: { reason, at: new Date().toISOString() } };
     this.refresh(project, stage);
     this.save(project);
     this.auditAction(id, "confirmed_valid", { stage, version, reason, previous, based_on: sources[version].based_on });

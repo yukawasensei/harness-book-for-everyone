@@ -13,6 +13,7 @@ async function setup(t: TestContext, hosted = false, title?: string) {
   const f = fixture();
   const store = hosted ? new ProjectStore(f.dir, "alice") : f.store;
   const project = hosted || title ? store.create(title ?? "完整分镜板") : f.project;
+  store.selectDirection(project.id, { skip: true });
   for (const stage of STAGES) { store.writeDraft(project.id, stage, sample(stage)); store.adopt(project.id, stage, 1); }
   const app = createLocalServer({ root: f.dir, ...(hosted ? { hosting: { mode: "hosted" as const, tokens, dailyRuns: 1 } } : { store }),
     sessionFactory: async () => { throw new Error("导出不能调用模型"); } });

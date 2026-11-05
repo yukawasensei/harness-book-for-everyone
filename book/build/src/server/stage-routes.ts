@@ -19,6 +19,16 @@ export async function routeStage(route: StageRoute): Promise<boolean> {
   if (parts.length < 6 || parts[3] !== "stages") return false;
   const send = (status: number, data: unknown) => { respond(status, data); return true; };
   const stage = validation(() => parseStage(parts[4]));
+  if (stage === "story" && parts[5] === "directions") {
+    if (parts.length === 6 && method === "GET") return send(200, store.readDirections(id));
+    if (parts.length === 7 && parts[6] === "select" && method === "POST") {
+      const input = await body(request); runs.assertIdle(id);
+      const state = validation(() => store.selectDirection(id, input));
+      runs.timeline.add(id, { kind: "assistant_note", notice_kind: "info", direction_set: state.current_version,
+        text: state.selection?.skipped ? "用户已明确跳过故事方向选择。" : `已选择故事方向 ${state.selection?.selected_option_id}。` });
+      runs.notify(id); return send(200, state);
+    }
+  }
   if (parts.length === 6 && parts[5] === "rating" && method === "POST") {
     const input = await body(request); runs.assertIdle(id);
     if (typeof input.version !== "number" || !Number.isSafeInteger(input.version)) throw new HttpError(400, "评分版本号必须为整数");

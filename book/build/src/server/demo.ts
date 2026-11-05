@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { createStageSession, type StageSessionOptions } from "../agent/session.js";
 import { fakeStream, type Turn } from "../testing/fake-model.js";
 import type { Scene, BoardShotInput } from "../contracts/index.js";
+import { DEMO_DIRECTIONS } from "./demo-directions.js";
 import { DEMO_BRIEF } from "./demo-brief.js";
 
 /** 显式离线演示；真实 SDK、业务工具与存储照常工作，不调用模型供应商。 */
@@ -114,7 +115,9 @@ export async function createDemoSession(options: StageSessionOptions) {
       { call: "write_draft", args: { artifact }, text: "首次提交漏掉了剧本第 2 场出现的角色陆岑，我已经按出场清单补齐固定外观描述并重交。" },
       { text: "设定集整理好了，请核对每个角色和场景的外观描述；采用后这些描述将原样带入每个镜头的提示词。" },
     ];
-  } else turns = [
+  } else if (!options.store.readDirections(options.projectId).selection) turns = [
+    { call: "propose_directions", args: DEMO_DIRECTIONS, text: "我先提出三个在冲突、关键选择和结局上不同的故事方向，请选一个或明确跳过后继续。" },
+  ]; else turns = [
     { call: "read_upstream", args: {}, text: "我先根据你的想法整理故事框架，确定片名、核心冲突和四幕脉络。" },
     { call: "write_draft", args: { artifact: {} }, text: "我先交一版草稿，检查一下内容是否齐全。" },
     { call: "write_draft", args: { artifact }, text: "刚才提交的是空草稿，漏了片名、核心冲突和四幕脉络，我已经补齐并重新提交。" },

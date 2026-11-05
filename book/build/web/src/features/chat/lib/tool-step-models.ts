@@ -1,6 +1,7 @@
 export const TOOL_NAMES: Record<string, string> = {
   read_upstream: "读取上游产物",
   write_draft: "提交草稿",
+  propose_directions: "提出故事方向",
   write_scene: "提交单场剧本",
   remove_scene: "删除场次",
   write_scene_shots: "提交单场分镜",

@@ -32,10 +32,10 @@ test("模型只见两个工具；硬调 bash/read/write/edit 也不能执行", a
     const failures: string[] = [];
     f.session.subscribe(e => { if (e.type === "tool_execution_end" && e.isError) failures.push(e.toolName); });
     await f.session.prompt("开始");
-    assert.deepEqual(f.session.getActiveToolNames().sort(), ["read_upstream", "write_draft"]);
-    assert.deepEqual(f.session.getAllTools().map(t => t.name).sort(), ["read_upstream", "write_draft"]);
+    assert.deepEqual(f.session.getActiveToolNames().sort(), ["propose_directions", "read_upstream", "write_draft"]);
+    assert.deepEqual(f.session.getAllTools().map(t => t.name).sort(), ["propose_directions", "read_upstream", "write_draft"]);
     for (const context of f.fake.contexts) {
-      assert.deepEqual(getCurrentTools(context.messages).map(t => t.name).sort(), ["read_upstream", "write_draft"]);
+      assert.deepEqual(getCurrentTools(context.messages).map(t => t.name).sort(), ["propose_directions", "read_upstream", "write_draft"]);
     }
     assert.deepEqual(failures, ["bash", "read", "write", "edit"]);
     assert.equal(existsSync(join(f.store.projectDir(f.project.id), "artifacts")), false);
@@ -209,7 +209,7 @@ test("SessionManager 文件落在项目 sessions 中且可重开，包含运行�
     const metadata = start.data as Record<string, unknown>;
     assert.equal(metadata.model, "ollama/qwen3.8:27b");
     assert.equal(metadata.system_prompt, STORY_PROMPT);
-    assert.deepEqual(metadata.tools, ["read_upstream", "write_draft"]);
+    assert.deepEqual(metadata.tools, ["read_upstream", "propose_directions", "write_draft"]);
     assert.equal(typeof metadata.prompt, "string");
     assert.equal(typeof metadata.context_notes, "string");
     const summary = end.data as Record<string, unknown>;
@@ -299,7 +299,7 @@ test("修改运行把原版本 JSON 与意见逐字放进实际提示和审计�
   } finally { f.cleanup(); }
 });
 
-test("完整故事实际上下文含四拍契约与两工具，一次采用解锁剧本", async () => {
+test("完整故事实际上下文含四拍契约与三工具，一次采用解锁剧本", async () => {
   const f = await setup([
     { call: "read_upstream", args: {} },
     { call: "write_draft", args: { artifact: sample("story") } }, { text: "待审阅" },
@@ -308,7 +308,7 @@ test("完整故事实际上下文含四拍契约与两工具，一次采用解�
     assert.equal((await runStage(f.session, f.store, f.project.id, "story")).stop_reason, "draft_written");
     for (const context of f.fake.contexts) {
       assert.equal(getCurrentSystemPrompt(context.messages), STORY_PROMPT);
-      assert.deepEqual(getCurrentTools(context.messages).map(t => t.name).sort(), ["read_upstream", "write_draft"]);
+      assert.deepEqual(getCurrentTools(context.messages).map(t => t.name).sort(), ["propose_directions", "read_upstream", "write_draft"]);
     }
     assert.deepEqual(f.store.readVersion(f.project.id, "story", 1), sample("story"));
     assert.equal(f.store.load(f.project.id).stages.script.status, "locked");
