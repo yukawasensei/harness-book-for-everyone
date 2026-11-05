@@ -15,11 +15,13 @@ export {
 export {
   addException,
   addStringListItem,
+  briefRequiredFieldError,
   emptyBrief,
   removeException,
   removeStringListItem,
   sanitizeBriefForSave,
 } from "./lib/draft";
+export { normalizeBrief } from "./lib/normalize-brief";
 export {
   applyQuestionAnswer,
   countSuggestedFields,

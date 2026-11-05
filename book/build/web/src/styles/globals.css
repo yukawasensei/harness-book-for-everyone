@@ -291,20 +291,25 @@
   }
 }
 
-/* 折叠高度 + 关闭后 visibility（展开立即可见，收起等 moderate-exit 后再 hidden） */
-[data-slot="collapsible-content"] {
+/*
+ * 折叠高度 + 关闭后 visibility：过渡写在 Content 内层 panel。
+ * Radix Content 测高时会临时 transitionDuration=0s / animationName=none，
+ * 不能把 transition 放在 Content 节点本身。
+ * 由 Content[data-state] 驱动内层 0fr↔1fr（展开立即 visible，收起等 moderate-exit 后再 hidden）。
+ */
+[data-slot="collapsible-content-panel"] {
   display: grid;
   overflow: hidden;
   transition-property: grid-template-rows, visibility;
   transition-timing-function: var(--ease-fluid), linear;
 }
-[data-slot="collapsible-content"][data-state="open"] {
+[data-slot="collapsible-content"][data-state="open"] > [data-slot="collapsible-content-panel"] {
   grid-template-rows: 1fr;
   visibility: visible;
   transition-duration: var(--duration-moderate), 0s;
   transition-delay: 0s, 0s;
 }
-[data-slot="collapsible-content"][data-state="closed"] {
+[data-slot="collapsible-content"][data-state="closed"] > [data-slot="collapsible-content-panel"] {
   grid-template-rows: 0fr;
   visibility: hidden;
   transition-duration: var(--duration-moderate-exit), 0s;

@@ -4,7 +4,7 @@ import type { Brief, Stage } from "@contracts";
 import type { ProjectDetail } from "@server/protocol";
 import { Alert } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ApiError, endpoints, queryKeys } from "@/lib/api";
+import { endpoints, queryKeys } from "@/lib/api";
 import { applyQuestionAnswer } from "../lib/draft-answer";
 import { cloneBrief, emptyBrief, sanitizeBriefForSave } from "../lib/draft";
 import { useBriefDraft } from "../hooks/use-brief-draft";
@@ -72,7 +72,7 @@ export function BriefTab({
       await client.invalidateQueries({ queryKey: queryKeys.project(projectId) });
     },
     onError: (error) => {
-      setSaveError(error instanceof ApiError ? error.message : "保存失败");
+      setSaveError(error instanceof Error ? error.message : "保存失败");
     },
   });
 
@@ -88,7 +88,7 @@ export function BriefTab({
       onVersionChange(null);
     },
     onError: (error) => {
-      setSaveError(error instanceof ApiError ? error.message : "采用失败");
+      setSaveError(error instanceof Error ? error.message : "采用失败");
     },
   });
 
@@ -97,6 +97,15 @@ export function BriefTab({
     setSavedVersion(null);
     setDraft(cloneBrief(brief ?? emptyBrief()));
     setEditing(true);
+  }
+
+  function saveDraft() {
+    if (!draft) return;
+    try {
+      save.mutate(sanitizeBriefForSave(draft));
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "保存失败");
+    }
   }
 
   if (state.error) {
@@ -121,7 +130,7 @@ export function BriefTab({
         onVersionChange={onVersionChange}
         onEdit={startEdit}
         onCancel={() => { setEditing(false); setSaveError(null); }}
-        onSave={() => draft && save.mutate(sanitizeBriefForSave(draft))}
+        onSave={saveDraft}
         onDraft={() => draftUi.setDialogOpen(true)}
       />
       {saveError && (

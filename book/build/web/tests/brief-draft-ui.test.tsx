@@ -147,7 +147,13 @@ test("问题回答写入 must_include，来源 user；已答折叠只读", () =>
   assert.equal(next.sources.must_include, "user");
   assert.equal(isQuestionAnswered(next, questions[0].question), true);
 
-  const body = sanitizeBriefForSave(next);
+  const complete = {
+    ...next,
+    genre: "悬疑",
+    audience: "成年",
+    theme: "等待",
+  };
+  const body = sanitizeBriefForSave(complete);
   assert.equal(body.sources.must_include, "user");
   assert.ok(body.must_include[0]?.startsWith("希望故事展开到多大体量？："));
 

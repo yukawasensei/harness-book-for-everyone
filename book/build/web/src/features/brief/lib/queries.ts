@@ -1,5 +1,6 @@
 import type { Brief } from "@contracts";
 import { endpoints, queryKeys } from "@/lib/api";
+import { normalizeBrief } from "./normalize-brief";
 
 export type BriefState = {
   current_version: number | null;
@@ -14,7 +15,13 @@ export const briefVersionKey = (projectId: string, version: number) =>
 export function briefQuery(projectId: string) {
   return {
     queryKey: briefQueryKey(projectId),
-    queryFn: ({ signal }: { signal: AbortSignal }) => endpoints.projects.brief.get(projectId, signal),
+    queryFn: async ({ signal }: { signal: AbortSignal }) => {
+      const data = await endpoints.projects.brief.get(projectId, signal);
+      return {
+        ...data,
+        brief: data.brief ? normalizeBrief(data.brief) : null,
+      } satisfies BriefState;
+    },
     enabled: Boolean(projectId),
   };
 }
@@ -23,8 +30,8 @@ export function briefVersionQuery(projectId: string, version: number | null, cur
   const viewingHistory = version != null && current != null && version !== current;
   return {
     queryKey: briefVersionKey(projectId, version ?? 0),
-    queryFn: ({ signal }: { signal: AbortSignal }) =>
-      endpoints.projects.brief.version(projectId, version!, signal),
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
+      normalizeBrief(await endpoints.projects.brief.version(projectId, version!, signal)),
     enabled: Boolean(projectId) && viewingHistory,
   };
 }

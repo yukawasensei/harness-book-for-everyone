@@ -92,8 +92,9 @@
    - 发送与中断按钮在 loading 态保持尺寸完全恒定（基于 Button `loading` 占位居中技术）。
    - 严格保留中文输入法组字防误发（IME composition 判断）、Enter 发送 / Shift+Enter 换行、运行锁与禁用语义。
 4. **折叠动效（Collapsible 原语及业务复用）**：
-   - 高度展开/收起统一做在 `CollapsibleContent` 原语内：`grid-template-rows`（`0fr` ↔ `1fr`）过渡（展开 `duration-moderate`，收起 `duration-moderate-exit`，`ease-fluid`）；业务组件不各写一份。
-   - 不用 height 关键帧：Radix Presence 仅在 `animationName` 变化时挂起卸载，而 Collapsible Content 测量高度时会短暂把 `animationName` 设为 `none`，与 Presence 退场判断竞态，导致收起常被直接 UNMOUNT（满值→0、无中间帧）。grid 过渡不依赖 Presence 退场动画。
+   - 高度展开/收起统一做在 `CollapsibleContent` 原语内：内层 `collapsible-content-panel` 用 `grid-template-rows`（`0fr` ↔ `1fr`）过渡（展开 `duration-moderate`，收起 `duration-moderate-exit`，`ease-fluid`）；业务组件不各写一份。
+   - **过渡不放在 Radix Content 节点**：测高时 Content 会被临时设 `transitionDuration=0s` / `animationName=none`，写在该节点上的过渡会被取消；Content 只做 `forceMount` 容器，由 `data-state` 驱动内层 panel。
+   - 不用 height 关键帧：亦避开 Presence 依据 `animationName` 判断退场时的竞态。
    - **懒挂载**：首次展开前不挂载子内容；展开过一次后 `forceMount` 保持挂载，以便收起过渡仍有内容可动画。
    - **关闭可达性**：关闭且已挂载时设 `inert` + `aria-hidden`；`visibility` 在收起 `duration-moderate-exit` 结束后再 `hidden`，展开时立即 `visible`。
    - 触发行箭头旋转与展开高度节奏协调（`duration-moderate`）；中途反向由 transition 从当前值插值；展开内容不加额外厚框；新 SSE 步骤到来时不重播旧步骤动画。

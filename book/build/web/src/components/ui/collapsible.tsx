@@ -49,9 +49,11 @@ function CollapsibleTrigger({ ...props }: React.ComponentProps<typeof Collapsibl
 
 /**
  * 折叠内容原语：
- * - 高度用 grid-template-rows（0fr ↔ 1fr）过渡，避开 Presence + animationName 竞态
+ * - Content 只做 forceMount 容器（不带 transition）；Radix 测高时会把 Content 上的
+ *   transitionDuration 临时设为 0s，直接写在该节点上的 grid 过渡会被取消
+ * - grid-rows / visibility 过渡在内层 panel，由 Content 的 data-state 经选择器驱动
  * - 首次展开前不挂载子内容；展开过一次后 forceMount，以支持收起过渡
- * - 关闭态：inert + aria-hidden；visibility 在 moderate-exit 结束后再 hidden，展开立即可见
+ * - 关闭态：inert + aria-hidden
  */
 function CollapsibleContent({
   className,
@@ -62,7 +64,6 @@ function CollapsibleContent({
   const ctx = React.useContext(CollapsibleMountContext);
   const open = ctx?.open ?? false;
   const hasOpened = ctx?.hasOpened ?? false;
-  // 外部 forceMount（如业务需要常驻）视为已展开过
   const keepMounted = hasOpened || forceMountProp === true;
   const mountChildren = shouldMountCollapsibleChildren(open, keepMounted);
   const closedA11y = mountChildren && !open;
@@ -70,13 +71,16 @@ function CollapsibleContent({
   return (
     <CollapsiblePrimitive.CollapsibleContent
       data-slot="collapsible-content"
+      className="group/collapsible"
       forceMount={keepMounted ? true : undefined}
       inert={closedA11y ? true : undefined}
       aria-hidden={closedA11y ? true : undefined}
       {...props}
     >
       {mountChildren ? (
-        <div className={cn("min-h-0 overflow-hidden", className)}>{children}</div>
+        <div data-slot="collapsible-content-panel">
+          <div className={cn("min-h-0 overflow-hidden", className)}>{children}</div>
+        </div>
       ) : null}
     </CollapsiblePrimitive.CollapsibleContent>
   );

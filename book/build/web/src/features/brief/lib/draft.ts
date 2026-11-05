@@ -1,4 +1,5 @@
 import type { Brief } from "@contracts";
+import { normalizeBrief } from "./normalize-brief";
 
 export type BriefException = NonNullable<NonNullable<Brief["visual_style"]>["exceptions"]>[number];
 
@@ -24,6 +25,27 @@ export function emptyBrief(): Brief {
 
 export function cloneBrief(brief: Brief): Brief {
   return structuredClone(brief);
+}
+
+const REQUIRED_TEXT: ReadonlyArray<{ key: "genre" | "audience" | "theme"; label: string }> = [
+  { key: "genre", label: "类型" },
+  { key: "audience", label: "受众" },
+  { key: "theme", label: "主题" },
+];
+
+/** 保存前检查必填文本/时长；缺省时抛出中文错误，避免静默崩溃。 */
+export function briefRequiredFieldError(brief: Brief): string | null {
+  const missing = REQUIRED_TEXT
+    .filter(({ key }) => !String(brief[key] ?? "").trim())
+    .map(({ label }) => label);
+  if (
+    brief.target_minutes == null
+    || !Number.isFinite(brief.target_minutes)
+    || brief.target_minutes <= 0
+  ) {
+    missing.push("目标时长");
+  }
+  return missing.length ? `请填写必填字段：${missing.join("、")}` : null;
 }
 
 export function setStringList(brief: Brief, key: "must_include" | "avoid", items: string[]): Brief {
@@ -86,9 +108,9 @@ export function updateException(
   );
 }
 
-/** 提交前去掉空可选字段，避免校验把空串当无效。 */
+/** 提交前去掉空可选字段，避免校验把空串当无效；必填缺失时抛出中文提示。 */
 export function sanitizeBriefForSave(brief: Brief): Brief {
-  const next = cloneBrief(brief);
+  const next = cloneBrief(normalizeBrief(brief));
   if (!next.logline_hint?.trim()) {
     delete next.logline_hint;
     delete next.sources.logline_hint;
@@ -123,6 +145,13 @@ export function sanitizeBriefForSave(brief: Brief): Brief {
       next.visual_style = style;
       next.sources.visual_style = styleSources;
     }
+  }
+
+  const requiredError = briefRequiredFieldError(next);
+  if (requiredError) throw new Error(requiredError);
+
+  for (const key of ["genre", "audience", "theme", "target_minutes", "must_include", "avoid"] as const) {
+    if (next.sources[key] === undefined) next.sources[key] = "user";
   }
   return next;
 }

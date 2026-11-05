@@ -140,17 +140,32 @@ test("Collapsible 懒挂载与关闭态 a11y：inert / aria-hidden / visibility"
   assert.ok(css.includes("animation: none !important;"));
   assert.ok(!css.includes("@keyframes collapsible-down"));
   assert.ok(!css.includes("@keyframes collapsible-up"));
-  assert.ok(css.includes('[data-slot="collapsible-content"]'));
-  assert.ok(css.includes("grid-template-rows"));
+  // transition 在内层 panel，由 Content[data-state] 驱动；不在 Content 节点本身
+  assert.ok(css.includes('[data-slot="collapsible-content-panel"]'));
+  assert.ok(css.includes("transition-property: grid-template-rows, visibility"));
+  assert.ok(
+    css.includes(
+      '[data-slot="collapsible-content"][data-state="closed"] > [data-slot="collapsible-content-panel"]',
+    ),
+  );
+  assert.ok(
+    css.includes(
+      '[data-slot="collapsible-content"][data-state="open"] > [data-slot="collapsible-content-panel"]',
+    ),
+  );
   assert.ok(css.includes("visibility: hidden"));
   assert.ok(css.includes("visibility: visible"));
   assert.ok(css.includes("transition-delay: 0s, var(--duration-moderate-exit)"));
+  // Content 节点选择器不再自带 transition（避免被 Radix 测高清零）
+  assert.ok(!css.match(/\[data-slot="collapsible-content"\]\s*\{[^}]*transition-property/s));
 
   const code = readFileSync(join(here, "../src/components/ui/collapsible.tsx"), "utf8");
   assert.ok(code.includes("forceMount"));
   assert.ok(code.includes("shouldMountCollapsibleChildren"));
   assert.ok(code.includes("inert"));
   assert.ok(code.includes("aria-hidden"));
+  assert.ok(code.includes('data-slot="collapsible-content-panel"'));
+  assert.ok(code.includes("group/collapsible"));
   assert.ok(code.includes("min-h-0"));
   assert.ok(!code.includes("animate-collapsible-down"));
   assert.ok(!code.includes("h-[var(--radix-collapsible-content-height)]"));
@@ -170,7 +185,7 @@ test("Collapsible 懒挂载与关闭态 a11y：inert / aria-hidden / visibility"
   );
   assert.ok(!neverOpenedHtml.includes("初次未展开不应出现"));
 
-  // 展开：可见、无 inert / aria-hidden
+  // 展开：可见、无 inert / aria-hidden；panel 在 Content 内
   const openHtml = renderToStaticMarkup(
     <Collapsible open={true}>
       <CollapsibleContent>
@@ -180,11 +195,17 @@ test("Collapsible 懒挂载与关闭态 a11y：inert / aria-hidden / visibility"
   );
   assert.ok(openHtml.includes("展开详情内容"));
   assert.ok(openHtml.includes('data-slot="collapsible-content"'));
+  assert.ok(openHtml.includes('data-slot="collapsible-content-panel"'));
+  assert.ok(openHtml.includes("group/collapsible"));
   assert.ok(!openHtml.includes(" inert"));
   assert.ok(!openHtml.includes('aria-hidden="true"'));
+  // Content 节点 class 不含 transition；过渡由 CSS 绑在 panel 上
+  const contentOpenTag = openHtml.match(/data-slot="collapsible-content"[^>]*>/)?.[0] ?? "";
+  assert.ok(contentOpenTag.includes("group/collapsible"));
+  assert.ok(!contentOpenTag.includes("transition"));
   assert.ok(!openHtml.includes("h-[var(--radix-collapsible-content-height)]"));
 
-  // 展开再收起：forceMount 模拟 hasOpened，仍在 DOM 且 inert + aria-hidden
+  // 展开再收起：forceMount 模拟 hasOpened，仍在 DOM 且 inert + aria-hidden；panel 仍在
   const reclosedHtml = renderToStaticMarkup(
     <Collapsible open={false}>
       <CollapsibleContent forceMount>
@@ -194,8 +215,11 @@ test("Collapsible 懒挂载与关闭态 a11y：inert / aria-hidden / visibility"
   );
   assert.ok(reclosedHtml.includes("收起后仍挂载"));
   assert.ok(reclosedHtml.includes('data-slot="collapsible-content"'));
+  assert.ok(reclosedHtml.includes('data-slot="collapsible-content-panel"'));
   assert.ok(reclosedHtml.includes("inert"));
   assert.ok(reclosedHtml.includes('aria-hidden="true"'));
+  const contentClosedTag = reclosedHtml.match(/data-slot="collapsible-content"[^>]*>/)?.[0] ?? "";
+  assert.ok(!contentClosedTag.includes("transition"));
 });
 
 test("TabsList 与 ClosableTabsTrigger 提供滑块、hover 轻扫与稳定关闭命中区", () => {

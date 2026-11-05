@@ -1,6 +1,7 @@
 import type { Brief } from "@contracts";
 import type { TimelineItem } from "@server/protocol";
 import { cloneBrief, emptyBrief } from "./draft";
+import { normalizeBrief } from "./normalize-brief";
 
 /** 契约 questions 无字段关联；回答一律写成「问题：答案」追加到 must_include，来源 user。 */
 export function answerLine(question: string, answer: string): string {
@@ -8,7 +9,7 @@ export function answerLine(question: string, answer: string): string {
 }
 
 export function applyQuestionAnswer(brief: Brief | null, question: string, answer: string): Brief {
-  const base = brief ? cloneBrief(brief) : emptyBrief();
+  const base = brief ? cloneBrief(normalizeBrief(brief)) : emptyBrief();
   const prefix = `${question}：`;
   const rest = base.must_include.filter(item => !item.startsWith(prefix));
   return {
