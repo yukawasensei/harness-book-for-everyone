@@ -1,5 +1,5 @@
 import { inputBlock } from "./input-block.js";
-import { BriefSchema, type Brief } from "./brief.js";
+import { BriefSchema, type StoredBrief as Brief } from "./brief.js";
 
 const confirmed = (source: unknown) => source === "user" || source === "accepted";
 export const STYLE_FIELDS = ["medium", "palette", "lighting", "era", "exceptions"] as const;

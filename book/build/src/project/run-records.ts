@@ -63,7 +63,7 @@ export class RunRecords {
       if (entry.type === "session") result.started_at = timestamp(entry.timestamp) ?? result.started_at;
       if (entry.type === "custom") {
         if (["web_run", "stage_run_start", "stage_run_end"].includes(String(entry.customType)) && STAGES.includes(data.stage as Stage)) result.stage = data.stage as Stage;
-        if (data.purpose === "diagnosis") { result.purpose = "diagnosis"; result.target_version = numeric(data.target_version) ?? undefined; }
+        if (data.purpose === "diagnosis" || data.purpose === "brief_draft") { result.purpose = data.purpose; result.target_version = numeric(data.target_version) ?? undefined; }
         if (entry.customType === "web_run") {
           const runId = validId(data.run_id), threadId = validId(data.thread_id);
           if (runId) result.run_id = runId;

@@ -1,6 +1,6 @@
 import { STAGES, type Stage, type Artifacts } from "../contracts/index.js";
 import { DEPENDENCIES, type Workflow } from "../workflow/index.js";
-import type { Brief } from "../contracts/brief.js";
+import type { StoredBrief as Brief } from "../contracts/brief.js";
 import { briefInput } from "../contracts/brief-input.js";
 
 export type Basis = Partial<Record<Stage | "brief" | "direction_set", number>>;

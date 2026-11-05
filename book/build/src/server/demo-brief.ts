@@ -7,6 +7,6 @@ export const DEMO_BRIEF: Brief = {
   visual_style: { medium: "手工纸偶", palette: "低饱和灰蓝与暖黄", lighting: "柔和自然光", era: "当代",
     exceptions: [{ target_id: "P01", rule: "保留真实金属与玻璃质感", reason: "计时器承载时间流逝的触觉记忆" }] },
   sources: { logline_hint: "user", genre: "user", audience: "user", target_minutes: "user",
-    theme: "accepted", must_include: "user", avoid: "user",
+    theme: "suggested", must_include: "user", avoid: "user",
     visual_style: { medium: "user", palette: "accepted", lighting: "user", era: "user", exceptions: "user" } },
 };

@@ -5,7 +5,7 @@ import {
   type Artifacts, type Bible, type Board, type BoardInput, type BoardSceneInput, type BoardShot, type BoardShotInput,
 } from "./index.js";
 import { assembleShotPrompt, validateShotPart } from "./prompts.js";
-import type { Brief } from "./brief.js";
+import type { StoredBrief as Brief } from "./brief.js";
 import { validateBriefTargets } from "./brief-style.js";
 import { briefInput } from "./brief-input.js";
 import { boardShots, validateShotFields } from "./shot-rules.js";

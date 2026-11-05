@@ -98,6 +98,15 @@ export function createLocalServer(options: ServerOptions) {
         if (parts.length === 5) return send(200, validation(() => records.read(id, parts[4])));
       }
       if (parts[3] === "brief") {
+        if (parts.length === 5 && parts[4] === "draft") {
+          if (method === "GET") return send(200, store.briefDrafts.read(id));
+          if (method === "POST") {
+            const input = await body(request);
+            if (Object.keys(input).some(key => key !== "idea") || typeof input.idea !== "string" || !input.idea.trim() || input.idea.length > 8000)
+              throw new HttpError(400, "起草只接受 idea：1–8000 字点子文本");
+            return send(202, await runs.start(id, "story", "", undefined, { briefDraftIdea: input.idea.trim() }));
+          }
+        }
         if (parts.length === 4 && method === "GET") return send(200, validation(() => store.readBrief(id)));
         if (parts.length === 4 && method === "PUT") {
           const input = await body(request); runs.assertIdle(id);

@@ -1,5 +1,5 @@
 import type { Artifacts, Bible, Board, StoredShot, ShotPrompt } from "./index.js";
-import type { Brief } from "./brief.js";
+import type { StoredBrief as Brief } from "./brief.js";
 import { briefStyleLines } from "./brief-style.js";
 
 /** 模板固定；不裁剪、翻译或改写采用设定的原文。 */

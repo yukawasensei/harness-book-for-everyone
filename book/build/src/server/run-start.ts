@@ -8,11 +8,17 @@ import { validation } from "./http.js";
 import { DEFAULT_THREAD_ID } from "../project/threads.js";
 
 export interface RunOptions {
-  confirmed?: boolean; staging?: ResumeChoice; autoAfter?: Stage; threadId?: string; diagnosisVersion?: number;
+  confirmed?: boolean; staging?: ResumeChoice; autoAfter?: Stage; threadId?: string; diagnosisVersion?: number; briefDraftIdea?: string;
 }
 export function validateRun(store: ProjectStore, id: string, stage: Stage, reviseFrom: number | undefined, options: RunOptions) {
   validation(() => {
     store.threads.get(id, options.threadId ?? DEFAULT_THREAD_ID);
+    if (options.briefDraftIdea !== undefined) {
+      if (stage !== "story" || reviseFrom !== undefined || options.staging || options.autoAfter || options.diagnosisVersion !== undefined)
+        throw new Error("简报起草不能同时写稿、诊断、续跑或自动推进");
+      if (typeof options.briefDraftIdea !== "string" || !options.briefDraftIdea.trim() || options.briefDraftIdea.length > 8000) throw new Error("点子需为 1–8000 字文本");
+      return;
+    }
     if (options.diagnosisVersion !== undefined) {
       if (reviseFrom !== undefined || options.staging || options.autoAfter) throw new Error("诊断不能同时写稿、续跑或自动推进");
       new DiagnosisReader(store, id, stage, options.diagnosisVersion);

@@ -1,4 +1,4 @@
-import { validateBrief, type Brief } from "./brief.js";
+import { validateBrief, type StoredBrief as Brief } from "./brief.js";
 import { briefInput } from "./brief-input.js";
 import type { Bible, StoredShot } from "./index.js";
 

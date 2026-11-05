@@ -81,7 +81,7 @@ export class StageRuns {
     const release = this.reserve?.(id, stage);
     let finish!: () => void;
     const run: ActiveRun = {
-      info: { id: randomUUID(), thread_id: threadId, stage, started_at: new Date().toISOString(), abort_requested: false, ...(options.diagnosisVersion === undefined ? {} : { purpose: "diagnosis" as const, target_version: options.diagnosisVersion }) },
+      info: { id: randomUUID(), thread_id: threadId, stage, started_at: new Date().toISOString(), abort_requested: false, ...(options.briefDraftIdea !== undefined ? { purpose: "brief_draft" as const } : options.diagnosisVersion === undefined ? {} : { purpose: "diagnosis" as const, target_version: options.diagnosisVersion }) },
       controller: new AbortController(), done: new Promise<void>(resolve => { finish = resolve; }), finish: () => finish(),
       beforeVersion: this.store.load(id).stages[stage].versions.at(-1) ?? 0,
     };
@@ -102,7 +102,7 @@ export class StageRuns {
     }
     let session: AgentSession;
     try {
-      session = await this.sessionFactory({ root: this.root, store: this.store, projectId: id, stage, reviseFrom, staging: options.staging, diagnosisVersion: options.diagnosisVersion });
+      session = await this.sessionFactory({ root: this.root, store: this.store, projectId: id, stage, reviseFrom, staging: options.staging, diagnosisVersion: options.diagnosisVersion, briefDraftIdea: options.briefDraftIdea });
       session.sessionManager.appendCustomEntry("web_run", { run_id: run.info.id, stage, thread_id: threadId, purpose: run.info.purpose, target_version: run.info.target_version });
     }
     catch (error) {
@@ -141,7 +141,7 @@ export class StageRuns {
           break;
         case "tool_execution_end":
           this.events.publish(id, { type: event.type, toolCallId: event.toolCallId, toolName: event.toolName, result: event.result, isError: event.isError, ...context });
-          if (["write_draft", "finalize_draft"].includes(event.toolName) && !event.isError) this.notify(id, threadId);
+          if (["write_draft", "finalize_draft", "suggest_brief"].includes(event.toolName) && !event.isError) this.notify(id, threadId);
           break;
       }
     });

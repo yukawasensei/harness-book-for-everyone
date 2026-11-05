@@ -1,4 +1,4 @@
-import { defineTool, type AgentSession } from "@earendil-works/pi-coding-agent";
+import { defineTool } from "@earendil-works/pi-coding-agent";
 import { Type } from "@earendil-works/pi-ai";
 import type { Stage } from "../contracts/index.js";
 import { DiagnosisSubmissionSchema, type DiagnosisSubmission } from "../contracts/diagnosis.js";
@@ -48,6 +48,3 @@ export class DiagnosisTask extends DiagnosisReader {
     })];
   }
 }
-const tasks = new WeakMap<AgentSession, DiagnosisTask>();
-export const sessionDiagnosis = (session: AgentSession) => tasks.get(session);
-export const setSessionDiagnosis = (session: AgentSession, task: DiagnosisTask) => tasks.set(session, task);

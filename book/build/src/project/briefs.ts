@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { validateBrief, type Brief } from "../contracts/brief.js";
+import { validateBrief, type StoredBrief as Brief } from "../contracts/brief.js";
 import type { Project } from "./store.js";
 import { versionFile } from "./paths.js";
 

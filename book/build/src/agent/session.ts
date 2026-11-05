@@ -1,4 +1,4 @@
-import { DiagnosisTask, DIAGNOSIS_PROMPT, setSessionDiagnosis } from "./diagnosis.js";
+import { independentTask, setSessionTask } from "./independent-task.js";
 import { decodeToolArgument, type ArgumentStats } from "./tool-input.js";
 import { resolve } from "node:path";
 import { InMemoryCredentialStore, Type } from "@earendil-works/pi-ai";
@@ -112,6 +112,7 @@ export interface StageSessionOptions {
   stage: Stage;
   reviseFrom?: number;
   diagnosisVersion?: number;
+  briefDraftIdea?: string;
   staging?: "resume" | "restart";
   /** 测试用包内已配置模型描述，再替换 streamFunction；不请求真实模型。 */
   model?: { provider: string; id: string };
@@ -120,9 +121,9 @@ export interface StageSessionOptions {
 export async function createStageSession(options: StageSessionOptions) {
   const { root, store, projectId, stage } = options;
   parseStage(stage);
-  const diagnosis = options.diagnosisVersion === undefined ? null : new DiagnosisTask(store, projectId, stage, options.diagnosisVersion);
-  if (!diagnosis) assertRunnable(store.load(projectId).stages, stage);
-  const prompt = diagnosis ? DIAGNOSIS_PROMPT : stagePrompt(stage);
+  const task = independentTask(options);
+  if (!task) assertRunnable(store.load(projectId).stages, stage);
+  const prompt = task?.systemPrompt ?? stagePrompt(stage);
   const selected = options.model ?? configuredModel(root);
   const agentDir = resolve(root, "pi-agent");
   const modelRuntime = await ModelRuntime.create({
@@ -148,7 +149,7 @@ export async function createStageSession(options: StageSessionOptions) {
   await resourceLoader.reload();
   const draft: ScriptDraft | BoardDraft = stage === "board" ? new BoardDraft(store, projectId) : new ScriptDraft(store, projectId);
   const stats: ArgumentStats = { coerced_args: 0 };
-  const tools = diagnosis ? diagnosis.tools() : createStageTools(store, projectId, stage, draft, stats);
+  const tools = task ? task.tools() : createStageTools(store, projectId, stage, draft, stats);
   const { session } = await createAgentSession({
     cwd: root, agentDir, model, modelRuntime, settingsManager, resourceLoader,
     thinkingLevel: "off", noTools: "all",
@@ -156,7 +157,7 @@ export async function createStageSession(options: StageSessionOptions) {
     sessionManager: SessionManager.create(root, store.sessionDir(projectId)),
   });
   argumentStats.set(session, stats);
-  if (diagnosis) setSessionDiagnosis(session, diagnosis);
+  if (task) setSessionTask(session, task);
   else if (stage === "script" || stage === "board") sceneDrafts.set(session, draft);
   return session;
 }

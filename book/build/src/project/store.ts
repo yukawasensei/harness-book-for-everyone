@@ -1,6 +1,7 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { ProjectDiagnoses, type DiagnosisOutcome } from "./diagnoses.js";
-import type { Brief } from "../contracts/brief.js";
+import { ProjectBriefDrafts } from "./brief-drafts.js";
+import type { StoredBrief as Brief } from "../contracts/brief.js";
 import { validateBoard } from "../contracts/board.js";
 import { parseStage, validateArtifact, validateBibleCoverage, type Artifacts, type Stage, type VersionMetadata } from "../contracts/index.js";
 import { boardShots, validateShotFields } from "../contracts/shot-rules.js";
@@ -30,6 +31,7 @@ export interface Project {
 
 /** 单进程本地存储；支持业务暂存与残留运行恢复，不提供跨文件事务；hosted 实例固定一个租户。 */
 export class ProjectStore extends ProjectFiles {
+  readonly briefDrafts = new ProjectBriefDrafts(this, (id, ...parts) => this.path(id, ...parts));
   private readonly diagnoses = new ProjectDiagnoses(this, (id, ...parts) => this.path(id, ...parts));
   readDiagnoses(id: string, stage: Stage, version: number) { return this.diagnoses.read(id, stage, version); }
   saveDiagnosis(id: string, stage: Stage, version: number, value: DiagnosisOutcome) { return this.diagnoses.save(id, stage, version, value); }

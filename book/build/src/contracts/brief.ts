@@ -34,10 +34,22 @@ export const BriefSchema = Type.Object({
   }, closed),
 }, closed);
 export type Brief = Static<typeof BriefSchema>;
+export const BriefFieldsSchema = Type.Partial(Type.Omit(BriefSchema, ["sources"]));
+const suggestedSources = Type.Object(Object.fromEntries(Object.keys(BriefSchema.properties.sources.properties)
+  .map(key => [key, Type.Optional(key === "visual_style"
+    ? Type.Object(Object.fromEntries(Object.keys(BriefSchema.properties.sources.properties.visual_style.properties)
+      .map(field => [field, Type.Optional(Type.Literal("suggested"))])), closed)
+    : Type.Literal("suggested"))])), closed);
+export const SuggestedBriefSchema = Type.Object({ ...BriefFieldsSchema.properties, sources: suggestedSources }, closed);
+export type StoredBrief = Brief | (Static<typeof BriefFieldsSchema> & {
+  sources: Partial<Record<Exclude<keyof Brief, "sources" | "visual_style">, "suggested">> & {
+    visual_style?: Partial<Record<keyof NonNullable<Brief["visual_style"]>, "suggested">>;
+  };
+});
 
 /** 不补默认来源、不采信模型自查；错误全部以中文报告。 */
-export function validateBrief(value: unknown): asserts value is Brief {
-  const errors = Value.Errors(BriefSchema, value);
+export function validateBrief(value: unknown): asserts value is StoredBrief {
+  const errors = Value.Check(SuggestedBriefSchema, value) ? [] : Value.Errors(BriefSchema, value);
   if (errors.length) {
     const paths = errors.map(e => e.instancePath || "/");
     if (value && typeof value === "object" && "target_minutes" in value
@@ -49,7 +61,7 @@ export function validateBrief(value: unknown): asserts value is Brief {
       : "请检查必填字段、文本长度、目标时长及未知字段";
     throw new Error(`项目简报不合规：${label}（${paths.join("、")}）`);
   }
-  const brief = value as Brief;
+  const brief = value as StoredBrief;
   const match = (values: object, sources: object) => {
     const keys = new Set([...Object.keys(values), ...Object.keys(sources)]);
     for (const key of keys) if (!Object.hasOwn(values, key) || !Object.hasOwn(sources, key))
