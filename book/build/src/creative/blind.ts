@@ -36,25 +36,40 @@ export function ratingsTemplate(pairs: PairKey[]) {
     cases: pairs.map(p => ({ id: p.id, genre: p.genre, attempt: p.attempt, A: stages(), B: stages(), preference: null, reason: '', constraints: { A: null, B: null, reason: '' } })) };
 }
 export function writeBlindPackage(dir: string, pairs: PairInput[], seed: string): BlindKey {
-  const blind = join(dir, 'blind'); mkdirSync(blind, { recursive: true });
-  const models = pairs.flatMap(p => p.records.flatMap(r => [r.model, ...r.calls.map(c => c.model)]));
   const key: BlindKey = { protocol: 'creative-paired-v1', seed, pairs: [] };
+  const byPath = new Map<string, CreativeRecord>();
   for (const pair of pairs) {
     if (pair.records.length !== 2 || new Set(pair.records.map(r => r.arm)).size !== 2) throw new Error('盲评须恰好两个不同组');
     const records = [...pair.records].sort((a, b) => a.arm.localeCompare(b.arm));
     const swap = createHash('sha256').update(`${seed}:${pair.id}`).digest()[0] % 2;
     const order = swap ? records.reverse() : records;
-    const links = order.map((r, index) => {
-      const text = anonymousText(renderCreative(r), models);
-      if (scanLeaks(text, models).length) throw new Error('匿名包泄露扫描失败');
-      writeFileSync(join(blind, `${pair.id}-${index === 0 ? 'A' : 'B'}.md`), scrubSecrets(text));
-      return { arm: r.arm, record: `records/${pair.id}-${r.arm}.json` };
+    const links = order.map(r => {
+      const record = `records/${pair.id}-${r.arm}.json`;
+      byPath.set(record, r);
+      return { arm: r.arm, record };
     });
     key.pairs.push({ id: pair.id, genre: pair.genre, attempt: pair.attempt, A: links[0], B: links[1] });
+  }
+  writeMappedBlind(join(dir, 'blind'), key, path => byPath.get(path)!);
+  writeFileSync(join(dir, 'key.json'), JSON.stringify(key, null, 2) + '\n', { mode: 0o600 });
+  return key;
+}
+
+/** 初次封包和重渲染共用同一写入路径；已有映射只由程序消费。 */
+export function writeMappedBlind(blind: string, key: BlindKey, readRecord: (path: string) => CreativeRecord) {
+  mkdirSync(blind, { recursive: true });
+  const pairs = key.pairs.map(pair => ({ pair, A: readRecord(pair.A.record), B: readRecord(pair.B.record) }));
+  const models = pairs.flatMap(p => [p.A, p.B].flatMap(r => [r.model, ...r.calls.map(c => c.model)]));
+  for (const { pair, A, B } of pairs) {
+    if (!/^[\w-]+$/.test(pair.id)) throw new Error('案例编号不合法');
+    for (const [side, record] of [['A', A], ['B', B]] as const) {
+      const text = scrubSecrets(anonymousText(renderCreative(record), models));
+      if (scanLeaks(text, models).length) throw new Error('匿名包泄露扫描失败');
+      writeFileSync(join(blind, `${pair.id}-${side}.md`), text);
+    }
   }
   const template = JSON.stringify(ratingsTemplate(key.pairs), null, 2) + '\n';
   if (scanLeaks(template, models).length) throw new Error('评分模板泄露扫描失败');
   writeFileSync(join(blind, 'ratings.template.json'), template);
-  writeFileSync(join(dir, 'key.json'), JSON.stringify(key, null, 2) + '\n', { mode: 0o600 });
-  return key;
+  return models;
 }

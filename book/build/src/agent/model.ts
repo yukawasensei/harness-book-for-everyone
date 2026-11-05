@@ -1,12 +1,20 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import type { Api, Model } from "@earendil-works/pi-ai";
 
 export const DEFAULT_MODEL = "ollama/qwen3.8:27b";
+
+/** 已确认 Ollama 兼容端点只把 max_tokens 映射到 num_predict；不改变调用预算。 */
+export function withModelCompatibility<T extends Model<Api>>(model: T): T {
+  if (model.provider !== "ollama" || model.api !== "openai-completions") return model;
+  return { ...model, compat: { ...model.compat, maxTokensField: "max_tokens" } };
+}
 
 /** 仅由 run 调用；new/status/adopt 不依赖模型、网络或密钥。 */
 export function configuredModel(root: string): { provider: string; id: string } {
   try { process.loadEnvFile(resolve(root, ".env")); }
   catch (error) {
+    // eslint-disable-next-line preserve-caught-error -- .env 解析错误可能含凭据，保留安全消息而不暴露 cause。
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw new Error("无法加载本包 .env，请检查格式与权限");
   }
   const full = process.env.MODEL_ID ?? DEFAULT_MODEL;

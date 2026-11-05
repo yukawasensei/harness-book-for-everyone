@@ -9,7 +9,7 @@ import {
 import { parseStage, schemas, SceneSchema, BoardSceneInputSchema, type Stage } from "../contracts/index.js";
 import { ProjectStore } from "../project/store.js";
 import { assertRunnable, DEPENDENCIES } from "../workflow/index.js";
-import { configuredModel } from "./model.js";
+import { configuredModel, withModelCompatibility } from "./model.js";
 import { stagePrompt } from "./prompts.js";
 import { ScriptDraft } from "./script-draft.js";
 import { DirectionSetSchema } from "../contracts/directions.js";
@@ -131,8 +131,9 @@ export async function createStageSession(options: StageSessionOptions) {
     modelsStorePath: resolve(agentDir, "models-store.json"),
     refreshOnCreate: false,
   });
-  const model = modelRuntime.getModel(selected.provider, selected.id);
-  if (!model) throw new Error("模型未在本包 pi-agent/models.json 配置");
+  const configured = modelRuntime.getModel(selected.provider, selected.id);
+  if (!configured) throw new Error("模型未在本包 pi-agent/models.json 配置");
+  const model = withModelCompatibility(configured);
   const settingsManager = SettingsManager.inMemory({ compaction: { enabled: false } });
   const replacePrompt: ExtensionFactory = pi => {
     pi.on("before_agent_start", async () => ({ systemPrompt: prompt }));
