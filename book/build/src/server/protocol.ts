@@ -12,7 +12,7 @@ export type NoticeKind = "quota" | "stale" | "error" | "interrupted" | "info";
 export type TimelineItem = TimelineBase & (
   | { kind: "user_message"; text: string }
   | { kind: "assistant_note"; text: string; notice_kind?: NoticeKind; direction_set?: number | null }
-  | { kind: "run"; run_id: string; stage: Stage; revise_from?: number; status: "running" | "done" | "failed" | "interrupted"; stop_reason?: string; version?: number; transcript?: TranscriptItem[] }
+  | { kind: "run"; purpose?: "diagnosis"; target_version?: number; run_id: string; stage: Stage; revise_from?: number; status: "running" | "done" | "failed" | "interrupted"; stop_reason?: string; version?: number; transcript?: TranscriptItem[] }
   | { kind: "review_request"; stage: Stage; version: number }
   | { kind: "review_decision"; stage: Stage; version: number; decision: "adopted" | "discarded" | "changes_requested"; note?: string }
 );
@@ -21,6 +21,8 @@ export type { ThreadSummary } from "../project/threads.js";
 export interface ThreadsResponse { threads: import("../project/threads.js").ThreadSummary[]; default_thread_id: string }
 /** id 是 sessions 文件名去掉 .jsonl；run_id 是可选的网页运行 ID，不能互换。 */
 export interface RunRecordSummary {
+  purpose?: "diagnosis";
+  target_version?: number;
   id: string;
   run_id?: string;
   thread_id?: string;
@@ -52,6 +54,8 @@ export type MessageAction = "revise" | "run" | "none";
 export interface MessageResponse { action: MessageAction; item: TimelineItem; run?: RunInfo }
 
 export interface RunInfo {
+  purpose?: "diagnosis";
+  target_version?: number;
   thread_id?: string;
   id: string;
   stage: Stage;

@@ -10,6 +10,15 @@ export function completeRun(store: ProjectStore, timeline: ProjectTimeline, even
   id: string, run: RunResult, beforeVersion: number, reviseFrom: number | undefined,
   notifyOthers: (text: string, kind: NoticeKind) => void) {
   const threadId = run.thread_id ?? DEFAULT_THREAD_ID;
+  if (run.purpose === "diagnosis") {
+    const ok = run.stop_reason === "diagnosis_submitted";
+    const interrupted = ["aborted", "interrupted"].includes(run.stop_reason);
+    timeline.updateRun(id, run.id, { status: ok ? "done" : interrupted ? "interrupted" : "failed", stop_reason: run.stop_reason }, threadId);
+    const text = ok ? `${stageNames[run.stage]} v${run.target_version} 的诊断已完成，仅参考；可选择问题后返工。` : `诊断${interrupted ? "已中断" : "失败"}，请检查运行记录。`;
+    timeline.add(id, { kind: "assistant_note", notice_kind: ok ? "info" : interrupted ? "interrupted" : "error", text }, threadId);
+    events.publish(id, { type: "run_ended", run, thread_id: threadId });
+    notifyOthers(text, ok ? "info" : "error"); return;
+  }
   const versions = store.load(id).stages[run.stage].versions.filter(v => v > beforeVersion);
   if (reviseFrom !== undefined && (run.stage === "story" || run.stage === "bible")) {
     for (const version of versions) store.saveVersionMetadata(id, run.stage, version, {

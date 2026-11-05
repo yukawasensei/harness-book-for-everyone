@@ -5,6 +5,7 @@ import { briefInput } from "../contracts/brief-input.js";
 
 export type Basis = Partial<Record<Stage | "brief" | "direction_set", number>>;
 export interface Source {
+  diagnosis?: import("../workflow/index.js").DiagnosisSource;
   based_on: Basis;
   selected_option_id?: string;
   skipped?: true;

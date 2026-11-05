@@ -19,7 +19,7 @@ function inferLegacyNoticeKind(text: string): NoticeKind {
 const labels: Record<string, string> = {
   read_upstream: "读取上游产物", write_draft: "提交草稿", write_scene: "提交单场剧本",
   remove_scene: "删除场次", write_scene_shots: "提交单场分镜", remove_scene_shots: "删除单场分镜",
-  finalize_draft: "汇总草稿", propose_directions: "提出故事方向",
+  read_version: "读取被评版本", submit_diagnosis: "提交诊断（仅参考）", finalize_draft: "汇总草稿", propose_directions: "提出故事方向",
 };
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};

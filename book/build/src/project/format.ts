@@ -14,6 +14,7 @@ export class ProjectFormatUnsupported extends Error {
 
 const version = Type.Integer({ minimum: 1 });
 const review = Type.Object({
+  diagnosis_source: Type.Optional(Type.Object({ diagnosis_id: Type.String({ minLength: 1 }), version, issue_ids: Type.Array(Type.String({ pattern: "^I(0[1-9]|1[0-2])$" }), { minItems: 1, maxItems: 12, uniqueItems: true }) }, { additionalProperties: false })),
   status: Type.Union((["pending", "adopted", "discarded", "changes_requested"] as const).map(s => Type.Literal(s))),
   note: Type.Optional(Type.String()), at: Type.Optional(Type.String()),
 }, { additionalProperties: false });

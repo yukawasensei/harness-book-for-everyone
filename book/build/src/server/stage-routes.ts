@@ -19,6 +19,15 @@ export async function routeStage(route: StageRoute): Promise<boolean> {
   if (parts.length < 6 || parts[3] !== "stages") return false;
   const send = (status: number, data: unknown) => { respond(status, data); return true; };
   const stage = validation(() => parseStage(parts[4]));
+  if (parts.length === 8 && parts[5] === "versions" && parts[7] === "diagnosis") {
+    if (!/^[1-9][0-9]*$/.test(parts[6]) || !Number.isSafeInteger(Number(parts[6]))) throw new HttpError(400, "版本号必须为正整数");
+    const version = Number(parts[6]);
+    if (method === "GET") return send(200, validation(() => store.readDiagnoses(id, stage, version)));
+    if (method === "POST") {
+      const input = await body(request);
+      return send(202, await runs.start(id, stage, "", undefined, { diagnosisVersion: version, threadId: threadFor(input.thread_id) }));
+    }
+  }
   if (stage === "story" && parts[5] === "directions") {
     if (parts.length === 6 && method === "GET") return send(200, store.readDirections(id));
     if (parts.length === 7 && parts[6] === "select" && method === "POST") {
@@ -70,9 +79,9 @@ export async function routeStage(route: StageRoute): Promise<boolean> {
     if (typeof input.version !== "number" || !Number.isSafeInteger(input.version) || input.version < 1) {
       throw new HttpError(400, "版本号必须为正整数");
     }
-    const note = input.note;
+    let note = input.note;
     if (note !== undefined && (typeof note !== "string" || note.length > 8000)) throw new HttpError(400, "审阅意见需为最多 8000 字文本");
-    if (parts[5] === "request-changes" && (typeof note !== "string" || !note.trim())) throw new HttpError(400, "修改意见不能为空");
+    if (parts[5] === "request-changes" && input.diagnosis_issue_ids === undefined && (typeof note !== "string" || !note.trim())) throw new HttpError(400, "修改意见不能为空");
     const previous = store.load(id).stages[stage];
     const firstAdoption = previous.adopted_version === null;
     const wasAdopted = previous.adopted_version === input.version && previous.status === "adopted";
@@ -84,7 +93,10 @@ export async function routeStage(route: StageRoute): Promise<boolean> {
       const version = input.version as number;
       if (parts[5] === "adopt") store.adopt(id, stage, version, input.confirmed === true);
       else if (parts[5] === "discard") store.discard(id, stage, version, note as string | undefined);
-      else store.requestChanges(id, stage, version, note as string);
+      else {
+        const reviewed = store.requestChanges(id, stage, version, note as string | undefined, input.diagnosis_issue_ids, input.diagnosis_id);
+        note = reviewed.stages[stage].reviews?.[version]?.note;
+      }
     });
     if (parts[5] !== "adopt" || !wasAdopted) runs.timeline.add(id, {
       kind: "review_decision", stage, version: input.version as number,

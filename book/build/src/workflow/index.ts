@@ -2,7 +2,8 @@ import { STAGES, type Stage } from "../contracts/index.js";
 
 export type StageStatus = "locked" | "ready" | "pending_review" | "adopted" | "stale";
 export type ReviewStatus = "pending" | "adopted" | "discarded" | "changes_requested";
-export interface VersionReview { status: ReviewStatus; note?: string; at?: string }
+export interface DiagnosisSource { diagnosis_id: string; version: number; issue_ids: string[] }
+export interface VersionReview { diagnosis_source?: DiagnosisSource; status: ReviewStatus; note?: string; at?: string }
 export interface StageState {
   status: StageStatus;
   versions: number[];

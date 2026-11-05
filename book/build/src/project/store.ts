@@ -1,4 +1,5 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { ProjectDiagnoses, type DiagnosisOutcome } from "./diagnoses.js";
 import type { Brief } from "../contracts/brief.js";
 import { validateBoard } from "../contracts/board.js";
 import { parseStage, validateArtifact, validateBibleCoverage, type Artifacts, type Stage, type VersionMetadata } from "../contracts/index.js";
@@ -28,6 +29,9 @@ export interface Project {
 
 /** 单进程本地存储；支持业务暂存与残留运行恢复，不提供跨文件事务；hosted 实例固定一个租户。 */
 export class ProjectStore extends ProjectFiles {
+  private readonly diagnoses = new ProjectDiagnoses(this, (id, ...parts) => this.path(id, ...parts));
+  readDiagnoses(id: string, stage: Stage, version: number) { return this.diagnoses.read(id, stage, version); }
+  saveDiagnosis(id: string, stage: Stage, version: number, value: DiagnosisOutcome) { return this.diagnoses.save(id, stage, version, value); }
   private readonly records = new ProjectRecords(this, (id, ...parts) => this.path(id, ...parts), project => this.save(project));
   private readonly sources = new ProjectSources(this);
   private readonly briefs = new ProjectBriefs({ load: id => this.load(id), save: (project, brief) => { this.refresh(project, "brief", brief); this.save(project); }, path: (id, ...parts) => this.path(id, ...parts) });
@@ -128,14 +132,16 @@ export class ProjectStore extends ProjectFiles {
     return this.review(id, stage, version, "discarded", note);
   }
 
-  requestChanges(id: string, stage: Stage, version: number, note: string): Project {
-    return this.review(id, stage, version, "changes_requested", note);
+  requestChanges(id: string, stage: Stage, version: number, note?: string, issueIds?: unknown, diagnosisId?: unknown): Project {
+    const selection = issueIds === undefined ? null : this.diagnoses.revision(id, stage, version, issueIds, diagnosisId);
+    return this.review(id, stage, version, "changes_requested", [note, selection?.note].filter(Boolean).join("\n\n"), selection ? { diagnosis_id: selection.diagnosis_id, version, issue_ids: selection.issue_ids } : undefined);
   }
 
-  private review(id: string, stage: Stage, version: number, status: "discarded" | "changes_requested", note?: string): Project {
+  private review(id: string, stage: Stage, version: number, status: "discarded" | "changes_requested", note?: string, diagnosisSource?: import("../workflow/index.js").DiagnosisSource): Project {
     parseStage(stage);
     const project = this.load(id);
     reviewDraft(project.stages, stage, version, status, note);
+    if (diagnosisSource) project.stages[stage].reviews![version].diagnosis_source = diagnosisSource;
     if (stage === "board") this.refresh(project, stage);
     this.save(project);
     this.audit(project, stage, version);
@@ -143,9 +149,9 @@ export class ProjectStore extends ProjectFiles {
   }
 
   private audit(project: Project, stage: Stage, version: number): void {
-    const { status, at, note } = reviewOf(project.stages[stage], version);
+    const { status, at, note, diagnosis_source } = reviewOf(project.stages[stage], version);
     appendFileSync(this.path(project.id, "audit.jsonl"),
-      `${JSON.stringify({ actor: this.userId ?? "local", action: status, at, stage, version, ...(note === undefined ? {} : { note }) })}\n`, { mode: 0o600 });
+      `${JSON.stringify({ actor: this.userId ?? "local", action: status, at, stage, version, ...(diagnosis_source ? { diagnosis_source } : {}), ...(note === undefined ? {} : { note }) })}\n`, { mode: 0o600 });
   }
 
   confirmValid(id: string, stage: Stage, reason: string, confirmed = false) {
@@ -166,6 +172,7 @@ export class ProjectStore extends ProjectFiles {
     return project;
   }
 
+  saveDiagnosisSource(id: string, stage: Stage, version: number, from: number) { this.records.saveDiagnosisSource(id, stage, version, from); }
   saveVersionMetadata(id: string, stage: Stage, version: number, metadata: VersionMetadata) { this.records.saveVersionMetadata(id, stage, version, metadata); }
   revisionContext(id: string, stage: Stage, version: number) { return this.sources.revisionContext(id, stage, version); }
   bibleImpact(id: string, version?: number) { return this.sources.bibleImpact(id, version); }

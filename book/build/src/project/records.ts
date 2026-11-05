@@ -21,6 +21,12 @@ export class ProjectRecords {
     this.save(project);
   }
 
+  saveDiagnosisSource(id: string, stage: Stage, version: number, from: number) {
+    const project = this.store.load(id), source = project.provenance?.[stage]?.[version];
+    const diagnosis = reviewOf(project.stages[stage], from).diagnosis_source;
+    if (source && diagnosis) { source.diagnosis = structuredClone(diagnosis); this.save(project); }
+  }
+
   readStaging(id: string, stage: Stage) {
     parseStage(stage); return readOptional<Checkpoint>(this.path(id, "staging", `${stage}.json`));
   }

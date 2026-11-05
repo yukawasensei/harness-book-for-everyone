@@ -1,3 +1,4 @@
+import { createDemoDiagnosisSession } from "./demo-diagnosis.js";
 import { boardInput } from "../contracts/board.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -9,6 +10,7 @@ import { DEMO_BRIEF } from "./demo-brief.js";
 
 /** 显式离线演示；真实 SDK、业务工具与存储照常工作，不调用模型供应商。 */
 export async function createDemoSession(options: StageSessionOptions) {
+  if (options.diagnosisVersion !== undefined) return createDemoDiagnosisSession(options);
   if (options.stage === "story" && !options.store.load(options.projectId).brief)
     options.store.saveBrief(options.projectId, DEMO_BRIEF);
   const artifact = JSON.parse(readFileSync(resolve(options.root, `examples/sample-project/${options.stage}.json`), "utf8"));

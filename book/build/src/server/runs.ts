@@ -1,3 +1,4 @@
+import { validateRun, type RunOptions } from "./run-start.js";
 import { projectDetail } from "./run-detail.js";
 import { routeMessage, stageNames, startFailureKind, pendingVersion } from "./run-routing.js";
 import { completeRun } from "./run-completion.js";
@@ -8,13 +9,10 @@ import { STAGES, type Stage } from "../contracts/index.js";
 import type { ProjectStore } from "../project/store.js";
 import { createStageSession, type StageSessionOptions } from "../agent/session.js";
 import { runStage } from "../agent/run.js";
-import { stagePrompt } from "../agent/prompts.js";
 import { scrubSecrets } from "../agent/model.js";
-import { assertRunnable } from "../workflow/index.js";
 import type { ProjectEvents } from "./events.js";
-import { HttpError, validation } from "./http.js";
+import { HttpError } from "./http.js";
 import type { MessageResponse, NoticeKind, ProjectDetail, RunInfo, RunResult, RunOutcome } from "./protocol.js";
-import type { ResumeChoice } from "../project/checkpoints.js";
 import { ProjectTimeline } from "./timeline.js";
 
 type ReleaseRun = (result?: RunOutcome) => void;
@@ -74,24 +72,16 @@ export class StageRuns {
     }
   }
 
-  async start(id: string, stage: Stage, instructions: string, reviseFrom?: number, options: { confirmed?: boolean; staging?: ResumeChoice; autoAfter?: Stage; threadId?: string } = {}): Promise<RunInfo> {
+  async start(id: string, stage: Stage, instructions: string, reviseFrom?: number, options: RunOptions = {}): Promise<RunInfo> {
     if (this.closing) throw new HttpError(503, "服务正在关闭");
     this.assertIdle(id);
     const threadId = options.threadId ?? DEFAULT_THREAD_ID;
-    validation(() => {
-      this.store.threads.get(id, threadId);
-      assertRunnable(this.store.load(id).stages, stage); stagePrompt(stage);
-      if (this.store.load(id).stages[stage].adopted_version !== null && !options.confirmed) throw new Error("已采用阶段再次运行需要二次确认");
-      const saved = ["script", "board"].includes(stage) ? this.store.readStaging(id, stage) : null;
-      if (saved?.snapshot.finalized_version === null && !options.staging) throw new Error("存在暂存，请选择从暂存继续或重新开始");
-      if (options.staging === "resume") this.store.assertStagingCurrent(id, stage, reviseFrom);
-      if (reviseFrom !== undefined) this.store.revisionContext(id, stage, reviseFrom);
-    });
+    validateRun(this.store, id, stage, reviseFrom, options);
     this.timeline.prepare(id);
     const release = this.reserve?.(id, stage);
     let finish!: () => void;
     const run: ActiveRun = {
-      info: { id: randomUUID(), thread_id: threadId, stage, started_at: new Date().toISOString(), abort_requested: false },
+      info: { id: randomUUID(), thread_id: threadId, stage, started_at: new Date().toISOString(), abort_requested: false, ...(options.diagnosisVersion === undefined ? {} : { purpose: "diagnosis" as const, target_version: options.diagnosisVersion }) },
       controller: new AbortController(), done: new Promise<void>(resolve => { finish = resolve; }), finish: () => finish(),
       beforeVersion: this.store.load(id).stages[stage].versions.at(-1) ?? 0,
     };
@@ -103,7 +93,7 @@ export class StageRuns {
         this.timeline.add(id, { kind: "assistant_note", notice_kind: "info", text: `${stageNames[options.autoAfter]}已采用，开始写${stageNames[stage]}` }, threadId);
         this.store.auditAction(id, "auto_started", { stage, run_id: run.info.id, after: options.autoAfter });
       }
-      this.timeline.add(id, { kind: "run", run_id: run.info.id, stage, status: "running", ...(reviseFrom === undefined ? {} : { revise_from: reviseFrom }) }, threadId);
+      this.timeline.add(id, { kind: "run", run_id: run.info.id, stage, status: "running", ...(run.info.purpose ? { purpose: run.info.purpose, target_version: run.info.target_version } : {}), ...(reviseFrom === undefined ? {} : { revise_from: reviseFrom }) }, threadId);
     } catch (error) {
       const locked = this.active.delete(id);
       try { release?.(); if (locked) this.store.finishRunLock(id); }
@@ -112,13 +102,17 @@ export class StageRuns {
     }
     let session: AgentSession;
     try {
-      session = await this.sessionFactory({ root: this.root, store: this.store, projectId: id, stage, reviseFrom, staging: options.staging });
-      session.sessionManager.appendCustomEntry("web_run", { run_id: run.info.id, stage, thread_id: threadId });
+      session = await this.sessionFactory({ root: this.root, store: this.store, projectId: id, stage, reviseFrom, staging: options.staging, diagnosisVersion: options.diagnosisVersion });
+      session.sessionManager.appendCustomEntry("web_run", { run_id: run.info.id, stage, thread_id: threadId, purpose: run.info.purpose, target_version: run.info.target_version });
     }
     catch (error) {
       this.active.delete(id);
       try { release?.(); this.store.finishRunLock(id); }
       finally { run.finish(); }
+      const errors = [error instanceof Error && !("code" in error) ? scrubSecrets(error.message) : "会话初始化失败"];
+      if (options.diagnosisVersion !== undefined) this.store.saveDiagnosis(id, stage, options.diagnosisVersion, {
+        model: null, read_scope: [], duration_ms: Date.now() - Date.parse(run.info.started_at), stop_reason: "runtime_error", errors, diagnosis: null,
+      });
       this.last.set(id, { ...run.info, stop_reason: "runtime_error", errors: ["会话初始化失败"] });
       this.timeline.updateRun(id, run.info.id, { status: "failed", stop_reason: "runtime_error" }, threadId);
       this.timeline.add(id, { kind: "assistant_note", notice_kind: "error", text: `${stageNames[stage]}运行失败，已停下：会话初始化失败，请检查模型配置或服务端记录。` }, threadId);
@@ -164,7 +158,7 @@ export class StageRuns {
     return run.info;
   }
 
-  private async execute(id: string, session: AgentSession, run: ActiveRun, instructions: string, unsubscribe: () => void, reviseFrom?: number, options: { confirmed?: boolean; staging?: ResumeChoice } = {}, release?: ReleaseRun) {
+  private async execute(id: string, session: AgentSession, run: ActiveRun, instructions: string, unsubscribe: () => void, reviseFrom?: number, options: RunOptions = {}, release?: ReleaseRun) {
     const threadId = run.info.thread_id ?? DEFAULT_THREAD_ID;
     let result: RunOutcome;
     try { result = await runStage(session, this.store, id, run.info.stage, instructions, run.controller.signal, reviseFrom, options); }
