@@ -57,11 +57,11 @@ export function BoardToolbar({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-model shrink-0" aria-hidden="true" />
-          <span className="text-model font-medium">蓝色：镜头描写（AI 编写）</span>
+          <span className="text-model font-medium">蓝＝AI 写的</span>
         </span>
         <span className="flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-injected shrink-0" aria-hidden="true" />
-          <span className="text-injected font-medium">绿色：角色与场景外观（设定集原样带入）</span>
+          <span className="text-injected font-medium">绿＝设定集原样带入</span>
         </span>
       </div>
 

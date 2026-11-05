@@ -17,8 +17,8 @@ export function RunRecordView({ record, summary }: { record: RunRecordResponse; 
     ["开始时间", formatLocalDateTime(model.startedAt)],
     ["耗时", model.durationMs === null ? "暂无记录" : `${(model.durationMs / 1000).toFixed(1)} 秒`],
     ["轮数", model.turns ?? "暂无记录"],
-    ["词元用量", model.tokens === null ? "暂无记录" : `${model.tokens} 个词元`],
-    ["输入词元", model.input ?? "暂无记录"], ["输出词元", model.output ?? "暂无记录"],
+    ["token 用量", model.tokens === null ? "暂无记录" : `${model.tokens} 个 token`],
+    ["输入 token", model.input ?? "暂无记录"], ["输出 token", model.output ?? "暂无记录"],
   ];
   return (
     <ScrollArea className="h-full">

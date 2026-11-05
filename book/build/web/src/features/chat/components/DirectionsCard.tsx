@@ -1,15 +1,24 @@
 import { useEffect, useState } from "react";
-import { Compass } from "lucide-react";
+import { ChevronDown, Compass } from "lucide-react";
 import type { DirectionSelection } from "../../../../../src/contracts/directions.js";
 import type { DirectionDecision } from "../../../../../src/project/directions.js";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { endpoints } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { DirectionOptionItem, type DirectionOption } from "./DirectionOptionItem";
 import { buildDirectionSelection, getDirectionStatus } from "../lib/direction-status";
+
+function decisionSummary(selection: DirectionDecision, options?: DirectionOption[]): string {
+  if (selection.skipped) return "已跳过方向选择";
+  const id = selection.selected_option_id;
+  if (!id) return "已选方向";
+  const title = options?.find(o => o.option_id === id)?.title;
+  return title ? `已选方向：${id} ${title}` : `已选方向：${id}`;
+}
 
 export function DirectionsCard({
   version,
@@ -38,6 +47,7 @@ export function DirectionsCard({
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [summaryOpen, setSummaryOpen] = useState(false);
 
   useEffect(() => { setOptions(optionsProp); }, [optionsProp]);
   useEffect(() => { setSelection(selectionProp); }, [selectionProp]);
@@ -59,6 +69,7 @@ export function DirectionsCard({
 
   const statusInfo = getDirectionStatus({ selection, isReplaced });
   const isReadOnly = statusInfo.readOnly;
+  const hasDecision = Boolean(selection?.skipped || selection?.selected_option_id);
 
   async function submit(skip: boolean) {
     if (disabled || submitting) return;
@@ -66,9 +77,8 @@ export function DirectionsCard({
     setSubmitting(true);
     try {
       const payload = buildDirectionSelection({ selectedId, note, skip });
-      if (onSelect) {
-        await onSelect(payload);
-      } else if (projectId) {
+      if (onSelect) await onSelect(payload);
+      else if (projectId) {
         await endpoints.projects.directions.select(projectId, payload);
         await endpoints.projects.run(projectId, "story", { thread_id: threadId });
       }
@@ -84,6 +94,58 @@ export function DirectionsCard({
     }
   }
 
+  const optionsList = options && options.length > 0 && (
+    <div className="space-y-2.5" role={isReadOnly ? undefined : "radiogroup"} aria-label="故事方向选项">
+      {options.map(option => (
+        <DirectionOptionItem
+          key={option.option_id}
+          option={option}
+          selected={selectedId === option.option_id}
+          readOnly={isReadOnly}
+          isChosen={selection?.selected_option_id === option.option_id}
+          onSelect={() => setSelectedId(option.option_id)}
+        />
+      ))}
+    </div>
+  );
+
+  if (hasDecision && selection) {
+    return (
+      <Card className={cn("border-border bg-card max-w-2xl w-full shadow-xs", className)}>
+        <Collapsible open={summaryOpen} onOpenChange={setSummaryOpen}>
+          <CardContent className="p-0">
+            <CollapsibleTrigger asChild>
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-muted/30 transition-colors"
+              >
+                <Compass className="size-4 shrink-0 text-foreground" />
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+                  {decisionSummary(selection, options)}
+                </span>
+                <ChevronDown className={cn(
+                  "size-3.5 text-muted-foreground shrink-0 transition-transform duration-moderate ease-fluid",
+                  summaryOpen && "rotate-180",
+                )} />
+              </button>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="space-y-3 border-t border-border/60 px-4 py-3">
+                <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                {selection.note && (
+                  <div className="text-muted-foreground bg-muted/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">
+                    补充意见：{selection.note}
+                  </div>
+                )}
+                {optionsList}
+              </div>
+            </CollapsibleContent>
+          </CardContent>
+        </Collapsible>
+      </Card>
+    );
+  }
+
   return (
     <Card className={cn("border-border bg-card max-w-2xl w-full shadow-xs", className)}>
       <CardContent className="space-y-3.5 p-4">
@@ -96,32 +158,8 @@ export function DirectionsCard({
           </div>
           <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
         </div>
-
-        {selection?.note && (
-          <div className="text-muted-foreground bg-muted/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">
-            补充意见：{selection.note}
-          </div>
-        )}
-
-        {options && options.length > 0 && (
-          <div className="space-y-2.5" role={isReadOnly ? undefined : "radiogroup"} aria-label="故事方向选项">
-            {options.map(option => (
-              <DirectionOptionItem
-                key={option.option_id}
-                option={option}
-                selected={selectedId === option.option_id}
-                readOnly={isReadOnly}
-                isChosen={selection?.selected_option_id === option.option_id}
-                onSelect={() => setSelectedId(option.option_id)}
-              />
-            ))}
-          </div>
-        )}
-
-        {error && (
-          <p className="text-destructive text-xs" role="alert">{error}</p>
-        )}
-
+        {optionsList}
+        {error && <p className="text-destructive text-xs" role="alert">{error}</p>}
         {!isReadOnly && (
           <div className="space-y-3 pt-1">
             <Input
@@ -134,25 +172,12 @@ export function DirectionsCard({
               aria-label="补充意见"
             />
             <div className="flex flex-wrap items-center justify-end gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={disabled || submitting}
-                onClick={() => submit(true)}
-                className="h-8 text-xs font-medium"
-              >
+              <Button type="button" size="sm" variant="outline" disabled={disabled || submitting}
+                onClick={() => submit(true)} className="h-8 text-xs font-medium">
                 跳过，直接写故事
               </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="default"
-                disabled={!selectedId || disabled || submitting}
-                loading={submitting}
-                onClick={() => submit(false)}
-                className="h-8 text-xs font-medium"
-              >
+              <Button type="button" size="sm" variant="default" disabled={!selectedId || disabled || submitting}
+                loading={submitting} onClick={() => submit(false)} className="h-8 text-xs font-medium">
                 按此方向写故事
               </Button>
             </div>

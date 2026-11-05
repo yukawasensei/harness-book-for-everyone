@@ -6,10 +6,12 @@ import { sample } from "../../src/testing/fixtures.js";
 import {
   buildTree,
   filterTree,
+  flattenVisible,
   locationShort,
   viewingVersion,
   type TreeNode,
 } from "../src/features/workbench/lib/build-tree.js";
+import { loadExpandedIds } from "../src/features/workbench/lib/tree-expand.js";
 
 function emptyStage(): StageState {
   return { status: "ready", versions: [], adopted_version: null };
@@ -152,4 +154,31 @@ test("筛选保留匹配节点的祖先", () => {
   assert.ok(findById(filtered, "bible/entry:C01"));
   assert.equal(findById(filtered, "bible/entry:C02"), undefined);
   assert.equal(findById(filtered, "stage:story"), undefined);
+});
+
+test("无本地记忆时默认不展开版本/场次/实体，只见顶层", () => {
+  assert.deepEqual([...loadExpandedIds("fresh-project", [])], []);
+  const bible = sample("bible");
+  const project = projectWith({
+    story: {
+      status: "adopted",
+      versions: [1],
+      adopted_version: 1,
+      reviews: { 1: { status: "adopted" } },
+    },
+    bible: {
+      status: "adopted",
+      versions: [1],
+      adopted_version: 1,
+      reviews: { 1: { status: "adopted" } },
+    },
+  });
+  const tree = buildTree(project, { bible });
+  assert.ok(findById(tree, "story/versions"));
+  assert.ok(findById(tree, "bible/group:characters"));
+  const visible = flattenVisible(tree, new Set());
+  assert.deepEqual(
+    visible.map(node => node.id),
+    ["brief", "stage:story", "stage:script", "stage:bible", "stage:board"],
+  );
 });

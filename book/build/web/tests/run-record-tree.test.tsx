@@ -59,7 +59,7 @@ test("清单查询在目录关闭时不发请求，展开后加载且按项目�
 });
 test("详情只读：摘要与错误可见，系统提示词和参数默认折叠，原始 JSON 可展开", () => {
   const html = renderToStaticMarkup(<RunRecordView record={recordDetail} summary={recordSummary} />);
-  for (const value of ["offline/model", "已交稿", "30 个词元", "3", "系统提示词", "工具调用 · write_scene", "被拒绝", "场次缺少标题", "原始 JSON", 'data-slot="collapsible"', 'data-slot="scroll-area"']) assert.ok(html.includes(value), value);
+  for (const value of ["offline/model", "已交稿", "30 个 token", "token 用量", "输入 token", "输出 token", "3", "系统提示词", "工具调用 · write_scene", "被拒绝", "场次缺少标题", "原始 JSON", 'data-slot="collapsible"', 'data-slot="scroll-area"']) assert.ok(html.includes(value), value);
   assert.ok(!html.includes("默认隐藏的系统提示"));
   assert.ok(!html.includes('&quot;scene&quot;'));
   assert.doesNotMatch(html, /重跑|要求修改|采用|textarea/);

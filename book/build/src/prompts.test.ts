@@ -177,7 +177,7 @@ test("分镜板预览保留双色职责与复制，修改以场为单位高亮",
   const { createElement } = await import("react"); const { renderToStaticMarkup } = await import("react-dom/server");
   const { ArtifactPreview } = await import(new URL("../web/src/features/artifacts/components/ArtifactPreview.tsx", import.meta.url).href);
   const html = renderToStaticMarkup(createElement(ArtifactPreview, { stage: "board", value: sample("board"), revision: { revise_from: 1, resubmitted: ["S02"], reused: [], removed: [] } }));
-  for (const text of ["蓝色：镜头描写（AI 编写）", "绿色：角色与场景外观（设定集原样带入）", "prompt-model", "prompt-injected", "复制 S01-01 提示词", "本版重交的场次", "原始 JSON"]) assert.ok(html.includes(text), text);
+  for (const text of ["蓝＝AI 写的", "绿＝设定集原样带入", "prompt-model", "prompt-injected", "复制 S01-01 提示词", "本版重交的场次"]) assert.ok(html.includes(text), text);
   assert.equal((html.match(/class="[^"]*prompt-card[^"]*scene-revised[^"]*"/g) ?? []).length, 2);
 });
 

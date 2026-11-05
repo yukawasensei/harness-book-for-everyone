@@ -30,6 +30,7 @@ function BibleRevisionImpact({ project, version }: { project: ProjectDetail; ver
 
 function ImpactContent({ impact }: { impact: NonNullable<ProjectDetail["bible_impact"]> }) {
   const [open, setOpen] = useState(() => impact.changes.length > 0);
+  if (!impact.unknown && impact.from !== null && impact.from === impact.to) return null;
 
   const fieldLabels: Record<string, string> = {
     appearance: "外观",

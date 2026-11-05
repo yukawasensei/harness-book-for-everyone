@@ -54,7 +54,6 @@ export function ArtifactPanel({
   const revision = version === null ? undefined : project?.version_metadata?.[stage]?.[version]?.revision;
   const busy = runningBusy || submitting;
   const loaded = Boolean(preview.visiblePreview && !preview.previewError);
-  useScrollToAnchor(anchor, loaded && view === "preview");
 
   const reviewFlow = useReviewFlow({
     stage, state, version, loaded, busy, implemented, runReason: blockedReason, demo,
@@ -73,11 +72,9 @@ export function ArtifactPanel({
       void onExecuteRun(version, undefined, true);
     },
   });
-
   function openConfirm(operation: ReworkOperation, reviseFrom?: number) {
     preview.setConfirm({ operation, reviseFrom });
   }
-
   function requestRun(reviseFrom?: number) {
     if (project?.stages[stage].adopted_version != null || project?.staging?.[stage]) {
       openConfirm(reviseFrom === undefined ? "run" : "revise", reviseFrom);
@@ -98,13 +95,17 @@ export function ArtifactPanel({
     });
   }, [version, preview.versions, project, stage, revision]);
 
+  const canCompare = baseVersion !== null;
+  const visibleView = view === "compare" && !canCompare ? "preview" : view;
+  useScrollToAnchor(anchor, loaded && visibleView === "preview");
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" aria-label={`${stageNames[stage]}产物`}>
       <ArtifactTabHeader
         project={project} stage={stage} versions={preview.versions} version={version} state={state}
-        anchor={anchor} view={view} onViewChange={setView} initialView={initialView} viewEpoch={viewEpoch}
+        anchor={anchor} view={visibleView} onViewChange={setView} initialView={initialView} viewEpoch={viewEpoch}
         onVersionChange={onVersionChange}
-        canExpand={Boolean(preview.visiblePreview) && view === "preview"}
+        canCompare={canCompare}
+        canExpand={Boolean(preview.visiblePreview) && visibleView === "preview"}
         onExpand={() => preview.setExpanded(true)}
         flow={reviewFlow}
         more={{
@@ -131,9 +132,9 @@ export function ArtifactPanel({
             <p className="text-destructive text-xs" role="alert">{preview.previewError}</p>
           ) : !preview.visiblePreview ? (
             <p className="text-muted-foreground text-xs">{version === null ? guidance.empty : "正在读取版本…"}</p>
-          ) : view === "source" ? (
+          ) : visibleView === "source" ? (
             <SourceView value={preview.visiblePreview.value} />
-          ) : view === "compare" && version !== null ? (
+          ) : visibleView === "compare" && version !== null ? (
             <CompareView
               path={preview.path} stage={stage} version={version}
               baseVersion={baseVersion} currentValue={preview.visiblePreview.value}

@@ -47,10 +47,9 @@ export function BoardShotCard({
     >
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-2">
         <div className="flex items-center gap-2 min-w-0">
-          <h4 className="font-semibold text-sm text-foreground break-all">
+          <h4 title={shot.shot_id} className="font-semibold text-sm text-foreground break-all">
             {formatShotTitle(shot.shot_id)}
           </h4>
-          <span className="font-mono text-xs text-muted-foreground shrink-0">{shot.shot_id}</span>
           {isRevised && (
             <Badge variant="secondary" className="text-2xs shrink-0">本版重交</Badge>
           )}

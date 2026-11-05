@@ -28,10 +28,6 @@ export function BoardPromptSection({
           aria-label="镜头描写（AI 编写）"
           className="prompt-model space-y-1"
         >
-          <div className="flex items-center gap-1.5 text-xs font-medium text-model">
-            <span className="size-1.5 rounded-full bg-model shrink-0" aria-hidden="true" />
-            <span>蓝色：镜头描写（AI 编写）</span>
-          </div>
           <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words">
             {modelPart}
           </p>
@@ -42,10 +38,6 @@ export function BoardPromptSection({
             aria-label="角色与场景外观（设定集原样带入）"
             className="prompt-injected space-y-1"
           >
-            <div className="flex items-center gap-1.5 text-xs font-medium text-injected">
-              <span className="size-1.5 rounded-full bg-injected shrink-0" aria-hidden="true" />
-              <span>绿色：角色与场景外观（设定集原样带入）</span>
-            </div>
             <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words">
               {injectedPart}
             </p>

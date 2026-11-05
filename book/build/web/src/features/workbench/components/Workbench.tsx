@@ -37,7 +37,8 @@ export function Workbench({
     ? activeTab.version ?? viewingVersion(a.project?.stages[stage])
     : null;
   const treeRef = usePanelRef();
-  const [treeCollapsed, setTreeCollapsed] = useState(false);
+  /** 首次默认收起；用户展开后由面板状态记住，不另加持久化。 */
+  const [treeCollapsed, setTreeCollapsed] = useState(true);
 
   useEffect(() => {
     if (!openRequest) return;
@@ -55,8 +56,13 @@ export function Workbench({
       setTreeCollapsed(!open);
       return;
     }
-    if (open) panel.expand();
-    else panel.collapse();
+    if (open) {
+      panel.expand();
+      // 首次从收起展开时还没有「上次宽度」，补到可读默认宽
+      if (panel.getSize().inPixels < 240) panel.resize(240);
+    } else {
+      panel.collapse();
+    }
   }
 
   return (
@@ -119,7 +125,7 @@ export function Workbench({
           panelRef={treeRef}
           collapsible
           collapsedSize={40}
-          defaultSize={240}
+          defaultSize={40}
           minSize={160}
           className="bg-background"
           onResize={() => setTreeCollapsed(treeRef.current?.isCollapsed() ?? false)}

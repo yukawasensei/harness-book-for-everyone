@@ -63,7 +63,7 @@ test("通用翻译覆盖真实 schema 的缺字段、类型、数量、格式、
   assert.match(translated("本次剧本已生成 v2，不能重复 finalize 或继续写场"), /已经汇总.*v2/);
 });
 
-test("剧本按场可读，角色和动作逐行，原始 JSON 默认折叠；其他阶段仍显示 JSON", async () => {
+test("剧本按场可读，角色和动作逐行；故事保持正文预览", async () => {
   const { ArtifactPreview } = await import(new URL("../web/src/features/artifacts/components/ArtifactPreview.tsx", import.meta.url).href);
   const html = renderToStaticMarkup(createElement(ArtifactPreview, { stage: "script", value: sample("script") }));
   assert.equal((html.match(/class="scene-card"/g) ?? []).length, 3);
@@ -71,7 +71,6 @@ test("剧本按场可读，角色和动作逐行，原始 JSON 默认折叠；�
   assert.match(html, /外景·旧候船亭·傍晚/);
   assert.match(html, /程禾[：:]/);
   assert.match(html, /动作/);
-  assert.match(html, /查看原始 JSON/);
   assert.ok(!html.includes("<details"));
   assert.ok(!html.includes('data-state="open"'));
   const story = renderToStaticMarkup(createElement(ArtifactPreview, { stage: "story", value: sample("story") }));
@@ -140,14 +139,13 @@ test("暂存进度取当前运行成功 write_scene 的 scene_count，覆盖不�
   assert.equal(current?.stopReason, null);
 });
 
-test("设定集按三组显示可读卡片、别名与出场场次，JSON 默认折叠", async () => {
+test("设定集按三组显示可读卡片、别名与出场场次", async () => {
   const { ArtifactPreview } = await import(new URL("../web/src/features/artifacts/components/ArtifactPreview.tsx", import.meta.url).href);
   const bible = sample("bible"); bible.characters[2].aliases = ["修表师"];
   const html = renderToStaticMarkup(createElement(ArtifactPreview, { stage: "bible", value: bible }));
   assert.equal((html.match(/class="setting-card"/g) ?? []).length, 7);
   for (const label of ["角色", "道具", "场景"]) assert.ok(html.includes(`aria-label="${label}"`));
   for (const text of ["C01", "P01", "L01", "固定描述", "出场场次：S01、S02、S03", "别名：修表师", "粗筛", bible.characters[0].appearance]) assert.ok(html.includes(text), text);
-  assert.match(html, /查看原始 JSON/);
   assert.ok(!html.includes("<details"));
   assert.ok(!html.includes('data-state="open"'));
   bible.props = [];

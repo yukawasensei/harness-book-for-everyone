@@ -50,7 +50,8 @@ export function ArtifactTree({
   const contents = useTreeContents(projectId, project);
   const [query, setQuery] = useState("");
   const artifacts = useMemo(() => buildTree(project, contents), [project, contents]);
-  const [expanded, setExpanded] = useState<Set<string>>(() => loadExpandedIds(projectId, artifacts));
+  // 传入空树作 fallback：无本地记忆时不预展版本/场次/实体，只留顶层工序与简报、运行记录。
+  const [expanded, setExpanded] = useState<Set<string>>(() => loadExpandedIds(projectId, []));
   const runsOpen = expanded.has(RUNS_FOLDER_ID) && !collapsed;
   const runs = useQuery(runRecordsQuery(projectId, runsOpen));
   const roots = useMemo(() => [
@@ -60,8 +61,7 @@ export function ArtifactTree({
   const nodes = useMemo(() => filterTree(roots, query), [roots, query]);
 
   useEffect(() => {
-    setExpanded(loadExpandedIds(projectId, artifacts));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅切项目时重载展开
+    setExpanded(loadExpandedIds(projectId, []));
   }, [projectId]);
 
   useEffect(() => {

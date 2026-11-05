@@ -90,7 +90,7 @@ test("分镜未汇总及中断不出版本，达到阶段预算记录 max_turns"
 test("分镜可读预览按场分组、名称及 ID、景别机位动作时长，拒绝消息为中文", async () => {
   const { ArtifactPreview } = await import(new URL("../web/src/features/artifacts/components/ArtifactPreview.tsx", import.meta.url).href);
   const html = renderToStaticMarkup(createElement(ArtifactPreview, { stage: "board", value: sample("board"), bible: sample("bible") }));
-  for (const text of ["S01 分镜", "S02 分镜", "S03 分镜", "机位", "动作", "全景", "180", "原始 JSON"]) assert.ok(html.includes(text), text);
+  for (const text of ["S01 分镜", "S02 分镜", "S03 分镜", "机位", "动作", "全景", "180"]) assert.ok(html.includes(text), text);
   assert.match(html, /程禾<\/span><span[^>]*>\(C01\)/);
   assert.match(html, /旧候船亭<\/span><span[^>]*>\(L01\)/);
   assert.match(html, /橙色空白磁片<\/span><span[^>]*>\(P02\)/);

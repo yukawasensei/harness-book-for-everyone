@@ -20,6 +20,7 @@ export type MoreReviewActions = {
 export type MoreViewActions = {
   view: ViewMode;
   onViewChange: (view: ViewMode) => void;
+  canCompare: boolean;
   canExpand: boolean;
   onExpand: () => void;
 };
@@ -81,7 +82,7 @@ export function MoreActionsMenu({
               <Maximize2 className="size-3.5 shrink-0" />
               <span>放大</span>
             </DropdownMenuItem>
-            {VIEW_ITEMS.map(({ key, label, icon: Icon }) => (
+            {VIEW_ITEMS.filter(item => item.key !== "compare" || views.canCompare).map(({ key, label, icon: Icon }) => (
               <DropdownMenuItem
                 key={key}
                 disabled={views.view === key}
@@ -105,7 +106,7 @@ export function MoreActionsMenu({
         {stage === "board" && (
           <DropdownMenuItem disabled={!hasVersion || busy} onClick={onExport} className="gap-2 text-xs">
             <Download className="size-3.5 shrink-0" />
-            <span>导出 Markdown</span>
+            <span>导出分镜板</span>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem disabled={!hasVersion || busy} onClick={onOpenRating} className="gap-2 text-xs">

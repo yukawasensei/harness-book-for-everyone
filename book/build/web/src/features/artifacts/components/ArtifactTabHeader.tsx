@@ -23,7 +23,7 @@ const VIEW_LABELS: Record<ArtifactViewMode, string> = {
 /** 工序标签内容头：面包屑、状态、视图、版本、审阅入口。 */
 export function ArtifactTabHeader({
   project, stage, versions, version, state, anchor, view, onViewChange, onVersionChange,
-  initialView, viewEpoch, canExpand, onExpand, flow, more,
+  initialView, viewEpoch, canCompare, canExpand, onExpand, flow, more,
 }: {
   project?: ProjectDetail | null;
   stage: Stage;
@@ -38,6 +38,7 @@ export function ArtifactTabHeader({
   /** 与 initialView 配对；每次带视图打开时递增 */
   viewEpoch?: number;
   onVersionChange: (version: number | null) => void;
+  canCompare: boolean;
   canExpand: boolean;
   onExpand: () => void;
   flow: ReviewFlow;
@@ -64,8 +65,8 @@ export function ArtifactTabHeader({
 
   useEffect(() => {
     if (viewEpoch == null || !initialView) return;
-    onViewChange(initialView);
-  }, [viewEpoch, initialView, onViewChange]);
+    onViewChange(initialView === "compare" && !canCompare ? "preview" : initialView);
+  }, [viewEpoch, initialView, onViewChange, canCompare]);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -91,7 +92,7 @@ export function ArtifactTabHeader({
         {!narrow ? (
           <Tabs value={view} onValueChange={v => onViewChange(v as ArtifactViewMode)} className="gap-0">
             <TabsList className="h-7.5 p-0.5 bg-muted/40">
-              {(Object.keys(VIEW_LABELS) as ArtifactViewMode[]).map(key => (
+              {(Object.keys(VIEW_LABELS) as ArtifactViewMode[]).filter(key => key !== "compare" || canCompare).map(key => (
                 <TabsTrigger key={key} value={key} className="h-6.5 px-2.5 text-xs">
                   {VIEW_LABELS[key]}
                 </TabsTrigger>
@@ -136,7 +137,7 @@ export function ArtifactTabHeader({
               discardTitle: flow.discardReason ?? undefined,
               onDiscard: version !== null ? () => flow.setOpen("discard") : undefined,
             }}
-            views={narrow ? { view, onViewChange, canExpand, onExpand } : undefined}
+            views={narrow ? { view, onViewChange, canCompare, canExpand, onExpand } : undefined}
           />
         </div>
       </div>

@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { TimelineItem } from "../../src/server/protocol.js";
 import { DirectionsCard, type DirectionOption } from "../src/features/chat/index.js";
@@ -26,7 +29,7 @@ const sampleOptions: DirectionOption[] = [
   },
 ];
 
-test("DirectionsCard: 渲染候选方向与所有字段", () => {
+test("DirectionsCard: 默认只露编号、标题与一句差异", () => {
   const html = renderToStaticMarkup(
     <DirectionsCard version={1} options={sampleOptions} />,
   );
@@ -35,19 +38,28 @@ test("DirectionsCard: 渲染候选方向与所有字段", () => {
   assert.ok(html.includes("待选择"));
   assert.ok(html.includes("填满时刻表"));
   assert.ok(html.includes("志愿者急于完成时刻表，与修表师为失约时间争执。"));
-  assert.ok(html.includes("关键选择："));
-  assert.ok(html.includes("把旧日失约写进公共时刻表"));
-  assert.ok(html.includes("结局："));
-  assert.ok(html.includes("向众人公开迟到的告别"));
-  assert.ok(html.includes("简报适配："));
-  assert.ok(html.includes("候船亭与计时器承载具体冲突"));
-  assert.ok(html.includes("风险："));
-  assert.ok(html.includes("公开秘密的代价需要充分铺垫"));
-
   assert.ok(html.includes("留给风的一格"));
+  assert.ok(html.includes("展开详情"));
+  assert.ok(!html.includes("关键选择："));
+  assert.ok(!html.includes("结局："));
+  assert.ok(!html.includes("简报适配："));
+  assert.ok(!html.includes("风险："));
   assert.ok(html.includes("补充意见（可选）"));
   assert.ok(html.includes("按此方向写故事"));
   assert.ok(html.includes("跳过，直接写故事"));
+});
+
+test("DirectionOptionItem: 详情字段收在展开详情里", () => {
+  const src = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "../src/features/chat/components/DirectionOptionItem.tsx"),
+    "utf8",
+  );
+  assert.ok(src.includes("展开详情"));
+  assert.ok(src.includes("关键选择："));
+  assert.ok(src.includes("结局："));
+  assert.ok(src.includes("简报适配："));
+  assert.ok(src.includes("风险："));
+  assert.ok(src.includes("Collapsible"));
 });
 
 test("DirectionsCard: 未选择时主按钮禁用", () => {
@@ -55,14 +67,13 @@ test("DirectionsCard: 未选择时主按钮禁用", () => {
     <DirectionsCard version={1} options={sampleOptions} />,
   );
 
-  // 主按钮应当带 disabled
   const primaryButtonIndex = html.indexOf("按此方向写故事");
   assert.ok(primaryButtonIndex > 0);
   const buttonSnippet = html.slice(primaryButtonIndex - 200, primaryButtonIndex + 50);
   assert.ok(buttonSnippet.includes("disabled"));
 });
 
-test("DirectionsCard: 已选 D2（附意见）只读状态", () => {
+test("DirectionsCard: 已选后收成一行，可回看", () => {
   const html = renderToStaticMarkup(
     <DirectionsCard
       version={1}
@@ -75,13 +86,14 @@ test("DirectionsCard: 已选 D2（附意见）只读状态", () => {
     />,
   );
 
-  assert.ok(html.includes("已选 D2（附意见）"));
-  assert.ok(html.includes("补充意见：保留结尾处的留白"));
+  assert.ok(html.includes("已选方向：D2 留给风的一格"));
+  assert.match(html, /aria-expanded="false"/);
   assert.ok(!html.includes("按此方向写故事"));
   assert.ok(!html.includes("跳过，直接写故事"));
+  assert.ok(!html.includes("补充意见：保留结尾处的留白"));
 });
 
-test("DirectionsCard: 已跳过状态", () => {
+test("DirectionsCard: 已跳过后收成一行", () => {
   const html = renderToStaticMarkup(
     <DirectionsCard
       version={1}
@@ -93,7 +105,8 @@ test("DirectionsCard: 已跳过状态", () => {
     />,
   );
 
-  assert.ok(html.includes("已跳过"));
+  assert.ok(html.includes("已跳过方向选择"));
+  assert.match(html, /aria-expanded="false"/);
   assert.ok(!html.includes("按此方向写故事"));
   assert.ok(!html.includes("跳过，直接写故事"));
 });
@@ -108,6 +121,7 @@ test("DirectionsCard: 已被新方向集替代状态", () => {
   );
 
   assert.ok(html.includes("已被新方向集替代"));
+  assert.ok(html.includes("展开详情"));
   assert.ok(!html.includes("按此方向写故事"));
   assert.ok(!html.includes("跳过，直接写故事"));
 });
@@ -158,8 +172,6 @@ test("ChatPane: 时间线正确展示 DirectionsCard 且折叠后续确认笔记
     />,
   );
 
-  assert.ok(html.includes("故事方向 v1"));
-  assert.ok(html.includes("已选 D2（附意见）"));
-  // 后续第二条 assistant_note 应被折叠进卡片状态，不再以独立文本条目出现
+  assert.ok(html.includes("已选方向：D2"));
   assert.ok(!html.includes("已选择故事方向 D2。"));
 });

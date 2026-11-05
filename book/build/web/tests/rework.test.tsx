@@ -42,11 +42,10 @@ test("过程错误逐条展示原因，原始结构只在每条技术详情中",
   assert.ok(html.includes("模型请求失败，请重试"));
 });
 
-test("四阶段产物均有技术详情，故事默认提供可读内容", () => {
+test("四阶段预览移除重复 JSON 入口，故事保留可读内容", () => {
   for (const stage of ["story", "script", "bible", "board"] as const) {
     const html = renderToStaticMarkup(<ArtifactPreview stage={stage} value={sample(stage)} />);
-    assert.ok(html.includes("查看原始 JSON"), stage);
-    assert.ok(html.includes('aria-expanded="false"'), stage);
+    assert.ok(!html.includes("查看原始 JSON"), stage);
     assert.ok(!html.includes("&quot;title&quot;"), stage);
     assert.ok(!html.includes("&quot;shots&quot;"), stage);
     assert.ok(!html.includes("&quot;scenes&quot;"), stage);

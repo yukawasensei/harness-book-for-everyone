@@ -1,8 +1,5 @@
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
 import type { Artifacts, SceneChanges, Stage } from "../../../../../src/contracts/index.js";
 import { Badge } from "@/components/ui/badge";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { BoardPreview } from "./board";
 import { BibleRoleContext } from "./BibleRoleContext";
@@ -67,7 +64,6 @@ export function ArtifactPreview({
         reassembleDisabled={reassembleDisabled}
         reassembleReason={reassembleReason}
         onExport={onExport}
-        footer={<ArtifactData value={value} />}
       />
     );
   }
@@ -100,7 +96,6 @@ export function ArtifactPreview({
           </section>
         ))}
         <p className="text-muted-foreground text-xs">覆盖检查与固定描述粗筛通过仍需人工审阅：请核对人物、关键道具、场景及视觉细节。</p>
-        <ArtifactData value={value} />
       </div>
     );
   }
@@ -110,7 +105,6 @@ export function ArtifactPreview({
     return (
       <>
         <pre className={cn("font-sans text-sm leading-relaxed whitespace-pre-wrap rounded-xl border border-border/70 bg-card/60 p-4 text-foreground shadow-xs", wrap)}>{`片名：${story.title}\n\n一句话冲突：${story.logline}\n\n类型：${story.genre}\n受众：${story.audience}\n目标时长：${story.target_minutes} 分钟\n\n${story.beats.map((beat, i) => formatSynopsisBeat(beat, i)).join("\n\n")}\n\n基调：${story.tone}`}</pre>
-        <ArtifactData value={value} />
       </>
     );
   }
@@ -145,24 +139,6 @@ export function ArtifactPreview({
           </div>
         </article>
       ))}
-      <ArtifactData value={value} />
     </div>
-  );
-}
-
-function ArtifactData({ value }: { value: unknown }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Collapsible open={open} onOpenChange={setOpen} className={cn("mt-2", wrap)}>
-      <CollapsibleTrigger className="hover:text-primary flex items-center gap-1 text-xs font-medium">
-        <span>查看原始 JSON</span>
-        <ChevronDown className={cn("size-3.5 transition-transform duration-moderate ease-fluid", open && "rotate-180")} />
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <pre className={cn("bg-muted/40 mt-1.5 rounded-md p-2 font-mono text-xs whitespace-pre-wrap break-all", wrap)}>
-          {JSON.stringify(value, null, 2)}
-        </pre>
-      </CollapsibleContent>
-    </Collapsible>
   );
 }
