@@ -4,9 +4,12 @@ import { resolve } from "node:path";
 import { createStageSession, type StageSessionOptions } from "../agent/session.js";
 import { fakeStream, type Turn } from "../testing/fake-model.js";
 import type { Scene, BoardShotInput } from "../contracts/index.js";
+import { DEMO_BRIEF } from "./demo-brief.js";
 
 /** 显式离线演示；真实 SDK、业务工具与存储照常工作，不调用模型供应商。 */
 export async function createDemoSession(options: StageSessionOptions) {
+  if (options.stage === "story" && !options.store.load(options.projectId).brief)
+    options.store.saveBrief(options.projectId, DEMO_BRIEF);
   const artifact = JSON.parse(readFileSync(resolve(options.root, `examples/sample-project/${options.stage}.json`), "utf8"));
   const versions = options.store.load(options.projectId).stages[options.stage].versions;
   // 固定修改示例：把孩子换成老站长，不解释任意修改意见。

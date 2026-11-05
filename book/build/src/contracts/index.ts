@@ -1,3 +1,8 @@
+import { validateBibleStructure } from "./bible-validation.js";
+export { validateBibleCoverage } from "./bible-validation.js";
+import { StorySchema, validateStory } from "./story.js";
+export { StorySchema, validateStory, type Story } from "./story.js";
+export { BriefSchema, validateBrief, type Brief } from "./brief.js";
 import { Type, type Static } from "typebox";
 import { Value } from "typebox/value";
 
@@ -11,22 +16,6 @@ const sceneId = () => id("S");
 const shotId = () => Type.String({ pattern: "^S[0-9]{2}-[0-9]{2}$" });
 const settingId = () => Type.String({ pattern: "^[CPL][0-9]{2}$" });
 const ids = (prefix: string) => Type.Array(id(prefix), { uniqueItems: true });
-
-/** 故事一次提交、一次审阅；版本与采用状态属于项目元数据。 */
-export const StorySchema = Type.Object({
-  title: text(), logline: text(), genre: text(), audience: text(),
-  target_minutes: Type.Number({ exclusiveMinimum: 0, maximum: 15 }),
-  beats: Type.Array(text(), { minItems: 4, maxItems: 4 }), tone: text(),
-}, closed);
-export type Story = Static<typeof StorySchema>;
-
-export function validateStory(value: unknown): asserts value is Story {
-  const errors = Value.Errors(StorySchema, value);
-  if (errors.length && value && typeof value === "object" && "target_minutes" in value
-    && typeof value.target_minutes === "number" && value.target_minutes > 15)
-    throw new Error("story schema 不合规：故事目标时长不能超过 15 分钟；请缩短为 15 分钟以内的短片");
-  if (errors.length) throw new Error(`story schema 不合规：${errors.map(e => `${e.instancePath || "/"} ${e.message}`).join("; ")}`);
-}
 
 const LineSchema = Type.Union([
   Type.Object({ kind: Type.Literal("action"), text: text() }, closed),
@@ -148,7 +137,7 @@ export const ShotPromptSchema = Type.Object({
   final_prompt: text(),
 }, closed);
 export type ShotPrompt = Static<typeof ShotPromptSchema>;
-export const BOARD_ASSEMBLY_TEMPLATE = "shot-v1" as const;
+export const BOARD_ASSEMBLY_TEMPLATE = "shot-v2" as const;
 export const BoardShotInputSchema = Type.Object({
   ...ShotSchema.properties,
   // 长度由 validateShotPart 按 trim 后的 Unicode 码点统一检查。
@@ -168,7 +157,7 @@ export const BoardShotSchema = Type.Object({
 }, closed);
 export type BoardShot = Static<typeof BoardShotSchema>;
 export const BoardSchema = Type.Object({
-  assembly_template: Type.Literal(BOARD_ASSEMBLY_TEMPLATE),
+  assembly_template: Type.Union([Type.Literal("shot-v1"), Type.Literal(BOARD_ASSEMBLY_TEMPLATE)]),
   shots: Type.Array(BoardShotSchema, { minItems: 1 }),
 }, closed);
 export type Board = Static<typeof BoardSchema>;
@@ -180,49 +169,6 @@ export const schemas = {
   bible: BibleSchema, board: BoardSchema,
 } as const;
 export type Artifacts = { [S in Stage]: Static<typeof schemas[S]> };
-
-/** 固定描述只做可复现的粗筛；语义与视觉质量仍需人审。 */
-function validateBibleStructure(bible: Artifacts["bible"]): void {
-  const seen = new Set<string>();
-  const names = new Map<string, string>();
-  for (const entry of [...bible.characters, ...bible.props, ...bible.locations]) {
-    if (seen.has(entry.id)) throw new Error(`设定集编号重复：${entry.id}`);
-    seen.add(entry.id);
-    const description = "appearance" in entry ? entry.appearance : entry.description;
-    const length = Array.from(description.trim()).length;
-    const { min, max } = FIXED_DESCRIPTION_LIMITS;
-    if (length < min || length > max) throw new Error(`${entry.id} 固定描述须为 ${min}–${max} 个字符（去除首尾空白计数）`);
-    if (/S\d+|第\s*[\d零〇一二三四五六七八九十百]+\s*场/i.test(description)) throw new Error(`${entry.id} 固定描述不得含场次号，请仅描述稳定外观`);
-    const words = PLOT_WORDS.filter(word => description.includes(word));
-    if (words.length) throw new Error(`${entry.id} 固定描述含剧情词：${words.join("、")}；请移入剧本或镜头动作（粗筛仍需人工审阅）`);
-  }
-  for (const character of bible.characters) {
-    for (const name of [character.name, ...(character.aliases ?? [])]) {
-      const key = name.trim();
-      if (names.has(key)) throw new Error(`角色称呼“${key}”重复：${names.get(key)} 与 ${character.id}；请消除名称或别名歧义`);
-      names.set(key, character.id);
-    }
-  }
-}
-
-/** 跨产物检查只接受存储层读取的人工采用剧本。 */
-export function validateBibleCoverage(bible: Artifacts["bible"], script: Artifacts["script"]): void {
-  const issues: string[] = [];
-  const sceneIds = new Set(script.scenes.map(scene => scene.scene_id));
-  for (const entry of [...bible.characters, ...bible.props, ...bible.locations]) {
-    for (const scene of entry.appears_in) if (!sceneIds.has(scene)) issues.push(`${entry.name}（${entry.id}） 出场场次 ${scene} 不存在于采用剧本`);
-  }
-  for (const scene of script.scenes) {
-    const speakers = new Set(scene.lines.filter(line => line.kind === "dialogue").map(line => line.character.trim()));
-    for (const speaker of speakers) {
-      const character = bible.characters.find(c => [c.name, ...(c.aliases ?? [])].some(name => name.trim() === speaker));
-      if (!character) issues.push(`缺少台词角色“${speaker}”（${scene.scene_id}），请补充角色或别名`);
-      else if (!character.appears_in.includes(scene.scene_id)) issues.push(`角色 ${character.name}（${character.id}）出场场次缺少 ${scene.scene_id}`);
-    }
-    if (!bible.locations.some(location => location.appears_in.includes(scene.scene_id))) issues.push(`${scene.scene_id} 缺少关联地点，请补充地点的出场场次`);
-  }
-  if (issues.length) throw new Error(`设定集覆盖检查未通过：${issues.join("；")}`);
-}
 
 export const SceneChangesSchema = Type.Object({
   revise_from: Type.Union([Type.Integer({ minimum: 1 }), Type.Null()]),

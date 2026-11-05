@@ -1,7 +1,9 @@
 import { STAGES, type Stage, type Artifacts } from "../contracts/index.js";
 import { DEPENDENCIES, type Workflow } from "../workflow/index.js";
+import type { Brief } from "../contracts/brief.js";
+import { briefInput } from "../contracts/brief-input.js";
 
-export type Basis = Partial<Record<Stage, number>>;
+export type Basis = Partial<Record<Stage | "brief", number>>;
 export interface Source {
   based_on: Basis;
   original_based_on?: Basis;
@@ -12,24 +14,36 @@ export interface Source {
 }
 export type Provenance = Partial<Record<Stage, Record<number, Source>>>;
 export function sameBasis(a: Basis, b: Basis) {
-  return Object.keys(a).length === Object.keys(b).length && STAGES.every(s => a[s] === b[s]);
+  return Object.keys(a).length === Object.keys(b).length && [...STAGES, "brief" as const].every(s => a[s] === b[s]);
 }
-export function currentBasis(states: Workflow, stage: Stage): Basis {
-  return Object.fromEntries(DEPENDENCIES[stage].map(s => [s, states[s].adopted_version]));
+export function currentBasis(states: Workflow, stage: Stage, briefVersion?: number): Basis {
+  return { ...Object.fromEntries(DEPENDENCIES[stage].map(s => [s, states[s].adopted_version])),
+    ...((stage === "story" || stage === "board") && briefVersion !== undefined ? { brief: briefVersion } : {}) };
 }
-export function refreshStale(states: Workflow, sources: Provenance, changed: Stage) {
-  const affected = new Set<Stage>([changed]);
+export interface BriefContext { current: Brief | null; read: (version: number) => Brief }
+export function briefDependencyChanged(stage: Stage, basis: Basis | undefined, context?: BriefContext): boolean {
+  if (!context || (stage !== "story" && stage !== "board")) return false;
+  const before = briefInput(basis?.brief === undefined ? null : context.read(basis.brief));
+  const after = briefInput(context.current);
+  return JSON.stringify(stage === "board" ? before.visual_style ?? {} : before)
+    !== JSON.stringify(stage === "board" ? after.visual_style ?? {} : after);
+}
+export function refreshStale(states: Workflow, sources: Provenance, changed: Stage | "brief", brief?: BriefContext) {
+  const affected = new Set<Stage>(changed === "brief" ? ["story", "board"] : [changed]);
   for (const stage of STAGES) {
     if (DEPENDENCIES[stage].some(s => affected.has(s))) affected.add(stage);
     const state = states[stage];
     if (!affected.has(stage)) continue;
     // 分镜板还需检查最新稿；保留已采用版本原有的失效判定。
-    const versions = [state.adopted_version, ...(stage === "board" ? [state.versions.at(-1)] : [])]
+    const latest = state.versions.at(-1);
+    const checkLatest = stage === "board" || (stage === "story" && brief && latest && state.reviews?.[latest]?.status !== "discarded");
+    const versions = [state.adopted_version, ...(checkLatest ? [latest] : [])]
       .filter((version): version is number => version !== null && version !== undefined);
     if (!versions.length) continue;
     const stale = versions.some(version => {
       const basis = sources[stage]?.[version]?.based_on;
-      return DEPENDENCIES[stage].some(s => states[s].status !== "adopted" || !basis || basis[s] !== states[s].adopted_version);
+      return briefDependencyChanged(stage, basis, brief)
+        || DEPENDENCIES[stage].some(s => states[s].status !== "adopted" || !basis || basis[s] !== states[s].adopted_version);
     });
     state.status = stale ? "stale" : state.adopted_version !== null ? "adopted"
       : state.versions.some(v => state.reviews?.[v]?.status === "pending") ? "pending_review" : "ready";

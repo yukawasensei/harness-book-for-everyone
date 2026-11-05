@@ -5,6 +5,11 @@ export function assertId(id: string) {
   if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(id)) throw new Error("项目 ID 不合规（不接受路径）");
 }
 
+export function versionFile(version: number): string {
+  if (!Number.isSafeInteger(version) || version < 1) throw new Error("版本号必须为正整数");
+  return `v${version}.json`;
+}
+
 /** 包含尚未创建的尾部；逐级 lstat，悬空链接也不能当作不存在。 */
 export function containedPath(root: string, ...parts: string[]) {
   const target = resolve(root, ...parts);
@@ -18,7 +23,7 @@ export function containedPath(root: string, ...parts: string[]) {
     catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
       // lstat 成功但 realpath 失败表示悬空链接，必须拒绝。
-      try { lstatSync(path); throw new Error("路径链接无效，拒绝访问"); }
+      try { lstatSync(path); throw new Error("路径链接无效，拒绝访问", { cause: error }); }
       catch (nested) { if ((nested as NodeJS.ErrnoException).code !== "ENOENT") throw nested; }
       const parent = dirname(path);
       if (parent === path) throw error;

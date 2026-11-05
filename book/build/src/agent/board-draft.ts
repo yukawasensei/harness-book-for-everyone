@@ -11,7 +11,7 @@ export class BoardDraft extends SceneDraft<BoardSceneInput> {
         const { shots } = boardInput(store.readVersion(projectId, "board", version));
         return [...new Set(shots.map(shot => shot.scene_id))].map(scene_id => ({ scene_id, shots: shots.filter(shot => shot.scene_id === scene_id) }));
       },
-      artifact: scenes => assembleBoard({ shots: scenes.flatMap(scene => scene.shots) }, store.readAdopted(projectId, "script"), store.readAdopted(projectId, "bible")),
+      artifact: scenes => assembleBoard({ shots: scenes.flatMap(scene => scene.shots) }, store.readAdopted(projectId, "script"), store.readAdopted(projectId, "bible"), store.readBrief(projectId).brief),
       warnings: scenes => storyboardWarnings({ shots: scenes.flatMap(scene => scene.shots) }, store.readAdopted(projectId, "story")),
     });
   }

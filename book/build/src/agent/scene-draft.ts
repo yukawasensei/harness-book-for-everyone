@@ -1,6 +1,6 @@
 import type { ProjectStore } from "../project/store.js";
 import { assertRunnable } from "../workflow/index.js";
-import { currentBasis, sameBasis, type Basis } from "../project/provenance.js";
+import { sameBasis, type Basis } from "../project/provenance.js";
 import type { ResumeChoice } from "../project/checkpoints.js";
 import type { Scene, BoardSceneInput } from "../contracts/index.js";
 
@@ -35,7 +35,7 @@ export class SceneDraft<T extends Scene | BoardSceneInput> {
       this.sourceIds = new Set([...changes.reused, ...changes.resubmitted]);
       this.submitted = new Set(changes.resubmitted); this.removed = new Set(changes.removed);
     }
-    this.basis = currentBasis(this.store.load(this.projectId).stages, this.stage);
+    this.basis = this.store.basis(this.projectId, this.stage);
     this.persist();
   }
 
@@ -52,7 +52,7 @@ export class SceneDraft<T extends Scene | BoardSceneInput> {
 
   private assertOpen() {
     assertRunnable(this.store.load(this.projectId).stages, this.stage);
-    if (Object.keys(this.basis).length && !sameBasis(this.basis, currentBasis(this.store.load(this.projectId).stages, this.stage))) throw new Error("暂存来源已变化，请重新开始");
+    if (Object.keys(this.basis).length && !sameBasis(this.basis, this.store.basis(this.projectId, this.stage))) throw new Error("暂存来源已变化，请重新开始");
     if (this.version !== null) throw new Error(`本次${this.stage === "script" ? "剧本" : "分镜"}已生成 v${this.version}，不能重复 finalize 或继续写场`);
   }
 
@@ -63,7 +63,7 @@ export class SceneDraft<T extends Scene | BoardSceneInput> {
     this.scenes.set(scene.scene_id, structuredClone(scene));
     this.submitted.add(scene.scene_id);
     this.removed.delete(scene.scene_id);
-    if (!Object.keys(this.basis).length) this.basis = currentBasis(this.store.load(this.projectId).stages, this.stage);
+    if (!Object.keys(this.basis).length) this.basis = this.store.basis(this.projectId, this.stage);
     this.persist();
     return { scene_id: scene.scene_id, scene_count: this.scenes.size, status: "in_progress" };
   }

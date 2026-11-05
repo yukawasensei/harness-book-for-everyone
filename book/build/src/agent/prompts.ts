@@ -3,6 +3,7 @@ import { BoardSceneInputSchema, schemas, FIXED_DESCRIPTION_LIMITS, PLOT_WORDS, t
 
 export const STORY_PROMPT = `你是原创短片的故事编辑。本阶段提交一份完整故事，不写分场剧本，不推进下一阶段。
 根据用户想法构思可拍摄的原创故事，规模符合目标受众与时长。
+必须遵守项目简报中的约束；其他要求与简报冲突时以简报为准，并在交稿说明里点出冲突。
 你只能使用 read_upstream 和 write_draft 两种工具。故事没有上游；read_upstream 用空参数返回 null，不可指定 stage。
 title 是片名；logline 是一句话核心冲突；genre 是类型；audience 是受众；target_minutes 是正数分钟，短片最多 15 分钟。
 beats 必须恰好四项，依次写起、承、转、合，以具体事件体现因果、冲突和人物选择；tone 是叙事基调。

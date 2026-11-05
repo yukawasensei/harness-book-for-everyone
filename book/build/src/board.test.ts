@@ -136,7 +136,7 @@ test("Board 长度按去首尾空白后的 Unicode 码点计数，原文不裁�
 
 test("Board 拼装与旧模板逐字一致，按引用顺序原样注入空白和换行", () => {
   const board = assemble(), old = JSON.parse(readFileSync(join(packageRoot, "examples/sample-project/prompts.json"), "utf8")) as { items: { shot_id: string; final_prompt: string; injected_ids: string[] }[] };
-  assert.equal(board.assembly_template, "shot-v1");
+  assert.equal(board.assembly_template, "shot-v2");
   for (const shot of board.shots) {
     const item = old.items.find(item => item.shot_id === shot.shot_id)!;
     assert.equal(shot.final_prompt, item.final_prompt);
@@ -191,7 +191,7 @@ test("Board 持久化校验拒绝派生篡改、模板伪造、漏场与额外�
     (board: ReturnType<typeof assemble>) => { board.shots[0].injected_ids.reverse(); },
     (board: ReturnType<typeof assemble>) => { board.shots[0].camera += "改变"; },
     (board: ReturnType<typeof assemble>) => { board.shots = board.shots.slice(0, 4); },
-    (board: ReturnType<typeof assemble>) => { Reflect.set(board, "assembly_template", "shot-v2"); },
+    (board: ReturnType<typeof assemble>) => { Reflect.set(board, "assembly_template", "shot-unknown"); },
     (board: ReturnType<typeof assemble>) => { Reflect.deleteProperty(board, "assembly_template"); },
     (board: ReturnType<typeof assemble>) => { Reflect.set(board.shots[0], "prompt", "另一份"); },
     (board: ReturnType<typeof assemble>) => { Reflect.deleteProperty(board.shots[0], "injected_ids"); },
