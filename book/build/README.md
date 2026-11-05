@@ -1,20 +1,29 @@
 # 第二篇 · 织影 / Part II · Reelloom
 
-第一篇用小实验讲 harness 的闸门；第二篇把闸门接成一个短片文本创作工具：**故事 → 剧本 → 设定集 → 分镜板**（`story → script → bible → board`）。程序管理工序、版本与引用，人逐道审阅采用。最终交付分镜板，包含景别、运镜、动作、对白、时长与完整画面提示词，支持复制和 Markdown 导出。
+第一篇用小实验讲 harness 的闸门；第二篇把闸门接成一个短片文本创作工具：**故事 → 剧本 → 设定集 → 分镜板**（`story → script → bible → board`）。程序管理工序、版本与引用，模型按道交稿，人逐道审阅采用，最终交付包含镜头意图、景别、运镜、动作、对白、时长与完整画面提示词的分镜板，支持复制和 Markdown 导出。
+
+围绕这四道工序，系统配有四项不增加工序数量的质量控制机制：
+
+| 机制 | 解决什么问题 |
+|---|---|
+| 项目简报 | 把受众、时长、必含/避免元素和视觉风格记成输入约束；只把人确认过的字段送入下游生成 |
+| 故事方向选择 | 写故事草稿前先提 2–3 个不同走向，由人选定或明确跳过后再动笔 |
+| 独立版本诊断 | 审阅时由人按需触发只读检查，带原文引用指出问题，勾选后并入返工意见 |
+| 镜头意图 | 分镜每镜先写明要传递的信息或情绪，服务景别与运镜选择，且不混入画面提示词 |
 
 本包与 [`book/harness/`](../harness/) 独立安装。八章共用当前代码，不按章节切换标签；旧六工序版本保留在 `p2-*` 标签中。
 
 | 章 | 入口 | 本章看到的变化 |
 |---:|---|---|
-| 1 | [先看成品](./chapters/p01.md) | 从想法到分镜板的交稿过程 |
-| 2 | [跑出第一份稿](./chapters/p02.md) | 启动工作区，生成故事草稿 |
-| 3 | [让人签字把关](./chapters/p03.md) | 采用、丢弃与按意见修改 |
-| 4 | [长剧本拆开写](./chapters/p04.md) | 逐场提交，再由程序汇总 |
+| 1 | [先看成品](./chapters/p01.md) | 从想法到分镜板的交稿过程，认识四道工序、项目简报、方向选择与镜头意图契约 |
+| 2 | [跑出第一份稿](./chapters/p02.md) | 启动受限工作区，区分简报字段来源，经方向提案生成故事草稿并查看有界运行记录 |
+| 3 | [让人签字把关](./chapters/p03.md) | 方向选择门与版本采用门、只读模型诊断、版本对比视图及按意见修改 |
+| 4 | [长剧本拆开写](./chapters/p04.md) | 输出预算三层链路、逐场提交与程序汇总、局部重交单场 |
 | 5 | [角色道具先对上号](./chapters/p05.md) | 设定集覆盖与镜头引用检查 |
-| 6 | [外貌不用每次重写](./chapters/p06.md) | 程序原样注入固定描述 |
-| 7 | [改一处，不用推倒重来](./chapters/p07.md) | 局部修改、来源追踪与重新拼装 |
-| 8 | [验好货再交稿](./chapters/p08.md) | 结构评测、人工评分与导出 |
-| 附录 | [搬上云端之前](./chapters/appendix-cloud.md) | 鉴权、隔离、配额与托管边界 |
+| 6 | [外貌不用每次重写](./chapters/p06.md) | 程序原样注入固定描述与已确认简报风格，区分镜头意图与画面提示词 |
+| 7 | [改一处，不用推倒重来](./chapters/p07.md) | 局部修改、含简报版本的来源追踪、确认仍然有效与零模型重新拼装 |
+| 8 | [验好货再交稿](./chapters/p08.md) | 结构回归评测、连续创作配对盲评、人工评分与导出 |
+| 附录 | [搬上云端之前](./chapters/appendix-cloud.md) | 鉴权、隔离、配额、新增工具只读边界与托管配置 |
 
 ## 第一篇的闸门在织影里变成了什么 / From Part I gates to Reelloom
 
@@ -64,11 +73,15 @@ HARNESS_DEMO=1 npm run dev
 
 页面标出**离线演示 / 假模型**。静态原创样例替代模型回答，SDK、工具、schema、版本保存与人工采用仍照常执行。输入内容会进入提示，但演示只展示固定答案，不理解任意创作或修改要求。
 
-1. 在首页输入短片想法并发送，或点左栏“新建项目”后发送想法。故事阶段先提出 3 个候选方向并停在「故事方向 v1」卡片等待人工决定；选择一个方向点“按此方向写故事”（或点“跳过，直接写故事”）后，才开始生成正式故事草稿。中栏显示文本、工具步骤组和拒绝后的自动修正，右栏工作台展示片名、核心冲突与四幕脉络。
-2. 审阅故事，在产物标签头点“采用并开始写剧本”（窄栏收入“更多”菜单）。首次采用会启动下一道；剧本逐场提交，演示先漏填台词角色，再修正并汇总为待审稿。每次交稿都等待人审阅。采用后右栏若仍停在故事标签，可在工作台「工序总览」点『2. 剧本』卡片、在右侧文件树点『02 剧本』，或点对话区剧本交稿卡的『查看并审阅』打开新稿。
-3. 点“要求修改”，填写意见后点“按意见修改”，即可生成新版本。剧本的固定修改示例只重交 S02，沿用 S01、S03；修改记录列出重交、沿用和删除的场号。审阅后点“采用并开始整理设定集”。
+1. 从想法到第一版故事草稿分四步走：
+   - **准备简报（可选）**：在首页点“先填写项目简报”（或在右栏文件树打开 `项目简报`），点“填写”录入受众、时长、主题与视觉风格；也可点“根据点子起草”，由独立会话生成建议字段与 0–3 个关键问题。
+   - **保存已确认字段**：手填新字段后直接点“保存”。若用了模型起草，需点“编辑”核对或修改建议值，点该字段右侧的“接受”，最后点“保存”（旁注：简报字段分 `user` 用户填写、`suggested` 建议·未确认、`accepted` 已接受三类来源；仅修改建议内容不等于确认来源，只有已保存的 `user` 和 `accepted` 字段会进入下游生成）。
+   - **发送点子**：在首页输入短片想法并发送，或点左栏“新建项目”后发送想法。故事阶段先提出 3 个候选方向并停在「故事方向 v1」卡片等待人工决定。
+   - **选方向**：在方向卡上选定一个方向点“按此方向写故事”（或点“跳过，直接写故事”），才开始生成正式故事草稿。中栏显示文本、工具步骤组和拒绝后的自动修正，右栏工作台展示片名、核心冲突与四幕脉络。
+2. 审阅故事，可在预览下方「模型诊断」卡片点“请模型诊断这一版”触发只读诊断（`read_version` / `read_upstream` / `submit_diagnosis`），查看带原文引用的问题并勾选“按选中问题返工”；确认满意后在产物标签头点“采用并开始写剧本”（窄栏收入“更多”菜单）。首次采用会启动下一道；剧本逐场提交，演示先漏填台词角色，再修正并汇总为待审稿。每次交稿都等待人审阅。采用后右栏若仍停在故事标签，可在工作台「工序总览」点『2. 剧本』卡片、在右侧文件树点『02 剧本』，或点对话区剧本交稿卡的『查看并审阅』打开新稿。
+3. 点“要求修改”，填写意见后点“按意见修改”，即可生成新版本（可在标签头切换 `预览 / 源文件 / 对比` 视图或点交稿卡的“查看变更”核对差异）。剧本的固定修改示例只重交 S02，沿用 S01、S03；修改记录列出重交、沿用和删除的场号。审阅后点“采用并开始整理设定集”。
 4. 设定集先因漏掉陆岑被覆盖检查拒绝，补齐后按角色、道具、场景展示固定外观与来源场。点“采用并开始制作分镜板”。
-5. 分镜板先后演示不存在的 P99、出场范围不符的 C03，以及镜头描写提到本镜未引用角色的拒绝；修正后按场汇总。右栏按场展示镜头，蓝色是模型镜头描写，绿色是程序原样带入的固定外观。每镜可复制完整提示词，“导出分镜板”下载当前所选版本的 Markdown。
+5. 分镜板先后演示不存在的 P99、出场范围不符的 C03，以及镜头描写提到本镜未引用角色的拒绝；修正后按场汇总。右栏按场展示镜头（含每镜必填的镜头意图 `purpose`、1–30 秒单镜时长 `duration_s`、景别与运镜），蓝色是模型镜头描写，绿色是程序原样带入的固定外观与已确认简报风格。每镜可复制完整提示词，“导出分镜板”下载当前所选版本的 Markdown。
 6. 分镜板也可要求只修改 S02；演示重交该场，其余场沿用。审阅后点“采用并完成”，四道工序均采用后显示“全流程已完成”。
 
 故事的固定修改示例把孩子换成老站长；设定集的固定修改只把程禾外套从浅灰改为深灰。可在右栏版本列表切换历史稿；丢弃保留原稿，已丢弃版本不能采用。运行中可中断，已采用工序再次运行或切换采用版本需要确认。
@@ -121,39 +134,47 @@ NO_PROXY=127.0.0.1,localhost npm start -- run "$PROJECT_ID" script
 MODEL_ID=deepseek/deepseek-flash npm start -- run "$PROJECT_ID" script
 ```
 
-已有环境变量优先于 `.env`，不加载第一篇的 `.env`。`MODEL_ID` 支持 `provider/model`，裸模型 ID 按 `ollama` 解释。模型配置来自本包 `pi-agent/models.json`（上下文窗口 `contextWindow: 32768`；早先 `pi-ai` 对 Ollama 发送 `max_completion_tokens` 被 Ollama 0.33.3 忽略，导致当时配置的 2048 输出上限实际未生效，现由 [`src/agent/model.ts`](./src/agent/model.ts) 改为发送 `max_tokens`，并将 Qwen 默认 `maxTokens` 从 2048 调至 8192，`deepseek-flash` 仍为 2048），不加载本机全局 pi 扩展、技能、上下文或凭据。返工时可更换模型。
+已有环境变量优先于 `.env`，不加载第一篇的 `.env`。`MODEL_ID` 支持 `provider/model`，裸模型 ID 按 `ollama` 解释。模型配置来自本包 [`pi-agent/models.json`](./pi-agent/models.json)，不加载本机全局 pi 扩展、技能、上下文或凭据。需区分两类配置参数与底层请求映射：
+
+- **上下文窗口（`contextWindow: 32768`）**：声明模型单次会话可容纳的输入加输出总容量；会话关闭了自动上下文压缩（`compaction: { enabled: false }`），未设上下文硬刹车。
+- **单次响应输出上限（`maxTokens`）与字段兼容**：`qwen3.8:27b` 默认 `maxTokens: 8192`，`deepseek-flash` 默认 `maxTokens: 2048`。早先 `pi-ai` 对 OpenAI 兼容接口默认发送 `max_completion_tokens`，而 Ollama 0.33.3 忽略该字段、只将 `max_tokens` 映射为内部 `num_predict`，导致早先配置的 `2048` 在 Ollama 侧实际并未生效。现由 [`src/agent/model.ts`](./src/agent/model.ts) 的 `withModelCompatibility` 对 Ollama 的 `openai-completions` 显式注入 `compat.maxTokensField = "max_tokens"`，并由 [`src/agent-model-compat.test.ts`](./src/agent-model-compat.test.ts) 直接断言请求体中的 `max_tokens: 8192`，避免把静态配置值当作未经验证的实际限额。返工时可更换模型。
 
 ## 产物与运行证据
 
 ```text
 book/build/
-  src/contracts/             四工序 schema、分镜板拼装与 Markdown 渲染
+  src/contracts/             四工序与简报/方向/诊断 schema、分镜板拼装与 Markdown 渲染
   src/workflow/              依赖关系、状态与审阅规则
-  src/project/               版本、来源、暂存、评分与存储
-  src/agent/                 提示、工具、逐场提交与运行摘要
+  src/project/               版本、简报、方向、诊断、来源、暂存、评分与有界运行记录
+  src/agent/                 提示、工具、独立任务（简报起草/诊断）、逐场提交与运行摘要
+  src/creative/              连续创作配对盲评（single vs harness 及消融组）运行、重封包与计分
   src/server/                REST、SSE、对话时间线、运行锁与 hosted 隔离
   src/cli.ts                 new / status / run / adopt
   web/src/app/               React 应用入口与布局
-  web/src/features/          会话、对话、产物审阅与鉴权
+  web/src/features/          会话、对话、简报、产物审阅、运行记录与鉴权
   web/src/components/        通用组件与 UI 基础组件
   web/src/lib/               API、事件与格式化
   scripts/dev.mjs            同时启动 API 与网页
   examples/sample-project/   story/script/bible/board.json 为当前四工序样例
   evals/cases.json            四个固定上游评测案例
   evals/baselines/4stage-v1.json  v1 历史基线（当前代码期望 4stage-v2.json）
+  evals/creative/            四个原创题材案例与连续创作配对盲评结果
   projects/<id>/             本机产物，git 忽略
-    project.json              工序、审阅与各版本 based_on 来源
+    project.json              工序、简报/方向索引、审阅与各版本 based_on 来源
+    brief/v1.json             项目简报版本（含字段值与 sources 来源）
+    brief/drafts.json         简报独立起草记录与关键问题
+    directions/v1.json        故事方向候选集
+    diagnoses/<stage>/v1.json 只读模型诊断记录（source: model_reference）
     threads/index.json        项目内会话线程索引（新建项目对话写入 threads/<thread-id>.jsonl）
     threads/main.jsonl        默认主线时间线（旧项目根下 conversation.jsonl 仅作只读兼容前缀）
     audit.jsonl               审阅、返工等操作记录
-    directions/v1.json        故事方向候选集
     artifacts/<stage>/v1.json
     staging/<stage>.json      逐场暂存与来源
     run-lock.json             运行标记
     sessions/*.jsonl          底层 pi SDK 阶段运行会话与运行摘要
 ```
 
-`stop_reason=draft_written` 只表示草稿已保存；故事阶段首次提出候选方向后停在 `directions_proposed`，等待人选定方向或明确跳过。模型只回复文字为 `no_draft`；单次运行中故事与设定集最多各 **8** 轮模型响应，剧本 **20** 轮，分镜板 **24** 轮，超限为 `max_turns`（这是单次运行的模型响应轮数上限，不同于单次模型响应的 `max_tokens` 输出上限）。模型错误、取消和运行异常分别为 `model_error`、`aborted`、`runtime_error`；CLI 未完成草稿写入（含 `directions_proposed`）时返回非零。
+`stop_reason=draft_written` 只表示草稿已保存；故事阶段首次提出候选方向后停在 `directions_proposed`，等待人选定方向或明确跳过；独立简报起草与版本诊断分别以 `brief_suggested`（未提交为 `no_brief_suggestion`）和 `diagnosis_submitted`（未提交为 `no_diagnosis`）结束。工序运行中模型只回复文字为 `no_draft`；单次运行中故事与设定集最多各 **8** 轮模型响应，剧本 **20** 轮，分镜板 **24** 轮（独立简报起草与版本诊断各最多 **8** 轮），超限为 `max_turns`（这是单次运行的模型响应轮数上限，不同于单次模型响应的 `max_tokens` 输出上限）。模型错误、取消和运行异常分别为 `model_error`、`aborted`、`runtime_error`；CLI 未完成草稿写入（含 `directions_proposed`）时返回非零。
 
 剧本以 `write_scene` 暂存单场，分镜板以 `write_scene_shots` 提交单场全部镜头及 `shot_part`。两者都需 `finalize_draft` 汇总才生成版本。分镜板的 `final_prompt` 与 `injected_ids` 由程序生成，不由模型提交。故事和设定集使用 `write_draft`。`read_upstream` 仅允许读取显式依赖的采用版本；分镜板可读取故事、剧本和设定集原文。
 
@@ -208,6 +229,25 @@ MODEL_ID=ollama/qwen3.8:27b NO_PROXY=127.0.0.1,localhost npm run eval
 2026-11-04 另用 `ollama/qwen3.8:27b` 与 `deepseek/deepseek-flash` 各真实运行一次，均为 4/4 结构通过，逐工序拒绝原因、耗时与 token 见 [四工序 Qwen 与 DeepSeek 真实评测对照](./evals/runs/compare-4stage-qwen-vs-deepseek.md)（注：该历史对照记录的“输出上限 2048”是当时的配置值；由于早先 `pi-ai` 对 Ollama 发送 `max_completion_tokens` 被 Ollama 0.33.3 忽略，该上限在 Ollama 侧当时并未实际生效，现已改为发送 `max_tokens` 并将 Qwen 默认上限调为 8192）。
 
 产物标签头“更多”菜单中的“产物评分 / 修改评分”按[五档锚点](./evals/rubric.md)记录人工评分，绑定具体版本，刷新保留；评分弹窗内的“导出评分汇总”包含逐版本评分及各指标均分。评分不改变采用状态，也不参与结构放行。原理见[第八章](./chapters/p08.md)。
+
+### 连续创作配对盲评（独立于固定上游结构回归）
+
+上述 `npm run eval` 装入固定上游验证单工序结构契约；若要对比“单提示直出（`single`）”与“四工序流水线（`harness`，以及 `harness-no-directions`、`harness+diagnosis` 消融组）”在连续四工序创作上的表现，本包另提供独立的配对盲评脚本（协议 `creative-paired-v1`，见 [`src/creative/runner.ts`](./src/creative/runner.ts)、[`src/creative/harness.ts`](./src/creative/harness.ts) 与 [`evals/creative/README.md`](./evals/creative/README.md)）：
+
+```bash
+# 1. 运行四题材配对生成并输出匿名盲评包（离线检查加 EVAL_FAKE=1）
+EVAL_FAKE=1 npm run eval:creative
+# 真实模型运行：
+# MODEL_ID=ollama/qwen3.8:27b NO_PROXY=127.0.0.1,localhost npm run eval:creative
+
+# 2. 填写 <run_dir>/blind/ratings.json 后揭盲汇总（同时报告结构失败数、模型调用次数、耗时与 token 成本）
+npm run eval:creative:score -- <run_dir>
+
+# 3. 重新生成盲评展示包：保留 key.json、原始 records 与评分文件，归档并替换 blind/，不重跑模型
+npm run eval:creative:render -- <run_dir>
+```
+
+连续创作评测让同一模型的生成结果在同一份已确认 `brief` 约束下真实流过 `story → script → bible → board` 四道工序（默认 `DIRECTION_STRATEGY=D1` 固定选 `D1` 方向，或 `third-party` 由独立模型选方向），与 `reelloom-4stage-v2` 固定上游结构回归互不替代。
 
 ## 多用户与云端边界
 
