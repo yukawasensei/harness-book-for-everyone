@@ -1,3 +1,4 @@
+import { RatingPage } from "@/features/rating";
 import { useEffect, useState } from "react";
 import type { Stage } from "../../../src/contracts/index.js";
 import type { ServerConfig } from "../../../src/server/protocol.js";
@@ -19,6 +20,7 @@ function showDesign(): boolean {
 }
 
 export function App() {
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("rate")) return <RatingPage />;
   if (showDesign()) return <><DesignPreview /><SessionTreePreview /></>;
   return <StudioApp />;
 }

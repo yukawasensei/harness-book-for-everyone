@@ -47,6 +47,18 @@ npm run eval:creative:render -- <run_dir>
 
 命令只由程序读取私有 `key.json` 中原有 A/B 映射与种子。先生成临时包并递归扫描内容及文件名，写 `leak-scan.json`；扫描通过才将旧 `blind/` 移到 `blind.prev/`，再替换新包。多次执行依次保留到 `blind.prev.2/` 等，不覆盖旧档。已有评分模板和 `ratings.json` 按原字节保留并纳入扫描；扫描失败不替换现有盲评包，临时目录保留供排查。只分发最新 `blind/`，不要分发旧档、临时包、records 或私有映射。
 
+本地也可以在页面评分，无须手填 JSON：
+
+```bash
+HARNESS_DEMO=1 WEB_PORT=5273 API_PORT=3101 npm run dev
+# 打开 http://localhost:5273/?rate
+```
+
+选择运行与案例后，A/B 可独立滚动；开启“按工序对齐”可同时定位四道工序。
+点击“填写评分”查看共用锚点并填写证据理由，变更约一秒后保存到 `blind/ratings.json`。
+已打分但理由为空会拒绝保存；未评项保留 `null`。页面不读取私有映射或运行记录，仅本地模式可用。
+有未保存改动时，关闭或刷新页面会提示；先补齐理由并确认“已保存”，再切换运行或执行下方揭盲命令。
+
 把 `blind/ratings.template.json` 复制为 `blind/ratings.json` 后填写；也可直接填写模板。五维 1–5 分复用 [rubric.md](../rubric.md) 的锚点，按 `STAGE_DIMENSIONS` 分配到各阶段。已评分阶段必须填写证据理由；偏好为 `A`、`B`、`相同` 或 `null`，已选偏好必须有理由。没有依据留 `null`，不当 0。`constraints` 可独立记录两份作品是否遵守 brief（`pass` / `fail` / `null`），填写时也须给理由；模型诊断不是人工分。
 
 ```bash

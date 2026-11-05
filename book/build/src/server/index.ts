@@ -1,3 +1,4 @@
+import { routeCreative } from "./creative-routes.js";
 import { DEFAULT_THREAD_ID } from "../project/threads.js";
 import { ProjectFormatUnsupported } from "../project/format.js";
 import { authenticate, hostingFromEnv, publicData, TenantQuota, validateHosting, type HostingOptions } from "./hosting.js";
@@ -66,6 +67,7 @@ export function createLocalServer(options: ServerOptions) {
       let parts: string[];
       try { parts = url.pathname.split("/").filter(Boolean).map(part => decodeURIComponent(part)); }
       catch { throw new HttpError(400, "路径编码不合法"); }
+      if (await routeCreative(request, parts, options.root, hosted, send)) return;
       const method = request.method;
       if (method === "GET" && url.pathname === "/api/config") {
         return send(200, {
