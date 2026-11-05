@@ -36,9 +36,9 @@ test("审阅记录用统一中文时间，保留原始时间戳供机器读取",
   assert.ok(html.includes("2026年11月3日 00:47"));
   assert.ok(html.includes(`dateTime="${date.toISOString()}"`));
   assert.ok(!/AM|PM|11\/3\/2026/.test(html));
-  assert.ok(html.includes("采用并开始写剧本"));
+  assert.ok(!html.includes("采用并开始写剧本"));
+  assert.ok(html.includes("要求修改"));
   assert.ok(html.includes("丢弃此版本"));
-  assert.ok(html.includes("当前版本已采用，无需重复确认"));
   assert.ok(!html.includes("采用此版本"));
 });
 
