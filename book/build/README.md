@@ -26,10 +26,10 @@
 | [第 3 章 · 自己造工具 + 隔离本机配置](../harness/chapters/ch03.md) | 自定义工具 TypeBox Schema 强校验，隔离全局环境与私人配置 | 四工序产物契约强校验，关闭全局扩展与本包 `pi-agent/models.json` 受控加载 | [第 1 章 · 先看成品](./chapters/p01.md)、[第 2 章 · 跑出第一份稿](./chapters/p02.md) |
 | [第 4 章 · 刹车：轮数与超时](../harness/chapters/ch04.md) | 循环轮数硬刹车（`max_turns`）与工具执行超时 | 每道工序轮数硬上限（超限即停 `max_turns`）与评测单案例超时 | [第 2 章 · 跑出第一份稿](./chapters/p02.md)、[第 8 章 · 验好货再交稿](./chapters/p08.md) |
 | [第 5 章 · 边界：白名单与路径沙箱](../harness/chapters/ch05.md) | 工具白名单与工作区外路径越界拦截 | 工序专属工具白名单（仅开放专属写入与上游只读），禁止任意系统读写 | [第 2 章 · 跑出第一份稿](./chapters/p02.md)、[附录 · 搬上云端之前](./chapters/appendix-cloud.md) |
-| [第 6 章 · 评测基线与签字](../harness/chapters/ch06.md) | 自动化评测基线与零回归自动化签字（sign-off） | 四工序独立自动化评测（`reelloom-4stage-v1` 基线）与结构放行门禁 | [第 8 章 · 验好货再交稿](./chapters/p08.md) |
-| [第 7 章 · 上下文预算与重试降级](../harness/chapters/ch07.md) | 上下文预算刹车、输出截断与工具重试降级 | 长剧本与分镜板逐场拆分提交、暂存区暂存与程序汇总，参数容错解码 | [第 4 章 · 长剧本拆开写](./chapters/p04.md)、[第 8 章 · 验好货再交稿](./chapters/p08.md) |
+| [第 6 章 · 评测基线与签字](../harness/chapters/ch06.md) | 自动化评测基线与零回归自动化签字（sign-off） | 四工序独立自动化评测（当前系列 `reelloom-4stage-v2`，仓库保留历史 `4stage-v1.json` 基线）与结构放行门禁 | [第 8 章 · 验好货再交稿](./chapters/p08.md) |
+| [第 7 章 · 上下文预算与重试降级](../harness/chapters/ch07.md) | 上下文预算刹车、输出截断与工具重试降级 | 织影未设上下文硬刹车且关闭自动压缩，改用长剧本与分镜板逐场拆分提交减小单次输出范围，配合暂存区暂存、程序汇总与参数容错解码 | [第 4 章 · 长剧本拆开写](./chapters/p04.md)、[第 8 章 · 验好货再交稿](./chapters/p08.md) |
 | [第 8 章 · 人机确认门 + 第一次写入](../harness/chapters/ch08.md) | 关键写入操作人机确认门（HITL）与可写沙箱隔离 | 工序间人工审阅签字门（采用、丢弃、要求修改），草稿不自动覆盖定稿 | [第 3 章 · 让人签字把关](./chapters/p03.md) |
-| [第 9 章 · 成本与延迟预算](../harness/chapters/ch09.md) | Token 消耗与全局耗时预算拦截 | 固定外观程序原样注入、零模型调用重新拼装、局部修改只重交单场，减少重复生成开销 | [第 6 章 · 外貌不用每次重写](./chapters/p06.md)、[第 7 章 · 改一处，不用推倒重来](./chapters/p07.md) |
+| [第 9 章 · 成本与延迟预算](../harness/chapters/ch09.md) | Token 消耗与全局耗时预算拦截 | 织影未实现单次运行的 Token 或全局耗时预算硬停（仅 hosted 模式按租户限制并发与日启动次数）；省开销靠固定外观程序原样注入、零模型调用重新拼装、局部修改只重交单场 | [第 6 章 · 外貌不用每次重写](./chapters/p06.md)、[第 7 章 · 改一处，不用推倒重来](./chapters/p07.md) |
 | [第 10 章 · 综合项目：片场场记](../harness/chapters/ch10.md) | 多产物流水线依赖、产物 JSON 结构键值校验与中途异常原子停机（Fail-stop） | 设定集覆盖检查、分镜板镜头引用检查；未汇总场次留存暂存区，非法不污染正式版本 | [第 4 章 · 长剧本拆开写](./chapters/p04.md)、[第 5 章 · 角色道具先对上号](./chapters/p05.md) |
 | [第 11 章 · 从失败到修复](../harness/chapters/ch11.md) | Trace 驱动根因修复、拒绝率与完成率分立统计 | 评测中写入/汇总拒绝数与完成率分立看，机器确定性检查与人工评分分层 | [第 8 章 · 验好货再交稿](./chapters/p08.md) |
 
@@ -48,7 +48,7 @@ npm run lint
 npm run build
 ```
 
-`npm test` 执行 `src/*.test.ts` 与 `web/tests/*.test.tsx`。离线测试以假模型替换模型响应，覆盖四工序契约、非法运行、依赖与工具隔离、逐场暂存、审阅与返工、分镜板拼装与导出、HTTP/SSE、会话恢复及 hosted 隔离和配额；不请求 Ollama 或 DeepSeek。它检查结构和业务机制，创作质量仍需人审，网页视觉与交互需另做浏览器检查。
+`npm test` 执行 `src/*.test.ts`、`web/tests/*.test.ts` 与 `web/tests/*.test.tsx`。离线测试以假模型替换模型响应，覆盖四工序契约、非法运行、依赖与工具隔离、逐场暂存、审阅与返工、分镜板拼装与导出、HTTP/SSE、会话恢复及 hosted 隔离和配额；不请求 Ollama 或 DeepSeek。它检查结构和业务机制，创作质量仍需人审，网页视觉与交互需另做浏览器检查。
 
 `npm run typecheck` 检查服务端与网页，`npm run lint` 检查 `web/src/`，`npm run build` 输出 `web/dist/`。构建目录不提交。
 
@@ -64,8 +64,8 @@ HARNESS_DEMO=1 npm run dev
 
 页面标出**离线演示 / 假模型**。静态原创样例替代模型回答，SDK、工具、schema、版本保存与人工采用仍照常执行。输入内容会进入提示，但演示只展示固定答案，不理解任意创作或修改要求。
 
-1. 在首页输入短片想法并发送，或点“新任务”后发送想法，开始生成故事。中栏显示文本、工具结果和拒绝后的修正，右栏显示片名、核心冲突与四幕脉络。
-2. 审阅故事，点“采用并开始写剧本”。首次采用会启动下一道；剧本逐场提交，演示先漏填台词角色，再修正并汇总为待审稿。每次交稿都等待人审阅。采用后右栏可能仍显示故事，点击工序条的『2. 剧本』或剧本交稿卡的『查看并审阅』查看新稿。
+1. 在首页输入短片想法并发送，或点左栏“新建项目”后发送想法。故事阶段先提出 3 个候选方向并停在「故事方向 v1」卡片等待人工决定；选择一个方向点“按此方向写故事”（或点“跳过，直接写故事”）后，才开始生成正式故事草稿。中栏显示文本、工具步骤组和拒绝后的自动修正，右栏工作台展示片名、核心冲突与四幕脉络。
+2. 审阅故事，在产物标签头点“采用并开始写剧本”（窄栏收入“更多”菜单）。首次采用会启动下一道；剧本逐场提交，演示先漏填台词角色，再修正并汇总为待审稿。每次交稿都等待人审阅。采用后右栏若仍停在故事标签，可在工作台「工序总览」点『2. 剧本』卡片、在右侧文件树点『02 剧本』，或点对话区剧本交稿卡的『查看并审阅』打开新稿。
 3. 点“要求修改”，填写意见后点“按意见修改”，即可生成新版本。剧本的固定修改示例只重交 S02，沿用 S01、S03；修改记录列出重交、沿用和删除的场号。审阅后点“采用并开始整理设定集”。
 4. 设定集先因漏掉陆岑被覆盖检查拒绝，补齐后按角色、道具、场景展示固定外观与来源场。点“采用并开始制作分镜板”。
 5. 分镜板先后演示不存在的 P99、出场范围不符的 C03，以及镜头描写提到本镜未引用角色的拒绝；修正后按场汇总。右栏按场展示镜头，蓝色是模型镜头描写，绿色是程序原样带入的固定外观。每镜可复制完整提示词，“导出分镜板”下载当前所选版本的 Markdown。
@@ -98,26 +98,30 @@ npm start -- status "$PROJECT_ID"
 
 此时 `story: ready`，其余工序为 `locked`，版本和采用记录为空。上述命令不连模型。
 
-默认模型是 `ollama/qwen3.8:27b`，地址为 `http://127.0.0.1:11434/v1`。先按第一篇准备 Ollama 和模型，再运行：
+默认模型是 `ollama/qwen3.8:27b`，地址为 `http://127.0.0.1:11434/v1`。先按第一篇准备 Ollama 和模型。需要注意：新项目在生成正式故事草稿前，故事阶段会先调用 `propose_directions` 提出 2–3 个候选方向并停在 `stop_reason=directions_proposed` 等待人工决定；未选定方向或明确跳过前，存储层拒绝写入故事草稿。CLI 只提供 `new / status / run / adopt` 四个子命令，没有选择或跳过方向的命令入口，对新项目直接运行 `run "$PROJECT_ID" story` 会在提出方向后因未产出草稿以非零退出；同时 CLI 运行不会生成网页方向卡所需的 `threads/` 时间线条目，而在 Web 工作台中点击方向卡按钮又会在保存选择后立即触发服务端运行生成故事 `v1`。因此，**新项目的故事首稿（提出方向、人工选定或跳过、生成 `story/v1.json`）应直接在 Web 工作台中完成**。
+
+对已在 Web 工作台完成故事首稿（或已完成方向选择）的项目，先停止 Web 服务或确认该项目无进行中的 Web 运行，再用 CLI 查看状态、采用版本并运行后续已解锁工序：
 
 ```bash
-NO_PROXY=127.0.0.1,localhost npm start -- run "$PROJECT_ID" story
+# 查看项目各工序状态与版本
 npm start -- status "$PROJECT_ID"
-# 审阅生成的版本，再采用对应编号
+# 审阅已生成的故事 v1，采用后解锁 script
 cat "projects/$PROJECT_ID/artifacts/story/v1.json"
 npm start -- adopt "$PROJECT_ID" story 1
 npm start -- status "$PROJECT_ID"
+# 对已解锁的下一道工序显式执行 run
+NO_PROXY=127.0.0.1,localhost npm start -- run "$PROJECT_ID" script
 ```
 
-合规草稿进入 `pending_review`，人工采用后为 `adopted`，剧本变为 `ready`。CLI 的 `adopt` 只记录采用；下一道须显式执行 `run`。可用工序键为 `story`、`script`、`bible`、`board`。
+合规草稿进入 `pending_review`，人工采用后为 `adopted`，下游工序变为 `ready`。CLI 的 `adopt` 只记录采用；下一道须显式执行 `run`。可用工序键为 `story`、`script`、`bible`、`board`（对已有采用版本的工序再次运行或切换采用版本需加 `--confirm`）。
 
-可选 DeepSeek：复制 `.env.example` 为本包 `.env`，仅在本机填入 `DEEPSEEK_API_KEY`，勿提交或打印：
+可选 DeepSeek：复制 `.env.example` 为本包 `.env`，仅在本机填入 `DEEPSEEK_API_KEY`，勿提交或打印（对已满足前置条件的可运行工序指定 `MODEL_ID`）：
 
 ```bash
-MODEL_ID=deepseek/deepseek-flash npm start -- run "$PROJECT_ID" story
+MODEL_ID=deepseek/deepseek-flash npm start -- run "$PROJECT_ID" script
 ```
 
-已有环境变量优先于 `.env`，不加载第一篇的 `.env`。`MODEL_ID` 支持 `provider/model`，裸模型 ID 按 `ollama` 解释。模型配置来自本包 `pi-agent/models.json`，不加载本机全局 pi 扩展、技能、上下文或凭据。返工时可更换模型。
+已有环境变量优先于 `.env`，不加载第一篇的 `.env`。`MODEL_ID` 支持 `provider/model`，裸模型 ID 按 `ollama` 解释。模型配置来自本包 `pi-agent/models.json`（上下文窗口 `contextWindow: 32768`；早先 `pi-ai` 对 Ollama 发送 `max_completion_tokens` 被 Ollama 0.33.3 忽略，导致当时配置的 2048 输出上限实际未生效，现由 [`src/agent/model.ts`](./src/agent/model.ts) 改为发送 `max_tokens`，并将 Qwen 默认 `maxTokens` 从 2048 调至 8192，`deepseek-flash` 仍为 2048），不加载本机全局 pi 扩展、技能、上下文或凭据。返工时可更换模型。
 
 ## 产物与运行证据
 
@@ -136,22 +140,24 @@ book/build/
   scripts/dev.mjs            同时启动 API 与网页
   examples/sample-project/   story/script/bible/board.json 为当前四工序样例
   evals/cases.json            四个固定上游评测案例
-  evals/baselines/4stage-v1.json
+  evals/baselines/4stage-v1.json  v1 历史基线（当前代码期望 4stage-v2.json）
   projects/<id>/             本机产物，git 忽略
     project.json              工序、审阅与各版本 based_on 来源
-    conversation.jsonl        保存的对话时间线
+    threads/index.json        项目内会话线程索引（新建项目对话写入 threads/<thread-id>.jsonl）
+    threads/main.jsonl        默认主线时间线（旧项目根下 conversation.jsonl 仅作只读兼容前缀）
     audit.jsonl               审阅、返工等操作记录
+    directions/v1.json        故事方向候选集
     artifacts/<stage>/v1.json
     staging/<stage>.json      逐场暂存与来源
     run-lock.json             运行标记
-    sessions/*.jsonl          SDK 会话与运行摘要
+    sessions/*.jsonl          底层 pi SDK 阶段运行会话与运行摘要
 ```
 
-`stop_reason=draft_written` 只表示草稿已保存。模型只回复文字为 `no_draft`；故事与设定集最多各 **8** 轮模型响应，剧本 **20** 轮，分镜板 **24** 轮，超限为 `max_turns`。模型错误、取消和运行异常分别为 `model_error`、`aborted`、`runtime_error`；CLI 未完成运行返回非零。
+`stop_reason=draft_written` 只表示草稿已保存；故事阶段首次提出候选方向后停在 `directions_proposed`，等待人选定方向或明确跳过。模型只回复文字为 `no_draft`；单次运行中故事与设定集最多各 **8** 轮模型响应，剧本 **20** 轮，分镜板 **24** 轮，超限为 `max_turns`（这是单次运行的模型响应轮数上限，不同于单次模型响应的 `max_tokens` 输出上限）。模型错误、取消和运行异常分别为 `model_error`、`aborted`、`runtime_error`；CLI 未完成草稿写入（含 `directions_proposed`）时返回非零。
 
 剧本以 `write_scene` 暂存单场，分镜板以 `write_scene_shots` 提交单场全部镜头及 `shot_part`。两者都需 `finalize_draft` 汇总才生成版本。分镜板的 `final_prompt` 与 `injected_ids` 由程序生成，不由模型提交。故事和设定集使用 `write_draft`。`read_upstream` 仅允许读取显式依赖的采用版本；分镜板可读取故事、剧本和设定集原文。
 
-SessionManager 保存 SDK 会话；`stage_run_start` / `stage_run_end` 记录模型、提示、工具表、上下文说明、耗时、错误、usage 与 `stop_reason`。SDK 元数据可能含本地 cwd；`projects/` 不提交，也不要直接作为公开 trace 发布。
+`threads/` 保存项目的前端对话时间线（支持同一项目下多会话线程），而 `sessions/*.jsonl` 由 SessionManager 保存底层 pi SDK 运行会话；`stage_run_start` / `stage_run_end` 记录模型、提示、工具表、上下文说明、耗时、错误、usage 与 `stop_reason`。SDK 元数据可能含本地 cwd；`projects/` 不提交，也不要直接作为公开 trace 发布。
 
 当前项目格式为 `format_version: 2`；缺少版本号或使用过渡格式的旧项目会被拒读，需要新建项目。当前样例和评测只读取四工序文件，保留的历史样例不参与当前运行。
 
@@ -186,9 +192,9 @@ MODEL_ID=ollama/qwen3.8:27b NO_PROXY=127.0.0.1,localhost npm run eval
 
 每个案例默认超时 **600000 ms（10 分钟）**，可通过 `EVAL_TIMEOUT_MS` 调整；重复次数用 `-- --repeat N`。结果写入忽略的 `evals/runs/local/<model>/<run-id>/`，含逐次 JSON、summary、report 与项目会话。失败保留，不自动补跑；不支持 `CASES` 子集选择。
 
-当前系列为 `reelloom-4stage-v1`，基线见 [`evals/baselines/4stage-v1.json`](./evals/baselines/4stage-v1.json)，记录一次真实 `ollama/qwen3.8:27b` 全量运行：
+当前评测系列为 `reelloom-4stage-v2`，代码期望的同系列基线路径为 `evals/baselines/4stage-v2.json`。仓库目前仅保留上一系列历史基线 [`evals/baselines/4stage-v1.json`](./evals/baselines/4stage-v1.json)；缺少同系列 `4stage-v2.json` 基线时，`npm run eval` 在全部案例结构检查通过且无回归时输出 `SIGN-OFF: STRUCTURE ONLY`，若有案例未通过仍输出 `SIGN-OFF: BLOCKED`。下表为 `4stage-v1.json` 记录的历史 `reelloom-4stage-v1` 全量运行观察（非当前 `v2` 签收）：
 
-| 指标 | 基线记录 |
+| 指标 | `4stage-v1` 历史记录 |
 |---|---:|
 | 结构通过 | 4/4 |
 | 完成率 | 100% |
@@ -197,11 +203,11 @@ MODEL_ID=ollama/qwen3.8:27b NO_PROXY=127.0.0.1,localhost npm run eval
 | 总 token | 90188 |
 | 估算 USD | 0（本地 Ollama 配置值，非账单） |
 
-拒绝后修正仍可通过；参数容错解码次数包含随后被闸门拒绝的提交，不代表创作质量提升。普通评测不修改基线。`UPDATE_BASELINE=1` 仅允许真实默认 Qwen、全量、repeat=1、全部正常完成且无回归时更新；fake、其他模型与重复评测不得更新。旧 `evals/baseline.json` 仅供历史查阅，不参与当前系列比较。具体规则见 [`src/eval/report.ts`](./src/eval/report.ts)。
+拒绝后修正仍可通过；参数容错解码次数包含随后被闸门拒绝的提交，不代表创作质量提升。普通评测不修改基线。`UPDATE_BASELINE=1` 仅允许真实默认 Qwen、全量、repeat=1、全部正常完成且无回归时写入当前系列的 `evals/baselines/4stage-v2.json`；fake、其他模型与重复评测不得更新。旧 `evals/baseline.json` 与 `evals/baselines/4stage-v1.json` 仅供历史查阅，不参与当前 `v2` 系列比较。具体规则见 [`src/eval/report.ts`](./src/eval/report.ts)。
 
-2026-11-04 另用 `ollama/qwen3.8:27b` 与 `deepseek/deepseek-flash` 各真实运行一次，均为 4/4 结构通过，逐工序拒绝原因、耗时与 token 见 [四工序 Qwen 与 DeepSeek 真实评测对照](./evals/runs/compare-4stage-qwen-vs-deepseek.md)。
+2026-11-04 另用 `ollama/qwen3.8:27b` 与 `deepseek/deepseek-flash` 各真实运行一次，均为 4/4 结构通过，逐工序拒绝原因、耗时与 token 见 [四工序 Qwen 与 DeepSeek 真实评测对照](./evals/runs/compare-4stage-qwen-vs-deepseek.md)（注：该历史对照记录的“输出上限 2048”是当时的配置值；由于早先 `pi-ai` 对 Ollama 发送 `max_completion_tokens` 被 Ollama 0.33.3 忽略，该上限在 Ollama 侧当时并未实际生效，现已改为发送 `max_tokens` 并将 Qwen 默认上限调为 8192）。
 
-右栏“评分（可选）”按[五档锚点](./evals/rubric.md)记录人工评分，绑定具体版本，刷新保留；“导出评分汇总”包含逐版本评分及各指标均分。评分不改变采用状态，也不参与结构放行。原理见[第八章](./chapters/p08.md)。
+产物标签头“更多”菜单中的“产物评分 / 修改评分”按[五档锚点](./evals/rubric.md)记录人工评分，绑定具体版本，刷新保留；评分弹窗内的“导出评分汇总”包含逐版本评分及各指标均分。评分不改变采用状态，也不参与结构放行。原理见[第八章](./chapters/p08.md)。
 
 ## 多用户与云端边界
 
