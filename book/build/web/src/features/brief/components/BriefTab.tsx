@@ -5,10 +5,14 @@ import type { ProjectDetail } from "@server/protocol";
 import { Alert } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ApiError, endpoints, queryKeys } from "@/lib/api";
+import { applyQuestionAnswer } from "../lib/draft-answer";
 import { cloneBrief, emptyBrief, sanitizeBriefForSave } from "../lib/draft";
+import { useBriefDraft } from "../hooks/use-brief-draft";
 import { briefQuery, briefVersionQuery } from "../lib/queries";
+import { BriefDraftDialog } from "./BriefDraftDialog";
 import { BriefForm } from "./BriefForm";
 import { BriefHeader } from "./BriefHeader";
+import { BriefQuestions } from "./BriefQuestions";
 import { BriefSaveNotice } from "./BriefSaveNotice";
 import { BriefView } from "./BriefView";
 
@@ -37,7 +41,6 @@ export function BriefTab({
     return state.data?.brief ?? null;
   }, [version, current, history.data, state.data?.brief]);
 
-  /** 例外目标名称只从采用设定集解析。 */
   const bibleVersion = project?.stages.bible?.adopted_version ?? null;
   const bible = useQuery({
     queryKey: queryKeys.stageVersion(projectId, "bible", bibleVersion ?? 0),
@@ -49,6 +52,7 @@ export function BriefTab({
   const [draft, setDraft] = useState<Brief | null>(null);
   const [savedVersion, setSavedVersion] = useState<number | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const draftUi = useBriefDraft(projectId, project, onVersionChange);
 
   const isCurrent = viewing == null || viewing === current;
   const canEdit = isCurrent || current == null;
@@ -72,6 +76,22 @@ export function BriefTab({
     },
   });
 
+  const adoptAnswer = useMutation({
+    mutationFn: ({ question, answer }: { question: string; answer: string }) =>
+      endpoints.projects.brief.put(
+        projectId,
+        sanitizeBriefForSave(applyQuestionAnswer(state.data?.brief ?? null, question, answer)),
+      ),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: queryKeys.brief(projectId) });
+      await client.invalidateQueries({ queryKey: queryKeys.project(projectId) });
+      onVersionChange(null);
+    },
+    onError: (error) => {
+      setSaveError(error instanceof ApiError ? error.message : "采用失败");
+    },
+  });
+
   function startEdit() {
     setSaveError(null);
     setSavedVersion(null);
@@ -86,6 +106,8 @@ export function BriefTab({
     return <div className="p-3"><Alert>正在读取项目简报…</Alert></div>;
   }
 
+  const showQuestions = !editing && isCurrent && draftUi.questions.length > 0;
+
   return (
     <div className="flex h-full min-h-0 flex-col" aria-label="项目简报">
       <BriefHeader
@@ -95,14 +117,24 @@ export function BriefTab({
         editing={editing}
         canEdit={canEdit}
         saving={save.isPending}
+        draftBusy={draftUi.running || draftUi.submitting}
         onVersionChange={onVersionChange}
         onEdit={startEdit}
         onCancel={() => { setEditing(false); setSaveError(null); }}
         onSave={() => draft && save.mutate(sanitizeBriefForSave(draft))}
+        onDraft={() => draftUi.setDialogOpen(true)}
       />
       {saveError && (
+        <div className="px-3 pt-3"><Alert variant="destructive">{saveError}</Alert></div>
+      )}
+      {draftUi.draftNotice != null && (
         <div className="px-3 pt-3">
-          <Alert variant="destructive">{saveError}</Alert>
+          <Alert variant="info">
+            模型起草了 {draftUi.draftNotice} 个建议字段，确认前不会进入生成
+            <button type="button" className="text-2xs ml-2 underline" onClick={draftUi.dismissDraftNotice}>
+              关闭
+            </button>
+          </Alert>
         </div>
       )}
       {savedVersion != null && (
@@ -116,6 +148,15 @@ export function BriefTab({
           />
         </div>
       )}
+      {showQuestions && (
+        <BriefQuestions
+          questions={draftUi.questions}
+          brief={brief}
+          disabled={draftUi.running || editing}
+          adopting={adoptAnswer.isPending}
+          onAdopt={(question, answer) => adoptAnswer.mutate({ question, answer })}
+        />
+      )}
       <ScrollArea className="min-h-0 flex-1">
         {editing && draft ? (
           <BriefForm value={draft} onChange={setDraft} />
@@ -125,6 +166,15 @@ export function BriefTab({
           <div className="text-muted-foreground p-6 text-sm">尚未填写项目简报。点击上方「填写」开始。</div>
         )}
       </ScrollArea>
+      <BriefDraftDialog
+        open={draftUi.dialogOpen}
+        onOpenChange={draftUi.setDialogOpen}
+        initialIdea={draftUi.prefillIdea}
+        busy={draftUi.running}
+        submitting={draftUi.submitting}
+        error={draftUi.startError}
+        onSubmit={draftUi.startDraft}
+      />
     </div>
   );
 }

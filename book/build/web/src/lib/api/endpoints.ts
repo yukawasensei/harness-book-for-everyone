@@ -1,9 +1,11 @@
 import type { Brief, Stage } from "../../../../src/contracts/index.js";
 import type { DirectionSelection } from "../../../../src/contracts/directions.js";
+import type { BriefDraftRecord } from "../../../../src/project/brief-drafts.js";
 import type { DiagnosisRecord } from "../../../../src/project/diagnoses.js";
 import type { DirectionState } from "../../../../src/project/directions.js";
 import type {
   MessageResponse,
+  RunInfo,
   RunRecordResponse,
   RunRecordsResponse,
   ProjectDetail,
@@ -20,6 +22,11 @@ export type BriefResponse = {
   current_version: number | null;
   versions: number[];
   brief: Brief | null;
+};
+
+export type BriefDraftResponse = {
+  latest: BriefDraftRecord | null;
+  history: BriefDraftRecord[];
 };
 
 export const endpoints = {
@@ -77,6 +84,12 @@ export const endpoints = {
         api<BriefResponse>(`/api/projects/${encodeURIComponent(id)}/brief`, body, undefined, "PUT"),
       version: (id: string, version: number, signal?: AbortSignal) =>
         api<Brief>(`/api/projects/${encodeURIComponent(id)}/brief/versions/${version}`, undefined, signal),
+      draft: {
+        get: (id: string, signal?: AbortSignal) =>
+          api<BriefDraftResponse>(`/api/projects/${encodeURIComponent(id)}/brief/draft`, undefined, signal),
+        start: (id: string, idea: string) =>
+          api<RunInfo>(`/api/projects/${encodeURIComponent(id)}/brief/draft`, { idea }),
+      },
     },
     directions: {
       get: (id: string, signal?: AbortSignal) =>

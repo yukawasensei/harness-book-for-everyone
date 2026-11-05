@@ -14,5 +14,6 @@ export const queryKeys = {
     ["diagnosis", id, stage, version] as const,
   brief: (id: string) => ["brief", id] as const,
   briefVersion: (id: string, version: number) => ["brief-version", id, version] as const,
+  briefDraft: (id: string) => ["brief-draft", id] as const,
   directions: (id: string) => ["directions", id] as const,
 };

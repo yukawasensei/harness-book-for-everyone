@@ -178,8 +178,9 @@ button、card、badge、dialog、alert-dialog、alert、dropdown-menu、tabs（�
 12. **ArtifactTree（产物文件树）**：工作台内容区右侧可拖拽收起的文件树（`resizable`）；顶部「项目简报」+ 按工序/版本/场次·设定·镜头展开；筛选用 `input`、滚动用 `scroll-area`、折叠用 `collapsible`；状态用 `StatusIndicator`；单击打开对应工序或简报标签并定位锚点。
 13. **DiagnosisPanel / DiagnosisResult（模型诊断）**：审阅区下方；「请模型诊断这一版」对 discarded 隐藏、运行中禁用；结果顶部固定「仅参考 · 由模型生成，不是评分」，展示摘要、读取范围与按严重度排序的问题列表（位置、引用块、问题/病因/处方、维度中文名复用 `SCORE_LABELS`）；可切换历史诊断；勾选问题后「按选中问题返工」走现有 `request-changes`（带 `diagnosis_issue_ids`）并开跑；无问题时显示「未发现问题（仅就已读范围）」。纯函数在 `lib/diagnosis-display` / `lib/diagnosis-rework`。
 14. **BriefTab / BriefView / BriefForm（项目简报）**（`features/brief`）：查看与编辑；`BriefSourceBadge` 标用户/建议·未确认/已接受（建议注明「不会进入生成」）；`BriefVersionPicker` 对齐 VersionPicker 风格；字段元数据在 `lib/fields`；例外目标从采用设定集解析名称。
+14.1 **根据点子起草**（`BriefDraftDialog` / `BriefQuestions`）：查看态与未填写态顶栏「根据点子起草」打开 Dialog 输入点子（预填中栏最近一条用户消息）；`POST /brief/draft` 启动独立起草运行，运行中按钮禁用；完成后刷新简报并提示「模型起草了 N 个建议字段，确认前不会进入生成」。有关键问题时在标签顶部展示选项卡（推荐项标「推荐」），采用后把「问题：答案」写入 `must_include` 且来源为 user（契约 questions 无字段关联）；已答折叠为只读。纯函数在 `lib/draft-answer`。
 
-相关配套：SessionList、Composer、VersionPicker、MoreActionsMenu、ReviewPanel / ReviewActions、RatingDialog / RatingPanel、DiagnosisPanel、BriefSourceBadge。
+相关配套：SessionList、Composer、VersionPicker、MoreActionsMenu、ReviewPanel / ReviewActions、RatingDialog / RatingPanel、DiagnosisPanel、BriefSourceBadge、BriefDraftDialog。
 
 ### 版本对比
 

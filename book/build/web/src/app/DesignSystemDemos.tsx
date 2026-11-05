@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { BriefSourceBadge } from "@/features/brief";
+import { BriefQuestions, BriefSourceBadge } from "@/features/brief";
 import { RunRecordsPreview } from "@/features/workbench";
 import { CopyTextButton } from "@/components/common/CopyTextButton";
 import { StatusIndicator } from "@/components/common/StatusIndicator";
@@ -124,12 +124,23 @@ export function DesignSystemDemos() {
       <Separator />
 
       <section className="space-y-3">
-        <SectionTitle>项目简报来源徽标</SectionTitle>
+        <SectionTitle>项目简报来源徽标与起草问题</SectionTitle>
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <BriefSourceBadge source="user" />
           <BriefSourceBadge source="suggested" />
           <BriefSourceBadge source="accepted" />
         </div>
+        <BriefQuestions
+          questions={[
+            {
+              question: "希望故事展开到多大体量？",
+              options: ["三分钟单室短片", "十分钟多场短片"],
+              recommended_index: 0,
+            },
+          ]}
+          brief={null}
+          onAdopt={() => {}}
+        />
       </section>
     </>
   );

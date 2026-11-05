@@ -8,10 +8,12 @@ export function BriefHeader({
   editing,
   canEdit,
   saving,
+  draftBusy,
   onVersionChange,
   onEdit,
   onCancel,
   onSave,
+  onDraft,
 }: {
   versions: number[];
   version: number | null;
@@ -19,10 +21,12 @@ export function BriefHeader({
   editing: boolean;
   canEdit: boolean;
   saving: boolean;
+  draftBusy?: boolean;
   onVersionChange: (version: number | null) => void;
   onEdit: () => void;
   onCancel: () => void;
   onSave: () => void;
+  onDraft?: () => void;
 }) {
   return (
     <div className="border-border/70 flex h-9 items-center justify-between gap-2 border-b bg-card/30 px-3">
@@ -46,9 +50,23 @@ export function BriefHeader({
             </Button>
           </>
         ) : (
-          <Button type="button" size="sm" variant="outline" className="h-7 text-xs" onClick={onEdit} disabled={!canEdit}>
-            {currentVersion == null ? "填写" : "编辑"}
-          </Button>
+          <>
+            {onDraft && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs"
+                onClick={onDraft}
+                disabled={draftBusy}
+              >
+                根据点子起草
+              </Button>
+            )}
+            <Button type="button" size="sm" variant="outline" className="h-7 text-xs" onClick={onEdit} disabled={!canEdit}>
+              {currentVersion == null ? "填写" : "编辑"}
+            </Button>
+          </>
         )}
       </div>
     </div>

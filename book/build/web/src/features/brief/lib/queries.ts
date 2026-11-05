@@ -1,5 +1,5 @@
 import type { Brief } from "@contracts";
-import { endpoints } from "@/lib/api";
+import { endpoints, queryKeys } from "@/lib/api";
 
 export type BriefState = {
   current_version: number | null;
@@ -7,9 +7,9 @@ export type BriefState = {
   brief: Brief | null;
 };
 
-export const briefQueryKey = (projectId: string) => ["brief", projectId] as const;
+export const briefQueryKey = (projectId: string) => queryKeys.brief(projectId);
 export const briefVersionKey = (projectId: string, version: number) =>
-  ["brief-version", projectId, version] as const;
+  queryKeys.briefVersion(projectId, version);
 
 export function briefQuery(projectId: string) {
   return {
@@ -26,5 +26,13 @@ export function briefVersionQuery(projectId: string, version: number | null, cur
     queryFn: ({ signal }: { signal: AbortSignal }) =>
       endpoints.projects.brief.version(projectId, version!, signal),
     enabled: Boolean(projectId) && viewingHistory,
+  };
+}
+
+export function briefDraftQuery(projectId: string) {
+  return {
+    queryKey: queryKeys.briefDraft(projectId),
+    queryFn: ({ signal }: { signal: AbortSignal }) => endpoints.projects.brief.draft.get(projectId, signal),
+    enabled: Boolean(projectId),
   };
 }
