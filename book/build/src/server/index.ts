@@ -2,6 +2,7 @@ import { DEFAULT_THREAD_ID } from "../project/threads.js";
 import { ProjectFormatUnsupported } from "../project/format.js";
 import { authenticate, hostingFromEnv, publicData, TenantQuota, validateHosting, type HostingOptions } from "./hosting.js";
 import { createServer } from "node:http";
+import { randomUUID } from "node:crypto";
 import { ProjectStore } from "../project/store.js";
 import { RunRecords } from "../project/run-records.js";
 import { STAGE_PROMPTS } from "../agent/prompts.js";
@@ -12,6 +13,7 @@ import { StageRuns, type SessionFactory } from "./runs.js";
 import { ProjectTimeline } from "./timeline.js";
 import { scrubSecrets } from "../agent/model.js";
 import { routeStage } from "./stage-routes.js";
+import { writeServerLog, type ServerLogger } from "./diagnostics.js";
 
 export interface ServerOptions {
   root: string;
@@ -26,6 +28,7 @@ export function createLocalServer(options: ServerOptions) {
   const hosting = options.hosting ?? hostingFromEnv();
   validateHosting(hosting);
   const hosted = hosting.mode === "hosted";
+  const log: ServerLogger = entry => writeServerLog(entry, Object.values(hosting.tokens ?? {}));
   if (hosted && options.store) throw new Error("hosted 必须使用按用户分区的 ProjectStore");
   const sanitize = (data: unknown) => hosted ? publicData(data, options.root, Object.values(hosting.tokens!)) : data;
   const contexts = new Map<string, { store: ProjectStore; events: ProjectEvents; runs: StageRuns; quota?: TenantQuota }>();
@@ -34,7 +37,7 @@ export function createLocalServer(options: ServerOptions) {
     if (!value) {
       const store = hosted ? new ProjectStore(options.root, user) : options.store ?? new ProjectStore(options.root);
       const quota = hosted ? new TenantQuota(options.root, user, hosting) : undefined;
-      const events = new ProjectEvents(sanitize);
+      const events = new ProjectEvents(sanitize, log);
       const cleanTimeline = (data: unknown) => JSON.parse(scrubSecrets(JSON.stringify(publicData(data, options.root, Object.values(hosting.tokens ?? {})))));
       const timeline = new ProjectTimeline(store, events, cleanTimeline);
       const runs = new StageRuns(options.root, store, events, options.sessionFactory, quota ? (id, stage) => quota.reserve(id, stage) : undefined, timeline);
@@ -44,8 +47,11 @@ export function createLocalServer(options: ServerOptions) {
   }
   if (!hosted) context("local");
   const server = createServer((request, response) => {
+    const requestId = randomUUID();
+    let projectId: string | undefined;
     const send = (status: number, data: unknown) => json(response, status, sanitize(data));
     void route().catch(error => {
+      log({ event: "request.error", request_id: requestId, project_id: projectId, method: request.method, response_started: response.headersSent, error });
       if (response.headersSent) { response.end(); return; }
       if (error instanceof ProjectFormatUnsupported) send(409, { error: error.message, code: error.code });
       else if (error instanceof HttpError) send(error.status, { error: error.message });
@@ -86,6 +92,7 @@ export function createLocalServer(options: ServerOptions) {
       }
       if (parts[0] !== "api" || parts[1] !== "projects" || !parts[2]) throw new HttpError(404, "接口不存在");
       const id = parts[2];
+      projectId = id;
       validation(() => store.projectDir(id));
       try { store.load(id); }
       catch (error) {
@@ -153,7 +160,7 @@ export function createLocalServer(options: ServerOptions) {
         return send(200, await runs.message(id, input.text.trim(), threadFor(input.thread_id)));
       }
       if (parts.length === 4 && parts[3] === "events" && method === "GET") {
-        events.connect(id, response, { type: "project_state", project: runs.detail(id) });
+        events.connect(id, response, { type: "project_state", project: runs.detail(id) }, requestId);
         return;
       }
       if (parts.length === 4 && parts[3] === "abort" && method === "POST") {
