@@ -42,7 +42,7 @@ function ImpactContent({ impact }: { impact: NonNullable<ProjectDetail["bible_im
     <Collapsible open={open} onOpenChange={setOpen} className="rounded-md border border-border/80 p-2.5 text-xs">
       <CollapsibleTrigger className="hover:text-primary flex w-full items-center justify-between font-medium">
         <span>设定影响分析（设定集 v{impact.from ?? "?"} → v{impact.to ?? "?"}）</span>
-        <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("size-3.5 transition-transform duration-moderate ease-fluid", open && "rotate-180")} />
       </CollapsibleTrigger>
       <CollapsibleContent forceMount className="mt-2 space-y-1.5 text-muted-foreground pt-1 border-t border-border/60">
         {impact.unknown ? (

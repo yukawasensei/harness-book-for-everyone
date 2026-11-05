@@ -123,7 +123,7 @@ export function ArtifactPanel({
             {project.staging[stage]!.revise_from !== null ? ` 请从 v${project.staging[stage]!.revise_from} 的按意见修改入口继续。` : ""}
           </Alert>
         )}
-        {project && <BibleImpactNotice key={`${stage}:${version}`} project={project} stage={stage} version={version} />}
+        {project && <BibleImpactNotice key={`bible-impact:${stage}:${version}`} project={project} stage={stage} version={version} />}
 
         <div className="border-border/80 bg-card max-w-full min-w-0 overflow-x-hidden rounded-lg border p-3 shadow-2xs" aria-label="产物内容">
           {preview.previewError ? (
@@ -150,7 +150,7 @@ export function ArtifactPanel({
         </div>
 
         <ReviewPanel
-          key={`${stage}:${version}`} stage={stage} state={state} version={version}
+          key={`review:${stage}:${version}`} stage={stage} state={state} version={version}
           loaded={loaded} revision={revision} implemented={implemented}
           programAssembled={version !== null && project?.provenance?.[stage]?.[version]?.generated_by === "reassemble"}
           busy={busy} runReason={blockedReason} error={error} demo={demo}

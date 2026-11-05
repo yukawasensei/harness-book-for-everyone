@@ -33,9 +33,27 @@
   --model-foreground: oklch(0.98 0.01 250);
   --injected: oklch(0.52 0.065 155);
   --injected-foreground: oklch(0.98 0.01 155);
+  --overlay: oklch(0 0 0 / 0.4);
   --radius: 0.5rem;
   --font-sans: system-ui, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* 动效刻度与缓动 (Fluid Functionalism) */
+  --duration-fast: 80ms;
+  --duration-moderate: 160ms;
+  --duration-slow: 240ms;
+  --duration-fast-exit: 60ms;
+  --duration-moderate-exit: 120ms;
+  --duration-slow-exit: 160ms;
+  --ease-out-fluid: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-fluid: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* 浮层层级刻度 (z-index) */
+  --z-sticky: 30;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-popover: 60;
+  --z-tooltip: 70;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -44,7 +62,7 @@
     --foreground: oklch(0.92 0.005 260);
     --card: oklch(0.22 0.008 260);
     --card-foreground: oklch(0.92 0.005 260);
-    --popover: oklch(0.22 0.008 260);
+    --popover: oklch(0.26 0.01 260);
     --popover-foreground: oklch(0.92 0.005 260);
     --primary: oklch(0.88 0.01 260);
     --primary-foreground: oklch(0.2 0.008 260);
@@ -68,6 +86,7 @@
     --model-foreground: oklch(0.18 0.02 250);
     --injected: oklch(0.65 0.06 155);
     --injected-foreground: oklch(0.18 0.02 155);
+    --overlay: oklch(0 0 0 / 0.8);
   }
 }
 
@@ -76,7 +95,7 @@
   --foreground: oklch(0.92 0.005 260);
   --card: oklch(0.22 0.008 260);
   --card-foreground: oklch(0.92 0.005 260);
-  --popover: oklch(0.22 0.008 260);
+  --popover: oklch(0.26 0.01 260);
   --popover-foreground: oklch(0.92 0.005 260);
   --primary: oklch(0.88 0.01 260);
   --primary-foreground: oklch(0.2 0.008 260);
@@ -100,6 +119,7 @@
   --model-foreground: oklch(0.18 0.02 250);
   --injected: oklch(0.65 0.06 155);
   --injected-foreground: oklch(0.18 0.02 155);
+  --overlay: oklch(0 0 0 / 0.8);
 }
 
 @theme inline {
@@ -131,6 +151,7 @@
   --color-model-foreground: var(--model-foreground);
   --color-injected: var(--injected);
   --color-injected-foreground: var(--injected-foreground);
+  --color-overlay: var(--overlay);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -155,6 +176,35 @@
   --text-xl--line-height: 1.75rem;
   --text-2xl: 1.5rem;
   --text-2xl--line-height: 2rem;
+
+  /* 默认过渡时长与通用缓动 */
+  --default-transition-duration: 80ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* 动效刻度 (Fluid Functionalism) */
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-moderate: var(--duration-moderate);
+  --transition-duration-slow: var(--duration-slow);
+  --transition-duration-fast-exit: var(--duration-fast-exit);
+  --transition-duration-moderate-exit: var(--duration-moderate-exit);
+  --transition-duration-slow-exit: var(--duration-slow-exit);
+
+  /* 缓动 */
+  --ease-out-fluid: var(--ease-out-fluid);
+  --ease-fluid: var(--ease-fluid);
+
+  /* 浮层层级刻度 (z-index) */
+  --z-index-sticky: var(--z-sticky);
+  --z-index-overlay: var(--z-overlay);
+  --z-index-modal: var(--z-modal);
+  --z-index-popover: var(--z-popover);
+  --z-index-tooltip: var(--z-tooltip);
+
+  /* 浮层表面与阴影 */
+  --shadow-popover: 0 1px 2px oklch(0 0 0 / 0.05), 0 4px 12px oklch(0 0 0 / 0.08);
+  --shadow-modal: 0 1px 3px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.12);
+  --shadow-press: inset 0 1px 2px oklch(0 0 0 / 0.08);
+  --shadow-press-strong: inset 0 1px 2px oklch(0 0 0 / 0.22);
 }
 
 @layer base {
@@ -232,10 +282,28 @@
   }
   /* react-resizable-panels 分隔条 */
   [data-separator] {
-    @apply bg-border w-px transition-colors;
+    @apply bg-border w-px transition-colors duration-fast ease-fluid;
   }
   [data-separator]:hover,
+  [data-separator][data-separator="hover"],
   [data-separator][data-separator="active"] {
     @apply bg-ring;
+  }
+}
+
+/* 减少动态效果：去掉位移与缩放，保留颜色和透明度反馈 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-enter-rotate: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-exit-rotate: 0 !important;
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow !important;
   }
 }

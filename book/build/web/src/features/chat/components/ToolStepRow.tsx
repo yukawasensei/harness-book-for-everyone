@@ -41,7 +41,7 @@ export function ToolStepRow({ step }: { step: ToolStepItem }) {
             </div>
             {hasDetails && (
               <ChevronDown
-                className={cn("size-3 text-muted-foreground/50 shrink-0 transition-transform duration-150", open && "rotate-180")}
+                className={cn("size-3 text-muted-foreground/50 shrink-0 transition-transform duration-moderate ease-fluid", open && "rotate-180")}
               />
             )}
           </button>

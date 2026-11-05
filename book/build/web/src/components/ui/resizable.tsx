@@ -38,19 +38,19 @@ function ResizableHandle({
     <Separator
       data-slot="resizable-handle"
       className={cn(
-        "bg-border hover:bg-ring relative flex items-center justify-center transition-colors",
+        "bg-border hover:bg-ring data-[separator=hover]:bg-ring data-[separator=active]:bg-ring active:bg-ring focus-visible:bg-ring relative z-sticky flex items-center justify-center transition-colors duration-fast ease-fluid",
         "data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full",
         "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px",
-        "after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2",
+        "after:absolute after:inset-y-0 after:left-1/2 after:w-2.5 after:-translate-x-1/2",
         "focus-visible:ring-ring focus-visible:ring-1 focus-visible:outline-none",
-        "data-[orientation=horizontal]:after:left-0 data-[orientation=horizontal]:after:h-1 data-[orientation=horizontal]:after:w-full data-[orientation=horizontal]:after:translate-x-0 data-[orientation=horizontal]:after:-translate-y-1/2 data-[orientation=horizontal]:after:top-1/2",
+        "data-[orientation=horizontal]:after:left-0 data-[orientation=horizontal]:after:top-1/2 data-[orientation=horizontal]:after:h-2.5 data-[orientation=horizontal]:after:w-full data-[orientation=horizontal]:after:translate-x-0 data-[orientation=horizontal]:after:-translate-y-1/2",
         className,
       )}
       {...props}
     >
       {withHandle ? (
         <div
-          className="bg-border z-10 flex h-4 w-3 items-center justify-center rounded-sm border border-border"
+          className="bg-border group-hover:bg-ring group-focus:bg-ring z-10 flex h-4 w-3 items-center justify-center rounded-sm border border-border transition-colors duration-fast ease-fluid"
           aria-hidden
         />
       ) : null}

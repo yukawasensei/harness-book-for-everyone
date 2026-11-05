@@ -48,7 +48,7 @@ export function ToolStepGroup({
               </span>
             </div>
             <ChevronDown
-              className={cn("size-3.5 text-muted-foreground/60 shrink-0 transition-transform duration-150", open && "rotate-180")}
+              className={cn("size-3.5 text-muted-foreground/60 shrink-0 transition-transform duration-moderate ease-fluid", open && "rotate-180")}
             />
           </button>
         </CollapsibleTrigger>

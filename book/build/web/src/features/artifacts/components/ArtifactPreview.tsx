@@ -156,7 +156,7 @@ function ArtifactData({ value }: { value: unknown }) {
     <Collapsible open={open} onOpenChange={setOpen} className={cn("mt-2", wrap)}>
       <CollapsibleTrigger className="hover:text-primary flex items-center gap-1 text-xs font-medium">
         <span>查看原始 JSON</span>
-        <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("size-3.5 transition-transform duration-moderate ease-fluid", open && "rotate-180")} />
       </CollapsibleTrigger>
       <CollapsibleContent>
         <pre className={cn("bg-muted/40 mt-1.5 rounded-md p-2 font-mono text-xs whitespace-pre-wrap break-all", wrap)}>

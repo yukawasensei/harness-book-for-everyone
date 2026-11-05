@@ -48,7 +48,7 @@
 |---|---|
 | background / foreground | 页面底与正文 |
 | card / card-foreground / muted / muted-foreground | 卡片与次要文案 |
-| popover / popover-foreground | 浮层 |
+| popover / popover-foreground | 浮层（暗色下 26% L，比卡片/弹窗高一档亮度） |
 | border / input / ring | 边框、表单、焦点环 |
 | primary / primary-foreground | 主操作（石墨深灰，深底白字） |
 | secondary / accent（及 *-foreground） | 次要面与高亮（中性灰） |
@@ -57,6 +57,44 @@
 | model / injected（及 *-foreground） | 提示词：模型部分（蓝）/ 程序注入（绿） |
 | radius-sm/md/lg/xl | 圆角刻度 |
 | font-sans / font-mono | 正文字体 / 等宽 |
+
+### 动效刻度（Motion Tokens · 借鉴 Fluid Functionalism）
+
+所有过渡与动画时长收敛为统一刻度，严禁在业务组件中手写 `duration-150`、`duration-300` 等任意值。
+
+| Token | 时长 / 曲线 | 用途 |
+|---|---|---|
+| `duration-fast` / `duration-fast-exit` | 80ms / 60ms | 按钮悬停与按下、小反馈、菜单项、标签切换 |
+| `duration-moderate` / `duration-moderate-exit` | 160ms / 120ms | 下拉菜单展开收起、滚动条滑块变宽与显隐、折叠展开 |
+| `duration-slow` / `duration-slow-exit` | 240ms / 160ms | 模态弹窗（Dialog / AlertDialog / Sheet）进入与退出 |
+| `ease-out-fluid` | `cubic-bezier(0.23, 1, 0.32, 1)` | 进场、展开、减速到位的平滑缓动 |
+| `ease-fluid` | `cubic-bezier(0.4, 0, 0.2, 1)` | 通用标准过渡缓动 |
+
+`prefers-reduced-motion: reduce` 下强制去掉位移（translate）与缩放（scale），仅保留颜色、透明度与阴影反馈。
+
+### 浮层层级刻度（Z-Index Tokens）
+
+浮层与定位层一律使用下表语义刻度，不再散落手写 `z-50`：
+
+| Token | 值 | 对应原语与用途 |
+|---|---|---|
+| `z-sticky` | 30 | 吸顶工具栏、分栏固定头、分栏拖拽手柄命中层 |
+| `z-overlay` | 40 | 弹窗背景遮罩（使用 `--overlay` / `bg-overlay` token：浅色 40% 黑，暗色 80% 黑） |
+| `z-modal` | 50 | 模态弹窗（Dialog、AlertDialog、Sheet） |
+| `z-popover` | 60 | 弹出层与菜单（Popover、DropdownMenu） |
+| `z-tooltip` | 70 | 悬停提示（Tooltip） |
+
+浮层表面：暗色模式下弹出层比所在卡片/弹窗亮一档（Card 22% L < Popover 26% L），浅色模式使用细边框（`border-border`）搭配小阴影（`shadow-popover`、`shadow-modal`）。
+
+### 阴影与按下刻度（Shadow Tokens）
+
+| Token | 值 | 用途 |
+|---|---|---|
+| `shadow-popover` | `0 1px 2px oklch(0 0 0 / 0.05), 0 4px 12px oklch(0 0 0 / 0.08)` | 菜单、Popover、Tooltip 微投影 |
+| `shadow-modal` | `0 1px 3px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.12)` | 模态弹窗（Dialog / AlertDialog / Sheet）中深度投影 |
+| `shadow-press` | `inset 0 1px 2px oklch(0 0 0 / 0.08)` | 浅底/描边按钮按下内收阴影（outline / subtle / secondary / ghost） |
+| `shadow-press-strong` | `inset 0 1px 2px oklch(0 0 0 / 0.22)` | 深色/实色按钮按下内收阴影（default / destructive） |
+
 
 Light + dark 跟随 `prefers-color-scheme`（另有 `.dark` 变体钩子）。组件内只用 Tailwind token 类，不写十六进制、不写 inline style、不写散落自定义 CSS 类。滚动条（原生 + ScrollArea）用 `border` / `muted-foreground` token，并设 `color-scheme`，避免暗色下亮白轨道。站点图标为 `public/favicon.svg`（Clapperboard 简化）。
 
@@ -73,11 +111,14 @@ button、card、badge、dialog、alert-dialog、alert、dropdown-menu、tabs（�
 - 交互容器优先用这些原语；变体用 `cva`。
 - 一文件一组件，单文件必须 ≤200 行（ESLint `max-lines`）。
 - 图标只用 `lucide-react`，禁止 emoji 当图标。
-- **button**：变体含 `subtle`（轻描边 CTA：`border-border/70`、无阴影、`hover:bg-accent/60`）；侧栏「新建项目」等用 `variant="subtle" size="sm"`，布局宽度用 `className`（如 `w-full`），不在业务处叠 border/shadow/hover。
-- **scroll-area**：默认 `orientation="vertical"`，Viewport 直接子层强制块级 + `min-w-0`，避免 Radix `display:table` 撑宽导致 `truncate` 失效；需要横向滚动时显式传 `orientation="horizontal"` 或 `"both"`（保留 Radix 内容撑宽）。
+- **button**：变体含 `default` / `secondary` / `outline` / `subtle` / `destructive` / `ghost` / `link`。hover、active、disabled、loading 各态明确；按下采用 token 化内收阴影（`active:shadow-press` / `active:shadow-press-strong`）与背景加深，**不对整按钮 scale**，布局框与文字位置保持稳定；支持 `loading` 属性，通过隐藏原始文字占位与居中 Spinner 实现加载态宽度不变；侧栏「新建项目」等用 `variant="subtle" size="sm"`。
+- **dialog** / **alert-dialog** / **sheet**：层级使用 `z-modal`（50）与 `z-overlay`（40，遮罩统一使用 `bg-overlay` token：浅色 40% 黑，暗色 80% 黑）；进入 slow（240ms）并伴随 `scale .97→1`，退出 slow-exit（160ms）；严格保留 Radix 焦点陷阱、Esc 键退出与关闭后 DOM 卸载。
+- **dropdown-menu** / **popover**：层级使用 `z-popover`（60）；进入/退出使用 `zoom-in-97`/`zoom-out-97`；暗色模式下使用 `--popover` 亮色表面（26% L），视觉上明确浮于 Card（22% L）与 Dialog 上方；浅色搭配细边与小阴影（`shadow-popover`）。
+- **tooltip**：层级使用 `z-tooltip`（70）；默认保持 200ms 等待延迟；出现时伴随 4-6px 微位移与淡入（`slide-in-from-*`）；避免全文 tooltip 随光标乱晃。
+- **scroll-area**：默认 `orientation="vertical"`，Viewport 直接子层强制块级 + `min-w-0`，避免 Radix `display:table` 撑宽导致 `truncate` 失效；需要横向滚动时显式传 `orientation="horizontal"` 或 `"both"`。滑块静止时细（4px），悬停或拖拽时变宽至 6px（`duration-moderate` 160ms 过渡）；停止滚动后通过 `forceMount` 与 Radix `data-state` 驱动 120ms 渐隐退出；不使用遮挡内容的边缘渐变蒙版。
 - **alert**：内联提示横幅；变体 `info` / `warning` / `destructive` / `success`，只用语义 token；替换业务里手写 `bg-warning/15` 类横幅。
 - **ClosableTabsTrigger**（`tabs.tsx`）：基于 Radix Tabs 的可关闭标签触发器；关闭钮用 `Button` ghost/icon（`asChild` 避免嵌套 button）；保留方向键切换与 ARIA；工作台标签栏使用。
-- **resizable**：封装 `react-resizable-panels` 的 `Group` / `Panel` / 带 border token 与悬停态的拖拽手柄（`ResizableHandle`）；AppShell 三栏与工作台内容区 / 文件树分栏共用。
+- **resizable**：封装 `react-resizable-panels` 的 `Group` / `Panel` / 带 border token 与悬停态的拖拽手柄（`ResizableHandle`）；AppShell 三栏与工作台内容区 / 文件树分栏共用。手柄 hover（涵盖 `:hover` 与 `data-[separator=hover]`）、拖动（`data-[separator=active]`）与键盘焦点三态可见；细线外保留 10px 透明命中区（`after:w-2.5`）并配置 `z-sticky` 避免被邻接面板覆盖；不对拖动宽度加过渡，确保拖拽完全跟手。
 
 ## 通用组件（`components/common`）
 

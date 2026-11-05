@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/resizable";
 import { Separator } from "@/components/ui/separator";
 import { ClosableTabsTrigger, Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MotionPrimitivesDemos } from "./MotionPrimitivesDemos";
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="text-sm font-semibold">{children}</h2>;
@@ -30,6 +31,10 @@ export function DesignSystemDemos() {
           <Alert variant="success" className="font-medium">全流程已完成 · 四阶段产物均已采用</Alert>
         </div>
       </section>
+
+      <Separator />
+
+      <MotionPrimitivesDemos />
 
       <Separator />
 
