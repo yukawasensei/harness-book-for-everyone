@@ -82,7 +82,22 @@ export function TreeRow({
       onFocus={onFocus}
     >
       <NodeIcon node={node} expanded={expanded} />
-      <span className="min-w-0 flex-1 truncate">{node.label}</span>
+      {node.kind === "run" && node.label.includes(" · ") ? (
+        (() => {
+          const [stageName, timeText] = node.label.split(" · ");
+          return (
+            <>
+              <span className="sr-only">{node.label}</span>
+              <span aria-hidden="true" className="flex min-w-0 flex-1 items-center gap-1">
+                <span className="min-w-0 truncate">{stageName}</span>
+                <span className="shrink-0 text-muted-foreground text-xs">· {timeText}</span>
+              </span>
+            </>
+          );
+        })()
+      ) : (
+        <span className="min-w-0 flex-1 truncate">{node.label}</span>
+      )}
       {node.record && <RunStatus reason={node.record.stop_reason} hasErrors={node.record.has_errors} />}
       {node.status ? (
         <StatusIndicator value={node.status} showLabel="auto" className="ml-auto shrink-0" />

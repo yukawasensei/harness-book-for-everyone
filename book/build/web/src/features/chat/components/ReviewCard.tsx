@@ -55,31 +55,35 @@ export function ReviewCard({
   }, [revisionProp, projectId, stage, version]);
 
   const lines = reviewCardSummaryLines(stage, revision);
+  const isFirstEdition = lines.length === 1 && lines[0] === "首版";
   const showCompare = canCompareRevision(revision) && Boolean(onViewArtifact);
 
   return (
     <Card className={cn("border-border bg-card max-w-2xl w-full shadow-xs", className)}>
-      <CardContent className="space-y-3.5 p-4">
-        <div className="flex items-center justify-between gap-2 border-b border-border/50 pb-2.5">
+      <CardContent className="space-y-3 p-4">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <FileText className="size-4 shrink-0 text-foreground" />
             <span className="text-sm font-semibold text-foreground truncate">
               {stageLabel} v{version} · 已交稿
             </span>
+            {isFirstEdition && (
+              <span className="text-muted-foreground text-xs font-normal">首版</span>
+            )}
           </div>
           {decision ? (
             <StatusIndicator value={{ kind: "review", status: decision }} />
           ) : null}
         </div>
 
-        <SceneChangeSummary lines={lines} />
+        {!isFirstEdition && <SceneChangeSummary lines={lines} />}
 
         {note && decision === "changes_requested" && (
-          <p className="text-muted-foreground bg-muted/40 border border-border/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">{note}</p>
+          <p className="text-muted-foreground bg-muted/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">{note}</p>
         )}
 
         {onViewArtifact && (
-          <div className="flex flex-wrap gap-2 pt-0.5">
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
             {showCompare ? (
               <Button
                 type="button"

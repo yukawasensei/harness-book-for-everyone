@@ -81,7 +81,7 @@ export function OverviewTab({
                 <Card
                   className={cn(
                     "border-border/70 gap-0 rounded-lg py-0 shadow-xs transition-colors hover:bg-accent/30 hover:border-border",
-                    isNext && "ring-primary/30 ring-1 border-primary/40",
+                    isNext ? "bg-accent/30 border-border" : "bg-card",
                   )}
                 >
                   <CardContent className="flex flex-col gap-1 p-2.5">

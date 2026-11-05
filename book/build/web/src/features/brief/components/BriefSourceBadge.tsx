@@ -15,7 +15,7 @@ export function BriefSourceBadge({ source }: { source: BriefSource | undefined }
         {SOURCE_LABELS[source]}
       </Badge>
       {!entersGeneration(source) && (
-        <span className="text-muted-foreground/80 text-2xs">不会进入生成</span>
+        <span className="sr-only">不会进入生成</span>
       )}
     </span>
   );

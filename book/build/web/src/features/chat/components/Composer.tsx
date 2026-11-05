@@ -104,7 +104,7 @@ export function Composer({
             className="h-[var(--composer-height,3.5rem)] min-h-[3.5rem] max-h-[10.5rem] w-full resize-none border-0 bg-transparent p-1 text-sm shadow-none placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:outline-none"
           />
 
-          <div className="mt-2 flex items-center justify-between gap-2 border-t border-border/40 pt-1.5">
+          <div className="mt-1 flex items-center justify-between gap-2 pt-0.5">
             <span className="text-muted-foreground/70 text-xs pl-1">
               {running ? "正在运行…" : "Enter 发送 · Shift+Enter 换行"}
             </span>

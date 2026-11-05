@@ -65,7 +65,7 @@ export function ToolStepGroup({
                 </p>
               </div>
             )}
-            <div className="space-y-0.5 divide-y divide-border/20 pt-0.5">
+            <div className="space-y-1 pt-0.5">
               {group.steps.map(step => (
                 <ToolStepRow key={step.id} step={step} />
               ))}

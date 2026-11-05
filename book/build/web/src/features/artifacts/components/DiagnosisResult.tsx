@@ -60,16 +60,16 @@ export function DiagnosisResult({
       {issues.length === 0 ? (
         <p className="text-muted-foreground">{DIAGNOSIS_EMPTY_ISSUES}</p>
       ) : (
-        <ul className="space-y-2" aria-label="诊断问题列表">
+        <ul className="space-y-2.5" aria-label="诊断问题列表">
           {issues.map(issue => {
             const severity = issue.severity as DiagnosisSeverity;
             const checked = selected.includes(issue.issue_id);
             return (
-              <li key={issue.issue_id} className="rounded-md border border-border/80 p-2.5 space-y-1.5">
+              <li key={issue.issue_id} className="rounded-md bg-muted/30 p-3 space-y-1.5">
                 <label className="flex items-start gap-2 cursor-pointer">
                   <input
                     type="checkbox"
-                    className="mt-0.5 accent-primary"
+                    className="mt-0.5 accent-primary shrink-0"
                     checked={checked}
                     disabled={actionBusy}
                     onChange={() => toggle(issue.issue_id)}

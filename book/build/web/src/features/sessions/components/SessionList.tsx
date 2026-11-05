@@ -24,7 +24,7 @@ export function SessionList({ projects, selectedId, selectedThreadId, threadsByP
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col">
       <div className="border-border/70 space-y-2 border-b px-3 py-2.5">
-        <Button variant="subtle" size="sm" onClick={onCreate} disabled={creating} className="w-full">
+        <Button variant="subtle" size="sm" onClick={onCreate} disabled={creating} className="w-full h-7 text-xs font-medium">
           <Plus className="size-3.5" />新建项目
         </Button>
         <Input aria-label="搜索项目与会话" placeholder="搜索项目与会话" value={search} onChange={event => onSearchChange(event.target.value)} className="h-7 text-xs bg-muted/40 border-border/60 placeholder:text-muted-foreground/70" />

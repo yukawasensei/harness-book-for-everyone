@@ -30,14 +30,14 @@ export function DirectionOptionItem({
       }}
       aria-pressed={readOnly ? undefined : selected}
       className={cn(
-        "rounded-lg border p-3.5 transition-colors duration-fast text-left",
+        "rounded-lg p-3.5 transition-colors duration-fast text-left",
         readOnly
           ? isChosen
-            ? "border-primary/60 bg-accent/30 shadow-xs"
-            : "border-border/40 bg-muted/15 opacity-65 cursor-default"
+            ? "bg-accent/40 ring-1 ring-primary/40"
+            : "bg-muted/15 opacity-65 cursor-default"
           : selected
-            ? "border-primary bg-accent/40 shadow-xs ring-1 ring-primary/30 cursor-pointer"
-            : "border-border/70 bg-card hover:bg-accent/25 hover:border-border cursor-pointer",
+            ? "bg-accent/40 ring-1 ring-primary/50 cursor-pointer"
+            : "bg-muted/30 hover:bg-muted/50 cursor-pointer",
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -60,7 +60,7 @@ export function DirectionOptionItem({
         {option.logline}
       </p>
 
-      <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs border-t border-border/40 pt-2.5">
+      <div className="mt-2 grid grid-cols-1 gap-y-1.5 text-xs pt-0.5">
         <div>
           <span className="text-muted-foreground font-medium">关键选择：</span>
           <span className="text-foreground">{option.protagonist_choice}</span>

@@ -77,17 +77,18 @@ function StringListEditor({ brief, fieldKey, onChange }: {
   return (
     <div className="space-y-1.5">
       {brief[fieldKey].map((item, index) => (
-        <div key={index} className="flex gap-1.5">
+        <div key={index} className="flex items-center gap-1.5">
           <Input value={item} aria-label={`${fieldKey}-${index}`}
             onChange={e => onChange(updateStringListItem(brief, fieldKey, index, e.target.value))}
             className="h-8 text-sm" />
-          <Button type="button" size="icon" variant="ghost" aria-label="删除一行"
+          <Button type="button" size="sm" variant="ghost" aria-label="删除一行"
+            className="size-8 p-0 shrink-0"
             onClick={() => onChange(removeStringListItem(brief, fieldKey, index))}>
             <Trash2 className="size-3.5" />
           </Button>
         </div>
       ))}
-      <Button type="button" size="sm" variant="outline" className="h-7 text-xs gap-1"
+      <Button type="button" size="sm" variant="outline" className="gap-1 text-xs"
         onClick={() => onChange(addStringListItem(brief, fieldKey))}>
         <Plus className="size-3.5" />添加
       </Button>
@@ -101,10 +102,11 @@ function ExceptionsEditor({ brief, onChange }: { brief: Brief; onChange: (next: 
     <div className="space-y-2">
       {list.map((item, index) => (
         <div key={index} className="border-border/60 space-y-1.5 rounded-md border p-2">
-          <div className="flex gap-1.5">
+          <div className="flex items-center gap-1.5">
             <Input value={item.target_id} aria-label={`例外目标-${index}`} className="h-8 font-mono text-xs"
               onChange={e => onChange(updateException(brief, index, { target_id: e.target.value }))} />
-            <Button type="button" size="icon" variant="ghost" aria-label="删除例外"
+            <Button type="button" size="sm" variant="ghost" aria-label="删除例外"
+              className="size-8 p-0 shrink-0"
               onClick={() => onChange(removeException(brief, index))}>
               <Trash2 className="size-3.5" />
             </Button>
@@ -115,7 +117,7 @@ function ExceptionsEditor({ brief, onChange }: { brief: Brief; onChange: (next: 
             onChange={e => onChange(updateException(brief, index, { reason: e.target.value }))} />
         </div>
       ))}
-      <Button type="button" size="sm" variant="outline" className="h-7 text-xs gap-1"
+      <Button type="button" size="sm" variant="outline" className="gap-1 text-xs"
         onClick={() => onChange(addException(brief))}>
         <Plus className="size-3.5" />添加例外
       </Button>

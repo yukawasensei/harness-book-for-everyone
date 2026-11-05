@@ -126,7 +126,7 @@ export function ArtifactPanel({
         )}
         {project && <BibleImpactNotice key={`bible-impact:${stage}:${version}`} project={project} stage={stage} version={version} />}
 
-        <div className="border-border/80 bg-card max-w-full min-w-0 overflow-x-hidden rounded-lg border p-3 shadow-2xs" aria-label="产物内容">
+        <div className="max-w-full min-w-0 overflow-x-hidden space-y-3" aria-label="产物内容">
           {preview.previewError ? (
             <p className="text-destructive text-xs" role="alert">{preview.previewError}</p>
           ) : !preview.visiblePreview ? (

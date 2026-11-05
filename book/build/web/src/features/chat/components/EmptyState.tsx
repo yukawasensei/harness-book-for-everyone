@@ -56,16 +56,18 @@ export function EmptyState({
           说一句想法，织影按「故事 → 剧本 → 设定集 → 分镜板」逐道交稿，每一步等你确认签字。
         </p>
         {onOpenBrief && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={sending}
-            className="text-muted-foreground"
-            onClick={() => { void onOpenBrief(); }}
-          >
-            先填写项目简报
-          </Button>
+          <div className="pt-1">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={sending}
+              className="text-xs"
+              onClick={() => { void onOpenBrief(); }}
+            >
+              先填写项目简报
+            </Button>
+          </div>
         )}
       </div>
 
@@ -81,7 +83,7 @@ export function EmptyState({
             placeholder="描述你想拍的短片，例如题材、主角或一个画面…"
             sending={sending}
             errorMessage={errorMessage}
-            className="rounded-xl border border-border/80 bg-card p-3 shadow-xs"
+            className="border-0 bg-transparent p-0 sm:p-0 shadow-none backdrop-blur-none"
           />
         </div>
       )}
@@ -107,10 +109,6 @@ export function EmptyState({
           </button>
         ))}
       </div>
-
-      <p className="text-muted-foreground/70 text-xs leading-relaxed max-w-lg">
-        输入框支持直接描述题材、主角设定或开场画面；也可点击上方卡片快速载入示例。
-      </p>
     </div>
   );
 }

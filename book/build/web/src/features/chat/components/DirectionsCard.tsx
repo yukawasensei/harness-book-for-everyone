@@ -87,7 +87,7 @@ export function DirectionsCard({
   return (
     <Card className={cn("border-border bg-card max-w-2xl w-full shadow-xs", className)}>
       <CardContent className="space-y-3.5 p-4">
-        <div className="flex items-center justify-between gap-2 border-b border-border/50 pb-2.5">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Compass className="size-4 shrink-0 text-foreground" />
             <span className="text-sm font-semibold text-foreground truncate">
@@ -98,7 +98,7 @@ export function DirectionsCard({
         </div>
 
         {selection?.note && (
-          <div className="text-muted-foreground bg-muted/40 border border-border/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">
+          <div className="text-muted-foreground bg-muted/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">
             补充意见：{selection.note}
           </div>
         )}
@@ -123,7 +123,7 @@ export function DirectionsCard({
         )}
 
         {!isReadOnly && (
-          <div className="space-y-3 pt-1 border-t border-border/40">
+          <div className="space-y-3 pt-1">
             <Input
               value={note}
               onChange={e => setNote(e.target.value)}
@@ -133,7 +133,7 @@ export function DirectionsCard({
               className="text-xs h-8"
               aria-label="补充意见"
             />
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <Button
                 type="button"
                 size="sm"

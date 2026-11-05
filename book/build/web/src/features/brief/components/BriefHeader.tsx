@@ -63,7 +63,14 @@ export function BriefHeader({
                 根据点子起草
               </Button>
             )}
-            <Button type="button" size="sm" variant="outline" className="h-7 text-xs" onClick={onEdit} disabled={!canEdit}>
+            <Button
+              type="button"
+              size="sm"
+              variant={currentVersion == null ? "default" : "outline"}
+              className="h-7 text-xs"
+              onClick={onEdit}
+              disabled={!canEdit}
+            >
               {currentVersion == null ? "填写" : "编辑"}
             </Button>
           </>

@@ -41,7 +41,7 @@ export function BriefQuestions({
           return (
             <div
               key={item.question}
-              className="border-border/70 bg-muted/20 rounded-lg border px-3 py-2 text-xs"
+              className="bg-muted/30 rounded-lg px-3 py-2 text-xs"
             >
               <p className="text-muted-foreground truncate">{item.question}</p>
               <p className="text-foreground mt-1 font-medium">{chosen}</p>
@@ -52,7 +52,7 @@ export function BriefQuestions({
         return (
           <div
             key={item.question}
-            className="border-border/70 bg-card space-y-2.5 rounded-lg border p-3"
+            className="bg-muted/25 space-y-2.5 rounded-lg p-3"
           >
             <p className="text-ui font-medium">{item.question}</p>
             <div className="space-y-1.5" role="radiogroup" aria-label={item.question}>

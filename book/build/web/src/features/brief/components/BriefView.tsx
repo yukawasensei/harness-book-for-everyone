@@ -54,8 +54,12 @@ function ExceptionsView({ brief, bible }: { brief: Brief; bible?: Bible | null }
 export function BriefView({ brief, bible, missingRequired = [] }: {
   brief: Brief; bible?: Bible | null; missingRequired?: readonly string[];
 }) {
+  const hasSuggested = Object.values(brief.sources ?? {}).some(s => s === "suggested");
   return (
     <div className="space-y-6 p-4">
+      {hasSuggested && (
+        <p className="text-muted-foreground text-xs">标注「建议」的字段在确认前不会进入生成。</p>
+      )}
       {missingRequired.length > 0 && (
         <p role="status" className="text-muted-foreground text-sm">未填写：{missingRequired.join("、")}</p>
       )}

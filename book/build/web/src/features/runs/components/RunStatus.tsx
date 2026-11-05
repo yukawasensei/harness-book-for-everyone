@@ -11,7 +11,7 @@ export function RunStatus({ reason, hasErrors = false }: { reason: string | null
         <span className="size-1.5 rounded-full bg-destructive" aria-hidden />
         <span className="sr-only">记录含错误</span>
       </span>}
-      <Badge variant={variant}>{status.label}</Badge>
+      <Badge variant={variant} className="text-2xs shrink-0 px-1.5 py-0">{status.label}</Badge>
     </span>
   );
 }
