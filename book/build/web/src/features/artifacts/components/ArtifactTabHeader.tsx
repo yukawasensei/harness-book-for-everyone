@@ -58,7 +58,7 @@ export function ArtifactTabHeader({
   const rootRef = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);
   const currentStatus = version !== null ? (state?.reviews?.[version]?.status ?? "pending") : "pending";
-  const pendingReview = version !== null && currentStatus === "pending";
+  const showReviewActions = version !== null && (currentStatus === "pending" || currentStatus === "adopted");
   const crumbs = [stageNames[stage], version !== null ? `v${version}` : null, anchor || null]
     .filter(Boolean)
     .join(" / ");
@@ -118,7 +118,7 @@ export function ArtifactTabHeader({
         </div>
 
         <div className="flex items-center gap-1.5">
-          {pendingReview ? <ReviewActions flow={flow} showDiscard={false} /> : null}
+          {showReviewActions ? <ReviewActions flow={flow} showDiscard={false} /> : null}
           <MoreActionsMenu
             busy={more.busy}
             hasVersion={version !== null}

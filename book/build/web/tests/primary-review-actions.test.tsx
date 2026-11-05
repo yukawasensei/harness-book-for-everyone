@@ -81,19 +81,24 @@ test("待审阅版本直接显示采用与要求修改，不依赖宽度", () =>
   const html = renderHeader("pending");
   assert.ok(html.includes("采用并开始写剧本"));
   assert.ok(html.includes("要求修改"));
-  assert.match(headerSrc, /pendingReview[\s\S]*ReviewActions/);
+  assert.match(headerSrc, /showReviewActions[\s\S]*ReviewActions/);
   assert.doesNotMatch(headerSrc, /!narrow &&[\s\S]*ReviewActions/);
   assert.doesNotMatch(headerSrc, /onAdopt:\s*flow\.requestAdopt/);
   assert.doesNotMatch(headerSrc, /onRequestChanges:/);
 });
 
-test("已采用版本不显示采用与要求修改主按钮", () => {
+test("已采用版本只显示要求修改，不显示采用", () => {
   const html = renderHeader("adopted");
   assert.ok(!html.includes("采用并开始写剧本"));
+  assert.ok(html.includes("要求修改"));
   const actions = renderToStaticMarkup(
-    <ReviewActions flow={flow({ status: "adopted", current: true })} showDiscard={false} />,
+    <ReviewActions
+      flow={flow({ status: "adopted", current: true, adoptReason: "当前版本已采用，无需重复确认。" })}
+      showDiscard={false}
+    />,
   );
-  assert.ok(actions.includes("采用并开始写剧本"), "ReviewPanel 路径仍可渲染按钮");
+  assert.ok(!actions.includes("采用并开始写剧本"));
+  assert.ok(actions.includes("要求修改"));
 });
 
 test("窄屏时放大与源文件/对比进更多，主操作不进菜单", () => {

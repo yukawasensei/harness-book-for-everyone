@@ -5,7 +5,7 @@ import {
 } from "../lib/presentation.js";
 import type { ReviewFlow } from "../hooks/use-review-flow";
 
-/** 采用 / 要求修改 / 丢弃；标签头仅待审阅常显，审阅区可带丢弃。 */
+/** 采用 / 要求修改 / 丢弃；标签头在待审阅与已采用时常显，已采用只留要求修改。 */
 export function ReviewActions({
   flow,
   showDiscard = true,
@@ -15,18 +15,20 @@ export function ReviewActions({
   showDiscard?: boolean;
   className?: string;
 }) {
-  const { adoptLabel, adoptReason, changesReason, discardReason, requestAdopt, setOpen } = flow;
+  const { adoptLabel, adoptReason, changesReason, discardReason, requestAdopt, setOpen, status } = flow;
   return (
     <div className={className ?? "flex flex-wrap items-center gap-1.5"}>
-      <Button
-        size="sm"
-        disabled={Boolean(adoptReason)}
-        title={adoptReason ?? ADOPT_ACTION_HINT}
-        onClick={requestAdopt}
-        className="h-7.5 text-xs"
-      >
-        {adoptLabel}
-      </Button>
+      {status !== "adopted" ? (
+        <Button
+          size="sm"
+          disabled={Boolean(adoptReason)}
+          title={adoptReason ?? ADOPT_ACTION_HINT}
+          onClick={requestAdopt}
+          className="h-7.5 text-xs"
+        >
+          {adoptLabel}
+        </Button>
+      ) : null}
       <Button
         size="sm"
         variant="outline"
