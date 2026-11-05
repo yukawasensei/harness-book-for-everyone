@@ -1,5 +1,5 @@
 import { RatingPage } from "@/features/rating";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Stage } from "../../../src/contracts/index.js";
 import type { ServerConfig } from "../../../src/server/protocol.js";
 import { Alert } from "@/components/ui/alert";
@@ -36,15 +36,16 @@ function StudioApp() {
     setOpenRequest(null);
   }, [s.id]);
 
-  function handleViewArtifact(stage: Stage, version: number, view?: ArtifactViewMode) {
+  const handleViewArtifact = useCallback((stage: Stage, version: number, view?: ArtifactViewMode) => {
     setOpenRequest(current => ({
       stage,
       version,
+      anchor: null,
       ...(view === undefined ? {} : { view }),
       nonce: (current?.nonce ?? 0) + 1,
     }));
     setArtifactsOpen(true);
-  }
+  }, []);
 
   async function handleOpenBrief() {
     setCreateError("");
@@ -161,6 +162,9 @@ function ProjectWorkspace({
   onViewArtifact?: (stage: Stage, version: number, view?: ArtifactViewMode) => void;
 }) {
   const w = useProjectWorkspace(id, config, threadId);
+  useEffect(() => {
+    for (const request of w.draftRequests) onViewArtifact?.(request.stage, request.version, request.view);
+  }, [w.draftRequests, onViewArtifact]);
   return (
     <div className="flex h-full min-h-0 flex-col">
       {w.project && <div className="px-4 pt-2"><InterruptedRunNotice run={w.project.last_run} /></div>}

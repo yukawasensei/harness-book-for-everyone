@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { Stage } from "../../../../../src/contracts/index.js";
+import { STAGES, type Stage } from "../../../../../src/contracts/index.js";
 import type { DirectionSelection } from "../../../../../src/contracts/directions.js";
 import type { ProjectDetail, ServerConfig, TimelineItem } from "../../../../../src/server/protocol.js";
 import { api, applyProjectEvent, connectProject, endpoints, queryKeys, threadTimeline, type Connection } from "@/lib/api";
@@ -16,6 +16,19 @@ const connectionLabel: Record<Connection, string> = {
   connecting: "正在连接", live: "实时事件已连接", polling: "正在重新连接…",
 };
 
+type DraftRequest = { stage: Stage; version: number; anchor: null; view: "preview" };
+
+/** SSE 和轮询共用版本增量；首份快照只作基线，不打开历史稿件。 */
+export function newDraftRequests(previous: ProjectDetail | null, next: ProjectDetail): DraftRequest[] {
+  if (!previous || previous.id !== next.id) return [];
+  return STAGES.flatMap(stage => {
+    const version = next.stages[stage].versions.at(-1);
+    const before = previous.stages[stage].versions.at(-1) ?? 0;
+    return version !== undefined && version > before
+      ? [{ stage, version, anchor: null, view: "preview" as const }] : [];
+  });
+}
+
 /** 中栏：SSE + 时间线 + 发消息 + 审阅。 */
 export function useProjectWorkspace(id: string, config: ServerConfig, threadId = "main") {
   const client = useQueryClient();
@@ -23,19 +36,24 @@ export function useProjectWorkspace(id: string, config: ServerConfig, threadId =
   const [connection, setConnection] = useState<Connection>("connecting");
   const [error, setError] = useState("");
   const [liveRows, setLiveRows] = useState<TimelineRow[]>([]);
+  const [draftRequests, setDraftRequests] = useState<DraftRequest[]>([]);
   const feed = useRef<ReturnType<typeof connectProject> | null>(null);
   const timelineQuery = useTimeline(id, { polling: connection === "polling", threadId });
   const sendMessage = useSendMessage(id, threadId);
 
   useEffect(() => {
+    let previous: ProjectDetail | null = null;
     const invalidate = () => {
       void client.invalidateQueries({ queryKey: queryKeys.timeline(id, threadId) });
       void client.invalidateQueries({ queryKey: queryKeys.project(id) });
     };
     const live = connectProject(id, {
       state: next => {
+        const requests = newDraftRequests(previous, next);
+        previous = next;
         setProject(next);
         client.setQueryData(queryKeys.project(id), next);
+        if (requests.length) setDraftRequests(requests);
       },
       event: event => {
         applyProjectEvent(client, id, event);
@@ -121,7 +139,7 @@ export function useProjectWorkspace(id: string, config: ServerConfig, threadId =
   }
 
   return {
-    project, connection, error, liveRows, items, placeholder,
+    project, connection, error, liveRows, items, placeholder, draftRequests,
     loading: timelineQuery.isLoading,
     sending: sendMessage.isPending,
     running: !!project?.running,

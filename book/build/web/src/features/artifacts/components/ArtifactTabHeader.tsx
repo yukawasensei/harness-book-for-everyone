@@ -57,6 +57,7 @@ export function ArtifactTabHeader({
   const rootRef = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);
   const currentStatus = version !== null ? (state?.reviews?.[version]?.status ?? "pending") : "pending";
+  const pendingReview = version !== null && currentStatus === "pending";
   const crumbs = [stageNames[stage], version !== null ? `v${version}` : null, anchor || null]
     .filter(Boolean)
     .join(" / ");
@@ -87,15 +88,17 @@ export function ArtifactTabHeader({
         ) : state ? (
           <StatusIndicator value={{ kind: "process", status: state.status }} className="shrink-0" />
         ) : null}
-        <Tabs value={view} onValueChange={v => onViewChange(v as ArtifactViewMode)} className="gap-0">
-          <TabsList className="h-7.5 p-0.5 bg-muted/40">
-            {(Object.keys(VIEW_LABELS) as ArtifactViewMode[]).map(key => (
-              <TabsTrigger key={key} value={key} className="h-6.5 px-2.5 text-xs">
-                {VIEW_LABELS[key]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        {!narrow ? (
+          <Tabs value={view} onValueChange={v => onViewChange(v as ArtifactViewMode)} className="gap-0">
+            <TabsList className="h-7.5 p-0.5 bg-muted/40">
+              {(Object.keys(VIEW_LABELS) as ArtifactViewMode[]).map(key => (
+                <TabsTrigger key={key} value={key} className="h-6.5 px-2.5 text-xs">
+                  {VIEW_LABELS[key]}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        ) : null}
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
@@ -104,15 +107,17 @@ export function ArtifactTabHeader({
             project={project} stage={stage} versions={versions} version={version}
             state={state} onVersionChange={onVersionChange} compact
           />
-          <Button type="button" size="sm" variant="outline" disabled={!canExpand} onClick={onExpand}
-            className="h-7.5 gap-1 px-2.5 text-xs" aria-label="放大预览">
-            <Maximize2 className="size-3.5" />
-            <span className="hidden sm:inline">放大</span>
-          </Button>
+          {!narrow ? (
+            <Button type="button" size="sm" variant="outline" disabled={!canExpand} onClick={onExpand}
+              className="h-7.5 gap-1 px-2.5 text-xs" aria-label="放大预览">
+              <Maximize2 className="size-3.5" />
+              <span className="hidden sm:inline">放大</span>
+            </Button>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-1.5">
-          {!narrow && version !== null ? <ReviewActions flow={flow} showDiscard={false} /> : null}
+          {pendingReview ? <ReviewActions flow={flow} showDiscard={false} /> : null}
           <MoreActionsMenu
             busy={more.busy}
             hasVersion={version !== null}
@@ -126,22 +131,12 @@ export function ArtifactTabHeader({
             onConfirmValid={more.onConfirmValid}
             onReassemble={more.onReassemble}
             onExport={more.onExport}
-            review={narrow && version !== null ? {
-              adoptLabel: flow.adoptLabel,
-              adoptDisabled: Boolean(flow.adoptReason),
-              adoptTitle: flow.adoptReason ?? undefined,
-              onAdopt: flow.requestAdopt,
-              changesDisabled: Boolean(flow.changesReason),
-              changesTitle: flow.changesReason ?? undefined,
-              onRequestChanges: () => flow.setOpen("changes"),
-              discardDisabled: Boolean(flow.discardReason),
-              discardTitle: flow.discardReason ?? undefined,
-              onDiscard: () => flow.setOpen("discard"),
-            } : {
+            review={{
               discardDisabled: Boolean(flow.discardReason),
               discardTitle: flow.discardReason ?? undefined,
               onDiscard: version !== null ? () => flow.setOpen("discard") : undefined,
             }}
+            views={narrow ? { view, onViewChange, canExpand, onExpand } : undefined}
           />
         </div>
       </div>

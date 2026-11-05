@@ -62,6 +62,15 @@ export function BriefTab({
     if (!editing) setDraft(null);
   }, [editing, viewing]);
 
+  // 尚无任何版本时直接进入表单，省掉再点「填写」。
+  useEffect(() => {
+    if (state.isLoading || state.error || current != null || editing || !canEdit) return;
+    setSaveError(null);
+    setSavedVersion(null);
+    setDraft(cloneBrief(emptyBrief()));
+    setEditing(true);
+  }, [state.isLoading, state.error, current, editing, canEdit]);
+
   const save = useMutation({
     mutationFn: (body: StoredBrief) => endpoints.projects.brief.put(projectId, body),
     onSuccess: async (result) => {
@@ -127,7 +136,14 @@ export function BriefTab({
         draftBusy={draftUi.running || draftUi.submitting}
         onVersionChange={onVersionChange}
         onEdit={startEdit}
-        onCancel={() => { setEditing(false); setSaveError(null); }}
+        onCancel={() => {
+          setSaveError(null);
+          if (current == null) {
+            setDraft(cloneBrief(emptyBrief()));
+            return;
+          }
+          setEditing(false);
+        }}
         onSave={saveDraft}
         onDraft={() => draftUi.setDialogOpen(true)}
       />
@@ -170,9 +186,7 @@ export function BriefTab({
         ) : brief ? (
           <BriefView brief={brief} bible={bible.data as import("@contracts").Bible | undefined}
             missingRequired={(isCurrent ? state.data : history.data)?.missing_required ?? []} />
-        ) : (
-          <div className="text-muted-foreground p-6 text-sm">尚未填写项目简报。点击上方「填写」开始。</div>
-        )}
+        ) : null}
       </ScrollArea>
       <BriefDraftDialog
         open={draftUi.dialogOpen}

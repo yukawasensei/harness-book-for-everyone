@@ -9,7 +9,7 @@ import {
 
 test("空状态次要入口：点击后创建空项目并打开简报标签", async () => {
   const without = renderToStaticMarkup(<EmptyState />);
-  assert.ok(!without.includes("先填写项目简报"));
+  assert.ok(!without.includes("补充项目简报（可选）"));
 
   let createCalledWith: string | undefined | null = null;
   let briefRequestNonce = 0;
@@ -26,7 +26,8 @@ test("空状态次要入口：点击后创建空项目并打开简报标签", as
   const html = renderToStaticMarkup(
     <EmptyState onSend={async () => {}} onOpenBrief={onOpenBrief} />,
   );
-  assert.match(html, /先填写项目简报/);
+  assert.match(html, /补充项目简报（可选）/);
+  assert.ok(!html.includes("先填写项目简报"));
 
   await onOpenBrief();
   assert.equal(createCalledWith, undefined);

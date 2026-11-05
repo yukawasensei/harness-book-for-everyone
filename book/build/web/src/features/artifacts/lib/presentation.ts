@@ -3,6 +3,7 @@ import type { SceneChanges, Stage } from "../../../../../src/contracts/index.js"
 import type { StageStatus, ReviewStatus } from "../../../../../src/workflow/index.js";
 import { translateValidationError, type ValidationContext } from "../../../lib/format/validation-errors.js";
 import { revisionChangeLines, reviewCardSummaryLines } from "./revision-summary.js";
+import { stopReason } from "../../runs/lib/stop-reason.js";
 
 /** 与 chat 时间线条目结构对齐的最小只读形状（避免 artifacts→chat 深依赖）。 */
 export type LiveRow =
@@ -161,14 +162,13 @@ export function runRequestText(stage: Stage, instructions: string, revision?: { 
 }
 
 export function runSummary(run: RunResult): { text: string; failed: boolean } {
-  if (run.stop_reason === "draft_written") {
-    return { text: `草稿已保存，待审阅${run.errors.length ? `；过程中被校验拒绝 ${run.errors.length} 次` : ""}`, failed: false };
-  }
+  const status = stopReason(run.stop_reason);
   const labels: Record<string, string> = {
-    no_draft: "未生成草稿", aborted: "运行已中断", max_turns: "达到运行轮数上限",
-    model_error: "模型请求失败", runtime_error: "运行异常", interrupted: "服务重启，运行已中断",
+    draft_written: "草稿已保存，待审阅", model_error: "模型请求失败", aborted: "运行已中断",
   };
-  return { text: labels[run.stop_reason] ?? `运行结束：${run.stop_reason}`, failed: run.stop_reason !== "aborted" };
+  const text = Object.hasOwn(labels, run.stop_reason) ? labels[run.stop_reason] : status.label;
+  const errors = run.stop_reason === "draft_written" && run.errors.length ? `；过程中被校验拒绝 ${run.errors.length} 次` : "";
+  return { text: text + errors, failed: status.tone !== "success" && run.stop_reason !== "aborted" };
 }
 
 function resultText(result: unknown): string | null {

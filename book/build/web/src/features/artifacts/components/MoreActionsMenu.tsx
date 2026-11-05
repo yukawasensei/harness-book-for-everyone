@@ -1,4 +1,4 @@
-import { MoreHorizontal, Star, RefreshCw, CheckCircle, Layers, Download, Check, Pencil, Trash2 } from "lucide-react";
+import { MoreHorizontal, Star, RefreshCw, CheckCircle, Layers, Download, Trash2, Maximize2, FileCode2, Columns2, Eye } from "lucide-react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,19 +9,26 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+type ViewMode = "preview" | "source" | "compare";
 
 export type MoreReviewActions = {
-  adoptLabel?: string;
-  adoptDisabled?: boolean;
-  adoptTitle?: string;
-  onAdopt?: () => void;
-  changesDisabled?: boolean;
-  changesTitle?: string;
-  onRequestChanges?: () => void;
   discardDisabled?: boolean;
   discardTitle?: string;
   onDiscard?: () => void;
 };
+
+export type MoreViewActions = {
+  view: ViewMode;
+  onViewChange: (view: ViewMode) => void;
+  canExpand: boolean;
+  onExpand: () => void;
+};
+
+const VIEW_ITEMS: { key: ViewMode; label: string; icon: typeof Eye }[] = [
+  { key: "preview", label: "预览", icon: Eye },
+  { key: "source", label: "源文件", icon: FileCode2 },
+  { key: "compare", label: "对比", icon: Columns2 },
+];
 
 export function MoreActionsMenu({
   busy,
@@ -37,6 +44,7 @@ export function MoreActionsMenu({
   onReassemble,
   onExport,
   review,
+  views,
 }: {
   busy?: boolean;
   hasVersion: boolean;
@@ -51,11 +59,11 @@ export function MoreActionsMenu({
   onReassemble: () => void;
   onExport: () => void;
   review?: MoreReviewActions;
+  views?: MoreViewActions;
 }) {
   const busyReason = busy ? "项目正在运行或提交操作，请稍候。" : null;
   const runDisabled = Boolean(busyReason ?? runReason);
   const reassembleDisabled = stage !== "board" || Boolean(busyReason ?? reassembleReason);
-  const showReviewPrimary = Boolean(review?.onAdopt || review?.onRequestChanges);
 
   return (
     <DropdownMenu>
@@ -66,21 +74,24 @@ export function MoreActionsMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        {showReviewPrimary && (
+        {views && (
           <>
-            <DropdownMenuLabel className="text-xs">审阅</DropdownMenuLabel>
-            {review?.onAdopt && (
-              <DropdownMenuItem disabled={review.adoptDisabled} title={review.adoptTitle} onClick={review.onAdopt} className="gap-2 text-xs">
-                <Check className="size-3.5 shrink-0" />
-                <span>{review.adoptLabel ?? "采用"}</span>
+            <DropdownMenuLabel className="text-xs">查看</DropdownMenuLabel>
+            <DropdownMenuItem disabled={!views.canExpand} onClick={views.onExpand} className="gap-2 text-xs">
+              <Maximize2 className="size-3.5 shrink-0" />
+              <span>放大</span>
+            </DropdownMenuItem>
+            {VIEW_ITEMS.map(({ key, label, icon: Icon }) => (
+              <DropdownMenuItem
+                key={key}
+                disabled={views.view === key}
+                onClick={() => views.onViewChange(key)}
+                className="gap-2 text-xs"
+              >
+                <Icon className="size-3.5 shrink-0" />
+                <span>{label}</span>
               </DropdownMenuItem>
-            )}
-            {review?.onRequestChanges && (
-              <DropdownMenuItem disabled={review.changesDisabled} title={review.changesTitle} onClick={review.onRequestChanges} className="gap-2 text-xs">
-                <Pencil className="size-3.5 shrink-0" />
-                <span>要求修改</span>
-              </DropdownMenuItem>
-            )}
+            ))}
             <DropdownMenuSeparator />
           </>
         )}

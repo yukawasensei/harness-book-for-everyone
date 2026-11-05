@@ -1,34 +1,28 @@
+import { useState } from "react";
 import type { Brief } from "@contracts";
-import { Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { BRIEF_GROUPS, fieldsInGroup, type BriefFieldMeta } from "../lib/fields";
+import { cn } from "@/lib/utils";
+import { BRIEF_GROUPS, fieldsInGroup, type BriefFieldKey, type BriefFieldMeta } from "../lib/fields";
 import {
-  addException,
-  addStringListItem,
-  removeException,
-  removeStringListItem,
-  updateException,
-  updateStringListItem,
+  addException, addStringListItem, removeException, removeStringListItem,
+  updateException, updateStringListItem,
 } from "../lib/draft";
 import { acceptSuggestion, sourceOf } from "../lib/source";
 import { BriefFieldRow } from "./BriefFieldRow";
 import { BriefGroup } from "./BriefGroup";
 
-function setTop(
-  brief: Brief,
-  key: "logline_hint" | "genre" | "audience" | "theme",
-  value: string,
-): Brief {
+/** 默认展示的常用项；其余收进「更多设置」。 */
+const PRIMARY_KEYS: ReadonlySet<BriefFieldKey> = new Set(["genre", "target_minutes", "must_include"]);
+
+function setTop(brief: Brief, key: "logline_hint" | "genre" | "audience" | "theme", value: string): Brief {
   return { ...brief, [key]: value, sources: { ...brief.sources, [key]: brief.sources[key] ?? "user" } };
 }
 
-function setNumber(
-  brief: Brief,
-  key: "target_minutes" | "max_locations" | "max_characters",
-  raw: string,
-): Brief {
+function setNumber(brief: Brief, key: "target_minutes" | "max_locations" | "max_characters", raw: string): Brief {
   if (raw.trim() === "" && key !== "target_minutes") {
     const next = { ...brief };
     delete next[key];
@@ -44,11 +38,7 @@ function setNumber(
   };
 }
 
-function setStyleText(
-  brief: Brief,
-  key: "medium" | "palette" | "lighting" | "era",
-  value: string,
-): Brief {
+function setStyleText(brief: Brief, key: "medium" | "palette" | "lighting" | "era", value: string): Brief {
   return {
     ...brief,
     visual_style: { ...brief.visual_style, [key]: value },
@@ -145,10 +135,9 @@ function FieldEditor({ brief, field, onChange }: {
   }
   if (field.kind === "number") {
     const key = field.key as "target_minutes" | "max_locations" | "max_characters";
-    const value = brief[key];
     return (
       <BriefFieldRow label={field.label} source={sourceOf(brief, field)} action={action}>
-        <Input type="number" className="h-8 text-sm max-w-40" value={value ?? ""}
+        <Input type="number" className="h-8 text-sm max-w-40" value={brief[key] ?? ""}
           onChange={e => onChange(setNumber(brief, key, e.target.value))} />
       </BriefFieldRow>
     );
@@ -173,17 +162,44 @@ function FieldEditor({ brief, field, onChange }: {
   );
 }
 
-/** 简报表单：按分组编辑全部字段。 */
+function renderFields(brief: Brief, fields: BriefFieldMeta[], onChange: (next: Brief) => void) {
+  return fields.map(field => (
+    <FieldEditor key={field.key} brief={brief} field={field} onChange={onChange} />
+  ));
+}
+
+/** 简报表单：常用项默认展开，制作规模／风格／例外等收进更多设置。 */
 export function BriefForm({ value, onChange }: { value: Brief; onChange: (next: Brief) => void }) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const primary = fieldsInGroup("creative").filter(f => PRIMARY_KEYS.has(f.key));
+  const moreCreative = fieldsInGroup("creative").filter(f => !PRIMARY_KEYS.has(f.key));
   return (
     <div className="space-y-6 p-4">
-      {BRIEF_GROUPS.map(group => (
-        <BriefGroup key={group.id} title={group.label}>
-          {fieldsInGroup(group.id).map(field => (
-            <FieldEditor key={field.key} brief={value} field={field} onChange={onChange} />
-          ))}
-        </BriefGroup>
-      ))}
+      <BriefGroup title="创作">{renderFields(value, primary, onChange)}</BriefGroup>
+      <Collapsible open={moreOpen} onOpenChange={setMoreOpen}>
+        <CollapsibleTrigger asChild>
+          <button type="button"
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs transition-colors cursor-pointer select-none">
+            <span>更多设置</span>
+            <ChevronDown className={cn(
+              "size-3.5 text-muted-foreground/60 shrink-0 transition-transform duration-moderate ease-fluid",
+              moreOpen && "rotate-180",
+            )} />
+          </button>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="mt-4 space-y-6">
+            {moreCreative.length > 0 && (
+              <BriefGroup title="创作补充">{renderFields(value, moreCreative, onChange)}</BriefGroup>
+            )}
+            {BRIEF_GROUPS.filter(g => g.id !== "creative").map(group => (
+              <BriefGroup key={group.id} title={group.label}>
+                {renderFields(value, fieldsInGroup(group.id), onChange)}
+              </BriefGroup>
+            ))}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   );
 }

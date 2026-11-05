@@ -113,13 +113,18 @@ test("查看态展示建议弱化与例外目标名称/警告", () => {
   assert.equal(resolveExceptionTarget(bible, "C99").missing, true);
 });
 
-test("编辑态可渲染接受按钮与数组控件", () => {
+test("编辑态默认常用项，其余收进更多设置", () => {
   const html = renderToStaticMarkup(
     <BriefForm value={sampleBrief()} onChange={() => {}} />,
   );
-  assert.match(html, /接受/);
+  assert.match(html, /类型/);
+  assert.match(html, /目标时长/);
+  assert.match(html, /必须包含/);
   assert.match(html, /添加/);
-  assert.match(html, /添加例外/);
+  assert.match(html, /更多设置/);
+  // 折叠未展开时进阶字段（主题接受、例外）不挂载
+  assert.ok(!html.includes("添加例外"));
+  assert.ok(!html.includes("制作规模"));
 });
 
 test("422 错误文案以中文 ApiError 展示约定", () => {
