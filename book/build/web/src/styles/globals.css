@@ -275,10 +275,10 @@
     @apply ring-warning ring-1;
   }
   .prompt-model {
-    @apply bg-model/[0.04] border border-model/25 rounded-md p-2.5 text-xs;
+    @apply border-l-2 border-model rounded-r-md p-2.5 text-xs;
   }
   .prompt-injected {
-    @apply bg-injected/[0.04] border border-injected/25 rounded-md p-2.5 text-xs;
+    @apply border-l-2 border-injected rounded-r-md p-2.5 text-xs;
   }
   /* react-resizable-panels 分隔条 */
   [data-separator] {

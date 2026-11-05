@@ -69,11 +69,11 @@ export function PromptPreview({
                     <span>{isCopied ? "已复制" : "复制完整提示词"}</span>
                   </Button>
                 </header>
-                <section aria-label="模型写的部分" className="prompt-model rounded-r-md border-l-2 border-model bg-model/[0.05] p-2.5 space-y-1">
+                <section aria-label="模型写的部分" className="prompt-model space-y-1">
                   <h4 className="text-model text-xs font-semibold">模型写的部分</h4>
                   <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words">[镜头] {item.shot_part}</p>
                 </section>
-                <section aria-label="程序注入的部分" className="prompt-injected rounded-r-md border-l-2 border-injected bg-injected/[0.05] p-2.5 space-y-1">
+                <section aria-label="程序注入的部分" className="prompt-injected space-y-1">
                   <h4 className="text-injected text-xs font-semibold">程序注入的部分</h4>
                   <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words">{injectedPart}</p>
                 </section>
