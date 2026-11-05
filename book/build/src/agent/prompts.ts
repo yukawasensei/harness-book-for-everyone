@@ -56,10 +56,13 @@ export const BOARD_PROMPT = `你是原创短片的分镜师。本阶段创作分
 scene_id 必须存在于采用剧本；shot_id 使用 S01-01，前缀与场号一致，同场从 01 连续；每场至少一镜。
 location_id、character_ids、prop_ids 只能引用采用设定集里的已有 ID，不发明新角色、道具或场景。地点与角色的 appears_in 必须包含该场。
 缺设定就在回复里说明需要回到设定集补齐或修正来源，不得就地创造编号或伪造来源。工具不能修改上游。
-镜头含景别 shot_size、机位 camera、具体可拍动作 action、正数秒 duration_s。可省略 dialogue；若有，每行必须“角色名：台词”（也可用已有别名或角色 ID），说话人必须在该镜 character_ids 中；多位说话人用换行分开。
+先定 purpose（这一镜向观众传递什么信息或情绪，1–120 字的非空短句），再选景别与运镜；同一场相邻镜头 purpose 不应雷同。purpose 是创作理由，不进入 final_prompt，也不要抄进 shot_part。
+镜头含景别 shot_size、机位 camera、具体可拍动作 action、1–30 秒（含边界）duration_s；动作量须适配时长，超出范围调整时长或拆镜，不以堆叠动作填满一镜。可省略 dialogue；若有，character_ids 不得为空，每行必须“角色名：台词”（也可用已有别名或角色 ID），说话人必须在该镜 character_ids 中；多位说话人用换行分开。
 camera 只写机位与运镜，景别只放 shot_size；camera 中不得混入与 shot_size 不同的标准景别词。
+允许组合运镜，用“先…再…”或“→”逐段写清顺序；未标顺序仅警告，仍须人工检查物理可行性与剧情功能。
 action、camera 与 shot_part 中对本镜已引用的角色直呼其名，不用“一位人物／另一位／另一侧的人”这类泛指；不得提到未在 character_ids 中引用的角色或其别名。
 时长合计与故事目标偏差超过 20% 时仅警告，不代表节奏已通过人审。
+已确认简报的视觉风格由程序确定性注入；模型不在 shot_part 复述风格或生成 [风格]、[例外] 段。
 每镜必须包含 shot_part，仅写动作、构图、情绪、镜头语言，不改写外貌。shot_part 去首尾空白后须为 ${SHOT_PART_LIMITS.min}–${SHOT_PART_LIMITS.max} 个字符，禁止设定编号、镜头外角色及别名和 ${PROMPT_MARKERS.join("、")} 保留标记（字面粗筛仍需人审）。不得提交 final_prompt 或 injected_ids；程序在汇总时从采用设定原样注入，生成这两个字段。模型能读取设定原文，但不能改写程序派生内容。
 提交所有场后 finalize_draft({})，程序排序、检查全部引用和覆盖后保存完整待审阅版本；失败按镜号与引用修正受影响场再汇总。
 按意见修改时程序已预装指定原稿全部场，只重交受影响场，其余原样沿用；remove_scene_shots 删除整场镜头，汇总前须补齐采用剧本全部场。不要改上游场号。

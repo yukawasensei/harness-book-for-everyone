@@ -3,6 +3,7 @@ import { ProjectDiagnoses, type DiagnosisOutcome } from "./diagnoses.js";
 import type { Brief } from "../contracts/brief.js";
 import { validateBoard } from "../contracts/board.js";
 import { parseStage, validateArtifact, validateBibleCoverage, type Artifacts, type Stage, type VersionMetadata } from "../contracts/index.js";
+import { boardShots, validateShotFields } from "../contracts/shot-rules.js";
 import { adoptDraft, assertAdopted, assertRunnable, recordDraft, reviewDraft, reviewOf, type Workflow } from "../workflow/index.js";
 import { currentBasis, refreshStale, type Basis, type Provenance, type Source } from "./provenance.js";
 import { ProjectDirections, directionSource, type DirectionVersions } from "./directions.js";
@@ -61,6 +62,7 @@ export class ProjectStore extends ProjectFiles {
     const project = this.load(id);
     assertRunnable(project.stages, stage);
     const direction = stage === "story" ? directionSource(this.readDirections(id)) : null;
+    if (stage === "board") validateShotFields(boardShots(artifact), true);
     this.validate(id, stage, artifact); // 在创建目录或文件之前验收。
     const version = (project.stages[stage].versions.at(-1) ?? 0) + 1;
     const file = this.artifactPath(id, stage, version);

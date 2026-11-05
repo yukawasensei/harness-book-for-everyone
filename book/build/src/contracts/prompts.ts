@@ -1,9 +1,9 @@
-import type { Artifacts, Bible, Board, Shot, ShotPrompt } from "./index.js";
+import type { Artifacts, Bible, Board, StoredShot, ShotPrompt } from "./index.js";
 import type { Brief } from "./brief.js";
 import { briefStyleLines } from "./brief-style.js";
 
 /** 模板固定；不裁剪、翻译或改写采用设定的原文。 */
-export function assembleShotPrompt(shot: Shot, bible: Bible, shot_part: string, brief?: Brief | null): ShotPrompt {
+export function assembleShotPrompt(shot: StoredShot, bible: Bible, shot_part: string, brief?: Brief | null): ShotPrompt {
   const location = bible.locations.find(entry => entry.id === shot.location_id);
   if (!location) throw new Error(`${shot.shot_id} 场景 ${shot.location_id} 不存在于采用设定集`);
   const lines = [`[镜头] ${shot_part}`, `[场景] ${location.name}：${location.description}`];
@@ -26,7 +26,7 @@ const LEGACY_PROMPT_MARKERS = ["[镜头]", "[场景]", "[角色]", "[道具]", "
 export const PROMPT_MARKERS = [...LEGACY_PROMPT_MARKERS, "[风格]", "[例外]"] as const;
 
 /** 字面粗筛不能识别所有人名、代词或外貌改写；通过仍需人工审阅。 */
-export function validateShotPart(shot: Shot, bible: Bible, part: string, template: Board["assembly_template"] = "shot-v2"): void {
+export function validateShotPart(shot: StoredShot, bible: Bible, part: string, template: Board["assembly_template"] = "shot-v2"): void {
   const length = Array.from(part.trim()).length;
   if (length < SHOT_PART_LIMITS.min || length > SHOT_PART_LIMITS.max) throw new Error(`${shot.shot_id} 镜头部分须为 ${SHOT_PART_LIMITS.min}–${SHOT_PART_LIMITS.max} 个字符（去除首尾空白计数）`);
   if (/[CPL]\d+/i.test(part)) throw new Error(`${shot.shot_id} 镜头部分不得包含设定编号；请使用该镜引用的名称`);
@@ -40,7 +40,7 @@ export function validateShotPart(shot: Shot, bible: Bible, part: string, templat
 }
 
 /** 旧上下文实验的 DTO；四工序模型工具已不使用这些接口。 */
-export function shotContext(shot: Shot, bible: Artifacts["bible"]) {
+export function shotContext(shot: StoredShot, bible: Artifacts["bible"]) {
   const named = (id: string) => {
     const entry = [...bible.locations, ...bible.characters, ...bible.props].find(entry => entry.id === id);
     if (!entry) throw new Error(`${shot.shot_id} 引用 ${id} 不存在于采用设定集`);
@@ -48,6 +48,6 @@ export function shotContext(shot: Shot, bible: Artifacts["bible"]) {
   };
   return { ...shot, names: { location: named(shot.location_id), characters: shot.character_ids.map(named), props: shot.prop_ids.map(named) } };
 }
-export function shotList(board: { shots: Shot[] }) {
+export function shotList(board: { shots: StoredShot[] }) {
   return board.shots.map(shot => ({ shot_id: shot.shot_id, action: Array.from(shot.action.replace(/\s+/g, " ")).slice(0, 60).join("") }));
 }

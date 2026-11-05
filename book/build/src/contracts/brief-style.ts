@@ -1,6 +1,6 @@
 import { validateBrief, type Brief } from "./brief.js";
 import { briefInput } from "./brief-input.js";
-import type { Bible, Shot } from "./index.js";
+import type { Bible, StoredShot } from "./index.js";
 
 /** 所有已确认例外均须可解析；未确认建议不进入此边界。 */
 export function validateBriefTargets(brief: Brief | null | undefined, bible: Bible): void {
@@ -12,7 +12,7 @@ export function validateBriefTargets(brief: Brief | null | undefined, bible: Bib
   }
 }
 
-export function briefStyleLines(brief: Brief | null | undefined, shot: Shot, bible: Bible): string[] {
+export function briefStyleLines(brief: Brief | null | undefined, shot: StoredShot, bible: Bible): string[] {
   validateBriefTargets(brief, bible);
   const style = briefInput(brief).visual_style;
   const lines: string[] = [];

@@ -8,9 +8,11 @@ import { assembleShotPrompt, validateShotPart } from "./prompts.js";
 import type { Brief } from "./brief.js";
 import { validateBriefTargets } from "./brief-style.js";
 import { briefInput } from "./brief-input.js";
+import { boardShots, validateShotFields } from "./shot-rules.js";
 
 /** 单场可信边界：拒绝模型提交派生字段，再复用引用与镜头部分规则。 */
 export function validateBoardSceneInput(value: unknown, script: Artifacts["script"], bible: Bible): asserts value is BoardSceneInput {
+  validateShotFields(boardShots(value), true);
   const errors = Value.Errors(BoardSceneInputSchema, value);
   if (errors.length) throw new Error(`board scene schema 不合规：${errors.map(e => `${e.instancePath || "/"} ${e.message}`).join("; ")}`);
   const scene = value as BoardSceneInput;
@@ -22,6 +24,7 @@ export function validateBoardSceneInput(value: unknown, script: Artifacts["scrip
 /** 完整候选只接受模型可写字段；排序、校验、拼装均不修改输入。 */
 export function assembleBoard(value: unknown, script: Artifacts["script"], bible: Bible, brief?: Brief | null): Board {
   validateBriefTargets(brief, bible);
+  validateShotFields(boardShots(value), true);
   const errors = Value.Errors(BoardInputSchema, value);
   if (errors.length) throw new Error(`board input schema 不合规：${errors.map(e => `${e.instancePath || "/"} ${e.message}`).join("; ")}`);
   const input = structuredClone(value as BoardInput);
@@ -38,6 +41,7 @@ export function assembleBoard(value: unknown, script: Artifacts["script"], bible
 
 /** 校验已保存版本；模板未知或派生内容不符时拒绝，绝不修复或重写。 */
 export function validateBoard(value: unknown, script: Artifacts["script"], bible: Bible, brief?: Brief | null): asserts value is Board {
+  validateShotFields(boardShots(value), false);
   const errors = Value.Errors(BoardSchema, value);
   if (errors.length) throw new Error(`board schema 不合规：${errors.map(e => `${e.instancePath || "/"} ${e.message}`).join("; ")}`);
   const board = value as Board;

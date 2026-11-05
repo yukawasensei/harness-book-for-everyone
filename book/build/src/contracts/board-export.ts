@@ -26,6 +26,7 @@ export function renderBoardMarkdown(board: Board, version: number, info: {
       `## ${shot.shot_id}`,
       `场次：${shot.scene_id} · 景别：${shot.shot_size} · 时长：${shot.duration_s} 秒`,
       `引用：${shot.injected_ids.join("、")}`,
+      `### 镜头意图\n\n${block(shot.purpose ?? "未记录（旧版）")}`,
       `### 运镜\n\n${block(shot.camera)}`,
       `### 动作\n\n${block(shot.action)}`,
       `### 对白\n\n${block(shot.dialogue ?? "无")}`,
