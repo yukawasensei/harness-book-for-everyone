@@ -15,7 +15,9 @@
     "dev:web": "vite --config web/vite.config.ts",
     "build": "vite build --config web/vite.config.ts",
     "context:compare": "tsx scripts/context-budget.ts",
-    "eval": "tsx src/eval/run-evals.ts"
+    "eval": "tsx src/eval/run-evals.ts",
+    "eval:creative": "tsx src/creative/run.ts",
+    "eval:creative:score": "tsx src/creative/score-cli.ts"
   },
   "dependencies": {
     "@earendil-works/pi-ai": "1.4.0",

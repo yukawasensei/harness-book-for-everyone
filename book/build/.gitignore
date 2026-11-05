@@ -9,5 +9,6 @@ node_modules/.vite/
 *.tsbuildinfo
 
 evals/runs/local/
+evals/creative/runs/
 
 .access-tokens.json

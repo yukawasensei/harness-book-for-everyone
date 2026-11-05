@@ -1,0 +1,70 @@
+[
+  {
+    "id": "suspense", "genre": "悬疑",
+    "idea": "闭馆前，校声员发现隔音室的警铃指示灯提前亮起，她必须在拆线和留下证据之间作选择。",
+    "brief": {
+      "logline_hint": "闭馆前，校声员发现隔音室的警铃指示灯提前亮起，她必须在拆线和留下证据之间作选择。",
+      "genre": "悬疑",
+      "audience": "成年短片观众",
+      "target_minutes": 1,
+      "theme": "选择承担可核查的责任",
+      "must_include": ["闻栩", "校声室", "指示灯", "关键转折由主角的可见选择推动"],
+      "avoid": ["不出现凶杀", "不用超自然解释"],
+      "max_locations": 1,
+      "max_characters": 2,
+      "visual_style": {"medium": "实景短片", "palette": "低饱和灰蓝", "lighting": "柔和侧光", "era": "当代", "exceptions": [{"target_id": "P01", "rule": "指示灯保留饱和红色", "reason": "报警证据必须可辨认"}]},
+      "sources": {"logline_hint": "user", "genre": "user", "audience": "user", "target_minutes": "user", "theme": "user", "must_include": "user", "avoid": "user", "max_locations": "user", "max_characters": "user", "visual_style": {"medium": "user", "palette": "user", "lighting": "user", "era": "user", "exceptions": "user"}}
+    }
+  },
+  {
+    "id": "comedy", "genre": "喜剧",
+    "idea": "礼仪培训师误把道歉练习设成庆祝模式，与来退款的学员争着替对方鼓掌。",
+    "brief": {
+      "logline_hint": "礼仪培训师误把道歉练习设成庆祝模式，与来退款的学员争着替对方鼓掌。",
+      "genre": "喜剧",
+      "audience": "成年短片观众",
+      "target_minutes": 1,
+      "theme": "承认失误后建立平等关系",
+      "must_include": ["宋弥", "培训室", "鼓掌牌", "关键转折由主角的可见选择推动"],
+      "avoid": ["不羞辱口音或身体", "不用伤害式笑料"],
+      "max_locations": 1,
+      "max_characters": 2,
+      "visual_style": {"medium": "实景短片", "palette": "低饱和灰蓝", "lighting": "柔和侧光", "era": "当代", "exceptions": [{"target_id": "P01", "rule": "鼓掌牌使用亮黄色", "reason": "误读指令要在远处可见"}]},
+      "sources": {"logline_hint": "user", "genre": "user", "audience": "user", "target_minutes": "user", "theme": "user", "must_include": "user", "avoid": "user", "max_locations": "user", "max_characters": "user", "visual_style": {"medium": "user", "palette": "user", "lighting": "user", "era": "user", "exceptions": "user"}}
+    }
+  },
+  {
+    "id": "everyday", "genre": "情感/日常",
+    "idea": "社区裁缝准备退休，却发现学徒把自己的肩宽留在最后一张量尺上，迟迟不肯剪线。",
+    "brief": {
+      "logline_hint": "社区裁缝准备退休，却发现学徒把自己的肩宽留在最后一张量尺上，迟迟不肯剪线。",
+      "genre": "情感/日常",
+      "audience": "成年短片观众",
+      "target_minutes": 1,
+      "theme": "把挽留变成能说出口的请求",
+      "must_include": ["连芷", "裁缝铺", "量尺", "关键转折由主角的可见选择推动"],
+      "avoid": ["不靠疾病或死亡煽情", "不用旁白解释"],
+      "max_locations": 1,
+      "max_characters": 2,
+      "visual_style": {"medium": "实景短片", "palette": "低饱和灰蓝", "lighting": "柔和侧光", "era": "当代", "exceptions": [{"target_id": "P01", "rule": "量尺保留鲜绿色刻度", "reason": "承载师徒记忆的标记要可读"}]},
+      "sources": {"logline_hint": "user", "genre": "user", "audience": "user", "target_minutes": "user", "theme": "user", "must_include": "user", "avoid": "user", "max_locations": "user", "max_characters": "user", "visual_style": {"medium": "user", "palette": "user", "lighting": "user", "era": "user", "exceptions": "user"}}
+    }
+  },
+  {
+    "id": "scifi", "genre": "科幻",
+    "idea": "空间站延迟校准员发现自己的确认信号总早到一秒，她决定用一个可撤回的动作测试未来。",
+    "brief": {
+      "logline_hint": "空间站延迟校准员发现自己的确认信号总早到一秒，她决定用一个可撤回的动作测试未来。",
+      "genre": "科幻",
+      "audience": "成年短片观众",
+      "target_minutes": 1,
+      "theme": "在不确定中保留撤回选择",
+      "must_include": ["许朔", "校准舱", "信号盘", "关键转折由主角的可见选择推动"],
+      "avoid": ["不写时间旅行解释独白", "不展示太空大战"],
+      "max_locations": 1,
+      "max_characters": 2,
+      "visual_style": {"medium": "实景短片", "palette": "低饱和灰蓝", "lighting": "柔和侧光", "era": "近未来", "exceptions": [{"target_id": "P01", "rule": "信号盘保留橙色光点", "reason": "区分观测值与预测值"}]},
+      "sources": {"logline_hint": "user", "genre": "user", "audience": "user", "target_minutes": "user", "theme": "user", "must_include": "user", "avoid": "user", "max_locations": "user", "max_characters": "user", "visual_style": {"medium": "user", "palette": "user", "lighting": "user", "era": "user", "exceptions": "user"}}
+    }
+  }
+]
