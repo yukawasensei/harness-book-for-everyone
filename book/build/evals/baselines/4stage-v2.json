@@ -1,0 +1,341 @@
+{
+  "pipeline_version": "reelloom-4stage-v2",
+  "model": "ollama/qwen3.8:27b",
+  "total": 4,
+  "passCount": 4,
+  "cases": [
+    {
+      "id": "story-draft",
+      "pass": true,
+      "pass_rate": 1,
+      "attempts": [
+        {
+          "id": "story-draft",
+          "stage": "story",
+          "pass": true,
+          "completed": true,
+          "version": 1,
+          "stop_reason": "draft_written",
+          "turns": 3,
+          "max_turns": 8,
+          "duration_ms": 39539,
+          "tool_calls": 2,
+          "rejected_calls": 0,
+          "coerced_args": 1,
+          "errors": [],
+          "project": "projects/a8f1d6f9-70fd-4412-8a47-e82e76260a62",
+          "usage": {
+            "input": 1879,
+            "output": 418,
+            "cacheRead": 4081,
+            "cacheWrite": 0,
+            "totalTokens": 6378,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "attempt": 1
+        }
+      ],
+      "stop_reasons": {
+        "draft_written": 1
+      }
+    },
+    {
+      "id": "script-draft",
+      "pass": true,
+      "pass_rate": 1,
+      "attempts": [
+        {
+          "id": "script-draft",
+          "stage": "script",
+          "pass": true,
+          "completed": true,
+          "version": 1,
+          "stop_reason": "draft_written",
+          "turns": 7,
+          "max_turns": 20,
+          "duration_ms": 37452,
+          "tool_calls": 6,
+          "rejected_calls": 0,
+          "coerced_args": 4,
+          "errors": [],
+          "project": "projects/711bc286-4e0a-4b7d-aeb1-f3a2104f286c",
+          "usage": {
+            "input": 2179,
+            "output": 1652,
+            "cacheRead": 15104,
+            "cacheWrite": 0,
+            "totalTokens": 18935,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "scene_changes": {
+            "revise_from": null,
+            "resubmitted": [
+              "S01",
+              "S02",
+              "S03",
+              "S04"
+            ],
+            "reused": [],
+            "removed": []
+          },
+          "attempt": 1
+        }
+      ],
+      "stop_reasons": {
+        "draft_written": 1
+      }
+    },
+    {
+      "id": "bible-draft",
+      "pass": true,
+      "pass_rate": 1,
+      "attempts": [
+        {
+          "id": "bible-draft",
+          "stage": "bible",
+          "pass": true,
+          "completed": true,
+          "version": 1,
+          "stop_reason": "draft_written",
+          "turns": 5,
+          "max_turns": 8,
+          "duration_ms": 43401,
+          "tool_calls": 5,
+          "rejected_calls": 2,
+          "coerced_args": 1,
+          "errors": [
+            "{\"content\":[{\"type\":\"text\",\"text\":\"参数 artifact：期望 对象(object)，实际 字符串(string)，但不是合法 JSON；请检查双引号、逗号和括号；正确示例（此处的值）：{}。保留其余必填字段。\"}],\"details\":{}}",
+            "{\"content\":[{\"type\":\"text\",\"text\":\"参数 artifact：期望 对象(object)，实际 字符串(string)，但不是合法 JSON；请检查双引号、逗号和括号；正确示例（此处的值）：{}。保留其余必填字段。\"}],\"details\":{}}"
+          ],
+          "project": "projects/d5d36621-f1bf-483b-a43b-64695a8af077",
+          "usage": {
+            "input": 3471,
+            "output": 2231,
+            "cacheRead": 13622,
+            "cacheWrite": 0,
+            "totalTokens": 19324,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "attempt": 1
+        }
+      ],
+      "stop_reasons": {
+        "draft_written": 1
+      }
+    },
+    {
+      "id": "board-draft",
+      "pass": true,
+      "pass_rate": 1,
+      "attempts": [
+        {
+          "id": "board-draft",
+          "stage": "board",
+          "pass": true,
+          "completed": true,
+          "version": 1,
+          "stop_reason": "draft_written",
+          "turns": 9,
+          "max_turns": 24,
+          "duration_ms": 124325,
+          "tool_calls": 10,
+          "rejected_calls": 3,
+          "coerced_args": 6,
+          "errors": [
+            "{\"content\":[{\"type\":\"text\",\"text\":\"分镜引用检查未通过：S01 镜头 S01-04 动作 action 提到“麦冬”，该角色 麦冬（C02）不在本镜角色引用中；请移除镜头外角色，或修正 character_ids 并核对出场场次\"}],\"details\":{}}",
+            "{\"content\":[{\"type\":\"text\",\"text\":\"分镜引用检查未通过：S01 镜头 S01-04 编号应为 S01-01；前缀须与场号一致，同场从 01 连续且不重复；S01 镜头 S01-01 编号应为 S01-02；前缀须与场号一致，同场从 01 连续且不重复；S01 镜头 S01-02 编号应为 S01-03；前缀须与场号一致，同场从 01 连续且不重复；S01 镜头 S01-03 编号应为 S01-04；前缀须与场号一致，同场从 01 连续且不重复\"}],\"details\":{}}",
+            "{\"content\":[{\"type\":\"text\",\"text\":\"分镜引用检查未通过：S02 镜头 S02-04 动作 action 提到“陆岑”，该角色 陆岑（C03）不在本镜角色引用中；请移除镜头外角色，或修正 character_ids 并核对出场场次\"}],\"details\":{}}"
+          ],
+          "project": "projects/f578311a-5640-4c9f-ad25-1716b4c72d76",
+          "usage": {
+            "input": 5161,
+            "output": 6747,
+            "cacheRead": 54650,
+            "cacheWrite": 0,
+            "totalTokens": 66558,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "scene_changes": {
+            "revise_from": null,
+            "resubmitted": [
+              "S01",
+              "S02",
+              "S03"
+            ],
+            "reused": [],
+            "removed": []
+          },
+          "attempt": 1
+        }
+      ],
+      "stop_reasons": {
+        "draft_written": 1
+      }
+    }
+  ],
+  "by_stage": {
+    "story": {
+      "attempts": 1,
+      "duration_ms": 39539,
+      "coerced_args": 1,
+      "usage": {
+        "input": 1879,
+        "output": 418,
+        "cacheRead": 4081,
+        "cacheWrite": 0,
+        "totalTokens": 6378,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      }
+    },
+    "script": {
+      "attempts": 1,
+      "duration_ms": 37452,
+      "coerced_args": 4,
+      "usage": {
+        "input": 2179,
+        "output": 1652,
+        "cacheRead": 15104,
+        "cacheWrite": 0,
+        "totalTokens": 18935,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      }
+    },
+    "bible": {
+      "attempts": 1,
+      "duration_ms": 43401,
+      "coerced_args": 1,
+      "usage": {
+        "input": 3471,
+        "output": 2231,
+        "cacheRead": 13622,
+        "cacheWrite": 0,
+        "totalTokens": 19324,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      }
+    },
+    "board": {
+      "attempts": 1,
+      "duration_ms": 124325,
+      "coerced_args": 6,
+      "usage": {
+        "input": 5161,
+        "output": 6747,
+        "cacheRead": 54650,
+        "cacheWrite": 0,
+        "totalTokens": 66558,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      }
+    }
+  },
+  "completion_rate": 1,
+  "coerced_args": 12,
+  "coerced_args_unknown": 0,
+  "tool_calls": 23,
+  "rejected_calls": 5,
+  "rejection_rate": 0.21739130434782608,
+  "usage": {
+    "input": 12690,
+    "output": 11048,
+    "cacheRead": 87457,
+    "cacheWrite": 0,
+    "totalTokens": 111195,
+    "cost": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    }
+  },
+  "repeat": 1,
+  "fake": false,
+  "timeout_ms": 600000,
+  "case_specs": [
+    {
+      "id": "story-draft",
+      "stage": "story",
+      "fixtures": {},
+      "max_turns": 8,
+      "instructions": "创作原创短片《留给风的一格》，围绕旧候船亭留言角与等待展开，目标时长约 3 分钟。"
+    },
+    {
+      "id": "script-draft",
+      "stage": "script",
+      "fixtures": {
+        "story": "story.json"
+      },
+      "max_turns": 20,
+      "instructions": "创作原创短片《留给风的一格》，围绕旧候船亭留言角与等待展开。保持采用上游中的人物、场次与编号。"
+    },
+    {
+      "id": "bible-draft",
+      "stage": "bible",
+      "fixtures": {
+        "story": "story.json",
+        "script": "script.json"
+      },
+      "max_turns": 8,
+      "instructions": "创作原创短片《留给风的一格》，围绕旧候船亭留言角与等待展开。保持采用上游中的人物、场次与编号。"
+    },
+    {
+      "id": "board-draft",
+      "stage": "board",
+      "fixtures": {
+        "story": "story.json",
+        "script": "script.json",
+        "bible": "bible.json"
+      },
+      "max_turns": 24,
+      "instructions": "创作原创短片《留给风的一格》，围绕旧候船亭留言角与等待展开。保持采用上游中的人物、场次与编号。"
+    }
+  ],
+  "run_dir": "evals/runs/local/ollama-qwen3-8-27b/2026-11-11T03-53-08-809Z-e03cabe6"
+}

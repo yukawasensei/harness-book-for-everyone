@@ -1,0 +1,33 @@
+{
+  "notice": "历史运行已揭盲；新评审只分发 blind/，评分后再看本文件。原随机种子不公开。",
+  "pairs": [
+    {
+      "id": "suspense",
+      "genre": "悬疑",
+      "attempt": 1,
+      "A": "harness",
+      "B": "single"
+    },
+    {
+      "id": "comedy",
+      "genre": "喜剧",
+      "attempt": 1,
+      "A": "single",
+      "B": "harness"
+    },
+    {
+      "id": "everyday",
+      "genre": "情感/日常",
+      "attempt": 1,
+      "A": "single",
+      "B": "harness"
+    },
+    {
+      "id": "scifi",
+      "genre": "科幻",
+      "attempt": 1,
+      "A": "harness",
+      "B": "single"
+    }
+  ]
+}

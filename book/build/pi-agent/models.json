@@ -6,13 +6,14 @@
       "apiKey": "ollama",
       "compat": {
         "supportsDeveloperRole": false,
-        "supportsReasoningEffort": false
+        "supportsReasoningEffort": true
       },
       "models": [
         {
           "id": "qwen3.8:27b",
           "name": "Qwen3.8 27B Local",
-          "reasoning": false,
+          "reasoning": true,
+          "thinkingLevelMap": { "off": "none" },
           "input": ["text"],
           "contextWindow": 32768,
           "maxTokens": 8192,

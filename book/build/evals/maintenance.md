@@ -17,7 +17,7 @@ fake 的四 cases × 两次产生八份观察，每份保留 stop_reason、工�
 
 ## 基线 / Baselines
 
-- 当前系列：`reelloom-4stage-v1`，基线路径 `evals/baselines/4stage-v1.json`。文件未建立时输出「无同系列基线」与 `STRUCTURE ONLY`，失败输出 `BLOCKED`。
+- 当前系列：`reelloom-4stage-v2`，基线路径 `evals/baselines/4stage-v2.json`；`4stage-v1.json` 仅保留为历史观察。文件未建立时输出「无同系列基线」与 `STRUCTURE ONLY`，失败输出 `BLOCKED`。
 - `evals/baseline.json` 是六阶段历史签收，旧 `evals/runs/**` 是历史观察；原样保留，不参与当前系列比较。旧 fixtures/sample 中的六阶段文件仅保留供历史查阅，当前 cases、fake 和上下文入口只读取四阶段文件。
 - 更新只允许真实 `ollama/qwen3.8:27b`、全量、repeat=1、全部正常完成且无 removed/regressed。fake、其他模型、重复评测、CASES 选择均无权更新；已有基线的模型、流水线、真实运行标记、单轮完整观察和 case 配置须匹配，否则落盘前拒绝。改变 case 口径须显式建立新系列。
 - 在已获真实运行授权后执行下面命令一次；失败保留观察和原基线，不自动补跑。普通 eval 不修改基线。真实结构签收也不代表质量或成本已由人工签收。

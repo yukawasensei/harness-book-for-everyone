@@ -1,0 +1,22 @@
+{
+  "README.md": "4b284b46040f5b512514dff87ceb38d0a871b943ff0f7c7264b7ead39386bd62",
+  "blind/comedy-A.md": "1284040cc9afedfe2a4b36030b6a15719e1deb4a03cdc6155090432151faae8e",
+  "blind/comedy-B.md": "5117052da169a87cb7c932634655260ecde2bc029c219f909b26471faa67ac27",
+  "blind/everyday-A.md": "df7f636500dce7e211954a40762b290549c70c89521b25708da58d40d2b3b62e",
+  "blind/everyday-B.md": "8414978ae8b4e47fa83532e9a6556fa259b1d47f3d674cdd4d04497c21e76614",
+  "blind/scifi-A.md": "05e102044c3371b4e2fe5774d56e7b203ebb490e29c19ba18f881688dba9ed8e",
+  "blind/scifi-B.md": "5f899f5c74ca2eef50c3e27f9863e91dbc6c9b9de17027ab4ffe11eb5f4eb359",
+  "blind/suspense-A.md": "3ddb626882837a989f3f08d2a82aa55edc57c80aa9c375131f0782182017e577",
+  "blind/suspense-B.md": "09703368f430bb2d10f15fa83559ed7f4430999a53455408c1463e1a7db4a4c8",
+  "briefs.json": "0a5dc730296a6db568507afe56dcd97f3d428fd9748015dc1db4984006c7f2c0",
+  "defect-excerpts.json": "bf22518c1ab7d4d94741434f0c019d750afe0c2cd67428e0e39ae9e3be55a0f4",
+  "judge-a-orders.json": "55029c652f91c5d6abc457232aa9e7eba53752f8a632c5ab0ffed4294ff73ab7",
+  "provenance.json": "a3ba092a445e8b1ba9522e3e4d82b9a76318a6bd4e67ab0b3f55e7cebd81a7e2",
+  "ratings-judge-a.json": "4b6f8ca8b3e75e81978ad603bf5823362d2b73034dd7fda7a4236be1cfdbece3",
+  "ratings-judge-b.json": "23426d528f68b9bb9516a95de43bb9b7c2863fa35472d9de28bbee0802869547",
+  "rubric.json": "1b9155a2e403c769fc9515462dccca8fef49e291b7033d1054241db2fa7d6243",
+  "scores-summary.json": "c3b955b78f7e741d990e7f4867adc253caa0b11b598a54a5f95310b1c80cdb04",
+  "structure-and-cost.json": "f479234eb20ce96aa65376f20bd125196812870a51b418884ca1c3a79e576b89",
+  "unblinding.json": "5937af8e769a6c83f599859b3bbc0a55e2f490362d2d8e0c62aa2d3ac589312f",
+  "verify.mjs": "5231d94503e93dd11c53a3586760fb0b8f64f9b5605337e0688a220aabd6a74a"
+}

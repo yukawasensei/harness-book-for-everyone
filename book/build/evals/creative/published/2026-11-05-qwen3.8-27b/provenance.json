@@ -1,0 +1,38 @@
+{
+  "source_run": "evals/creative/runs/ollama-qwen3.8-27b/2026-11-05T02-53-29-131Z-14e32d",
+  "source_reports": [
+    "2026-11-05-JUDGE-argon.md",
+    "2026-11-05-JUDGE2-astra.md",
+    "2026-11-05-CF1-judge-defects.md"
+  ],
+  "extraction": "匿名正文按字节保留；记录只选取结构/资源字段；评分保留原分数及理由，新增明确模型评审身份说明；缺陷值按 JSON Pointer 原样摘录。未复制完整会话、项目、原始请求响应或随机种子。",
+  "source_sha256": {
+    "run.json": "1edd0d7abab5ce4d0a37e82c1a606e57d51b8f4dcccb0c71ad4222c63f313f5c",
+    "key.json": "47b01e66de7b310cd3f80fe0aedf3b7807cfbf04f3fda7f099db5127828e2566",
+    "score.json": "349c16129c5fc09e54ac8b25a3453493c193c795c9f1352eea0fd45ff719c141",
+    "blind/suspense-A.md": "3ddb626882837a989f3f08d2a82aa55edc57c80aa9c375131f0782182017e577",
+    "records/suspense-harness.json": "deca88986ce5495b87f9c9e91d33183a1ee0c24578de7684d145640d35fc5b18",
+    "blind/suspense-B.md": "09703368f430bb2d10f15fa83559ed7f4430999a53455408c1463e1a7db4a4c8",
+    "records/suspense-single.json": "18d59c970761fd3fad7861e75a527917d9748846ac5982705bddd79377b2501f",
+    "blind/comedy-A.md": "1284040cc9afedfe2a4b36030b6a15719e1deb4a03cdc6155090432151faae8e",
+    "records/comedy-single.json": "5d73d6a421afad5e4266abd4ca6821aa659c7469f55cb61a9b6f015a2f2afc01",
+    "blind/comedy-B.md": "5117052da169a87cb7c932634655260ecde2bc029c219f909b26471faa67ac27",
+    "records/comedy-harness.json": "64de611aa32007c0d5a6c40a91d8136dbaa6f1c8131969d020690042dfccad9c",
+    "blind/everyday-A.md": "df7f636500dce7e211954a40762b290549c70c89521b25708da58d40d2b3b62e",
+    "records/everyday-single.json": "bcbae4f87e725e0c4fdaa2687597ee3e888f8ccd11cf934cc6e06fafb4612cf6",
+    "blind/everyday-B.md": "8414978ae8b4e47fa83532e9a6556fa259b1d47f3d674cdd4d04497c21e76614",
+    "records/everyday-harness.json": "b077de1bac6b45b997af894eae25395c384f3a79f8eaaebe81a9159a1cf5f719",
+    "blind/scifi-A.md": "05e102044c3371b4e2fe5774d56e7b203ebb490e29c19ba18f881688dba9ed8e",
+    "records/scifi-harness.json": "ade2ea24dedb405966c607f384992d529ab0741e37342d96609624bc5acb8ce1",
+    "blind/scifi-B.md": "5f899f5c74ca2eef50c3e27f9863e91dbc6c9b9de17027ab4ffe11eb5f4eb359",
+    "records/scifi-single.json": "306b42ca9e7950a3394ae949d4899c2864645901506d0c6645c5b53d0994d90b",
+    "blind/ratings.json": "f779b0388555d1f561a1ea7eeee8b5fbaea4ac8501aa40b94563f0ebc0a3e6a5",
+    "judge-astra/ratings.json": "2e070438c8dcce5ad426295708c0c6577c0efead93c42da84987cdc00a7bee23",
+    "judge-argon/suspense-AB-attempt1.mapped.json": "0917d834d312ce068dc8d1fdbdc3c5b2d0f2b07329fd968b94e9a41ff56ea558",
+    "judge-argon/comedy-AB-attempt1.mapped.json": "b213325eea222e98c0e7e5180b1723d0514da56215e6a0166374d7a039ddb77c",
+    "judge-argon/comedy-BA-attempt1.mapped.json": "33e58f9e7e9c88a045698c68e6f32fb37e62fbbb2aab8ed998272a773d4e8618",
+    "judge-argon/everyday-AB-attempt1.mapped.json": "56f355bbf5d836023eb0cc34b09729aa9a522dd88a9ba1ac4fbfadd76f045bd6",
+    "judge-argon/scifi-AB-attempt1.mapped.json": "1e985b5f7efd4c9153af91874c77daee9ce96f24d5c4d4a13e794d9905c01745",
+    "judge-argon/scifi-BA-attempt1.mapped.json": "9529b924c0804e615720fa765e5c2674d7375c3df68d937c21da7990745cca19"
+  }
+}

@@ -6,7 +6,7 @@ import { fixture, packageRoot, sample } from './testing/fixtures.js';
 import { withModelCompatibility } from './agent/model.js';
 import type { Model } from '@earendil-works/pi-ai';
 
-test('阶段与诊断会话默认发送 max_tokens=8192，调用方沿用模型配置', async t => {
+test('阶段、诊断与直接调用发送 max_tokens=8192 和显式关闭思考参数', async t => {
   const f = fixture(), requests: Record<string, unknown>[] = [];
   t.mock.method(globalThis, 'fetch', async (_url: unknown, init: RequestInit) => {
     requests.push(JSON.parse(String(init.body)));
@@ -37,9 +37,18 @@ test('阶段与诊断会话默认发送 max_tokens=8192，调用方沿用模型�
         assert.equal(session.model!.maxTokens, 8192);
         assert.equal(session.model!.contextWindow, 32768);
         assert.equal(requests.at(-1)!.max_completion_tokens, undefined);
+        assert.equal(requests.at(-1)!.reasoning_effort, 'none');
+        // 创作对照的直接调用同样必须关闭服务端思考。
+        if (!diagnosisVersion) {
+          await session.modelRuntime.completeSimple(session.model!, {
+            messages: [{ role: 'user', content: '完成', timestamp: Date.now() }],
+          }, { maxTokens: 8192 });
+          assert.equal(requests.at(-1)!.reasoning_effort, 'none');
+          assert.equal(requests.at(-1)!.max_tokens, 8192);
+        }
       } finally { session.dispose(); }
     }
-    assert.equal(requests.length, 2);
+    assert.equal(requests.length, 3);
   } finally { f.cleanup(); }
 });
 

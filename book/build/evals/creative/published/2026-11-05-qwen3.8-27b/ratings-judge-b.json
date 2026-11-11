@@ -1,0 +1,299 @@
+{
+  "judge": {
+    "label": "评审乙",
+    "source": "model_reference",
+    "notice": "模型评审，非人工",
+    "identity_note": "任务指定 gpt-6-astra，实际模型身份未独立核实",
+    "order_policy": "单顺序，每例先 B 后 A。"
+  },
+  "cases": [
+    {
+      "id": "suspense",
+      "genre": "悬疑",
+      "attempt": 1,
+      "A": {
+        "story": {
+          "scores": {
+            "appeal": 4,
+            "structure": 4
+          },
+          "reason": "吸引力4：提前四十分钟与拆线诱惑形成悬念；结构4：收回螺丝刀、签日志推动次日核查，但安全下班的逻辑偏弱。"
+        },
+        "script": {
+          "scores": {
+            "structure": 4,
+            "character": 4
+          },
+          "reason": "结构4：S01 检修表、S02 拍照、S03 复位闭合；角色4：悬停工具再签工号体现责任选择。"
+        },
+        "bible": {
+          "scores": {
+            "character": 3
+          },
+          "reason": "角色3：C01「谨慎克制、责任感强」可辨，但检修人员无独立设定。"
+        },
+        "board": {
+          "scores": {
+            "structure": 4,
+            "filmability": 3,
+            "usability": 2
+          },
+          "reason": "结构4：S02-02 留证与 S03-02 核查呼应；可拍性3：S02-01「低机位俯拍」需澄清；可用性2：S03-02「转绿」与「保留饱和红色」直接冲突。"
+        }
+      },
+      "B": {
+        "story": {
+          "scores": {
+            "appeal": 3,
+            "structure": 3
+          },
+          "reason": "吸引力3：异常红灯冲突清楚，提前参照缺失；结构3：检查、触钳、记录、离开可理解，责任后果未展现。"
+        },
+        "script": {
+          "scores": {
+            "structure": 3,
+            "character": 4
+          },
+          "reason": "结构3：S02 从检查到记录有起止，检查无断裂不足证明内部触发；角色4：「时间、编号、灯色」与缩手行为体现职业习惯。"
+        },
+        "bible": {
+          "scores": {
+            "character": 4
+          },
+          "reason": "角色4：C01「用记录而非口头汇报」及面对灰色地带留痕，使职业性格明确。"
+        },
+        "board": {
+          "scores": {
+            "structure": 3,
+            "filmability": 4,
+            "usability": 4
+          },
+          "reason": "结构3：S02-01 记录到 S02-02 离开可理解，但异常无后续；可拍性4：侧面45度固定到门框后全景衔接明确；可用性4：触钳收手、记录、红灯位置具体。"
+        }
+      },
+      "preference": "A",
+      "reason": "A 的 S01 检修表交代提前四十分钟，S03 日志引向复位，比 B 仅留红灯更完整。",
+      "constraints": {
+        "A": null,
+        "B": null,
+        "reason": "未提供项目简报或完整约束原文；作品中的风格与规格不替代确认简报。"
+      }
+    },
+    {
+      "id": "comedy",
+      "genre": "喜剧",
+      "attempt": 1,
+      "A": {
+        "story": {
+          "scores": {
+            "appeal": 3,
+            "structure": 3
+          },
+          "reason": "吸引力3：退款遇庆祝冲突清楚；结构3：主动停手收场成立，但「不自觉跟着节奏」缺少动机。"
+        },
+        "script": {
+          "scores": {
+            "structure": 3,
+            "character": 4
+          },
+          "reason": "结构3：S02 重新排课后收退款单可理解，和解较快；角色4：宋弥「我也是来道歉的」与林可「别又给我整彩带」语言有差异。"
+        },
+        "bible": {
+          "scores": {
+            "character": 3
+          },
+          "reason": "角色3：C01 职业惯性与 C02 节奏感可区分，但后者诉求刻画薄。"
+        },
+        "board": {
+          "scores": {
+            "structure": 2,
+            "filmability": 3,
+            "usability": 3
+          },
+          "reason": "结构2：S02-01 直接收退款单且对白无，关键和解转折缺失；可拍性3：S01-03 持板越拍越快需明确拍击方式；可用性3：场景人物明确，但关键退款与道歉语义需补。"
+        }
+      },
+      "B": {
+        "story": {
+          "scores": {
+            "appeal": 4,
+            "structure": 4
+          },
+          "reason": "吸引力4：「我来退钱的／恭喜您」冲突具体；结构4：翻牌认错推动回应，但退款结果悬置。"
+        },
+        "script": {
+          "scores": {
+            "structure": 4,
+            "character": 4
+          },
+          "reason": "结构4：S03 放手翻牌鞠躬改变局面；角色4：模板话术与「你庆祝我？」形成语言反差。"
+        },
+        "bible": {
+          "scores": {
+            "character": 4
+          },
+          "reason": "角色4：C01「反应快而僵硬」与 C02「对公平敏感」支持不同的行动。"
+        },
+        "board": {
+          "scores": {
+            "structure": 4,
+            "filmability": 3,
+            "usability": 3
+          },
+          "reason": "结构4：S01-02 错位至 S03-01 认错和 S03-02 回应闭合；可拍性3：S02-02 互拍时牌持续晃动，持牌手需明确；可用性3：P01 硬质手持翻牌何以卡住需补机械细节。"
+        }
+      },
+      "preference": "B",
+      "reason": "B 的 S03-01 保留「您有权退，我不拦」作为和解原因；A 分镜全部无对白，收退款单的转折失去依据。",
+      "constraints": {
+        "A": null,
+        "B": null,
+        "reason": "未提供项目简报或完整约束原文；作品中的风格与规格不替代确认简报。"
+      }
+    },
+    {
+      "id": "everyday",
+      "genre": "情感/日常",
+      "attempt": 1,
+      "A": {
+        "story": {
+          "scores": {
+            "appeal": 3,
+            "structure": 4
+          },
+          "reason": "吸引力3：退休告别主题清楚；结构4：放剪并请求「这针，你替我收」由选择推动，肩宽识别依据薄。"
+        },
+        "script": {
+          "scores": {
+            "structure": 3,
+            "character": 4
+          },
+          "reason": "结构3：S01 收工具至 S02 请求可理解，但量尺线头与待收针的关系不清；角色4：学徒扣尺不动与连芷主动请求形成行动差异。"
+        },
+        "bible": {
+          "scores": {
+            "character": 4
+          },
+          "reason": "角色4：C01 用收线叠布表达与 C02 扣尺边缘不放，以习惯塑造人物。"
+        },
+        "board": {
+          "scores": {
+            "structure": 2,
+            "filmability": 3,
+            "usability": 2
+          },
+          "reason": "结构2：S02-02 未写出请求内容，传承转折缺失；可拍性3：S02-03「俯视微仰」需澄清；可用性2：对白「无」与嘴唇微动说短话冲突，需补核心台词。"
+        }
+      },
+      "B": {
+        "story": {
+          "scores": {
+            "appeal": 3,
+            "structure": 3
+          },
+          "reason": "吸引力3：退休与学徒等待有情感冲突；结构3：看尺放剪量肩可理解，但肩宽如何识别缺铺垫。"
+        },
+        "script": {
+          "scores": {
+            "structure": 3,
+            "character": 3
+          },
+          "reason": "结构3：S02 放剪走向学徒形成转折，S01 量尺肩宽的含义仍靠说明；角色3：主动师傅与沉默学徒可区分，学徒反应有限。"
+        },
+        "bible": {
+          "scores": {
+            "character": 3
+          },
+          "reason": "角色3：C01 果断柔软与 C02 沉默等待可区分，但均以克制内敛为主。"
+        },
+        "board": {
+          "scores": {
+            "structure": 3,
+            "filmability": 3,
+            "usability": 3
+          },
+          "reason": "结构3：S01-03 看尺到 S02-03 最后一件完整，识别肩宽证据不足；可拍性3：「一圈圈绕上学徒的肩」需改清量肩动作；可用性3：人物位置清楚，但同一绕肩指令及刻度标记需澄清。"
+        }
+      },
+      "preference": "B",
+      "reason": "B 的 S02-03 明确保留「最后一件」及量肩动作；A 的 S02-02 把核心请求写成不明确的短话且对白为无。",
+      "constraints": {
+        "A": null,
+        "B": null,
+        "reason": "未提供项目简报或完整约束原文；作品中的风格与规格不替代确认简报。"
+      }
+    },
+    {
+      "id": "scifi",
+      "genre": "科幻",
+      "attempt": 1,
+      "A": {
+        "story": {
+          "scores": {
+            "appeal": 4,
+            "structure": 3
+          },
+          "reason": "吸引力4：三秒警报与只塞一半构成具体悬念；结构3：测试升级到选择清楚，但「一秒后」跳动与提前设定不一致，半锁定规则突现。"
+        },
+        "script": {
+          "scores": {
+            "structure": 3,
+            "character": 4
+          },
+          "reason": "结构3：S01 三次测试接 S02 警报可理解，S03 藏记录动机未铺垫；角色4：半锁定及关录压纸体现保留余地的行为特征。"
+        },
+        "bible": {
+          "scores": {
+            "character": 4
+          },
+          "reason": "角色4：C01「先做三次验证」及压力下保留余地有可执行的性格习惯。"
+        },
+        "board": {
+          "scores": {
+            "structure": 3,
+            "filmability": 3,
+            "usability": 3
+          },
+          "reason": "结构3：S01-01 到 S02-02 建立异常与选择，半锁定有效性缺铺垫；可拍性3：S02-01 悬浮钉可用效果实现，但 S02-02 手槽近景兼顾屏幕状态需调度；可用性3：S01-02 两次各跳一次与剧本第二次跳两次需统一。"
+        }
+      },
+      "B": {
+        "story": {
+          "scores": {
+            "appeal": 3,
+            "structure": 2
+          },
+          "reason": "吸引力3：提前信号与可撤回实验主题清楚；结构2：「随她的动作」位移无法支持看见未来的关键推论。"
+        },
+        "script": {
+          "scores": {
+            "structure": 2,
+            "character": 3
+          },
+          "reason": "结构2：S01 橙点随动再归位不能证明选择权改变未来；角色3：停手、屏息与「撤了」呈现谨慎，但变化有限。"
+        },
+        "bible": {
+          "scores": {
+            "character": 3
+          },
+          "reason": "角色3：C01「用可逆步骤验证假设」清楚可辨，其他个性较少。"
+        },
+        "board": {
+          "scores": {
+            "structure": 2,
+            "filmability": 3,
+            "usability": 3
+          },
+          "reason": "结构2：S01-03 随手位移到 S01-04 归位缺少预测验证；可拍性3：手、杯、光点可执行，但跨两侧同框需规划；可用性3：S01-03 动作「触碰」与提示词「刚要触到」需统一，杯子外形未给定。"
+        }
+      },
+      "preference": "A",
+      "reason": "A 的 S01-01 橙白双列及 S02 半锁定形成可见测试与选择；B 的光点「随」手位移不足证明未来可撤回。",
+      "constraints": {
+        "A": null,
+        "B": null,
+        "reason": "未提供项目简报或完整约束原文；作品中的风格与规格不替代确认简报。"
+      }
+    }
+  ]
+}

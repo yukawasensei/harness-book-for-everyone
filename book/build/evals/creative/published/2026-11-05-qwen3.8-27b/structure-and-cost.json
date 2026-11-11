@@ -1,0 +1,347 @@
+{
+  "run": {
+    "protocol": "creative-paired-v1",
+    "fake": false,
+    "model": {
+      "provider": "ollama",
+      "id": "qwen3.8:27b"
+    },
+    "arms": [
+      "single",
+      "harness"
+    ],
+    "repeat": 1,
+    "strategy": "D1",
+    "maxTokens": 8192,
+    "timeout_ms": 600000,
+    "context_notes": "同模型、同确认 brief、同交付长度与每次响应上限；总调用预算不同且另报成本；自动方向选择，人工操作耗时为零。"
+  },
+  "notice": "保留原始结构判定，盲评重拼不改变 structure_pass。model_calls 是模型调用次数，tool_calls 是工具执行次数；耗时为逐作品之和。",
+  "arms": {
+    "single": {
+      "total": 4,
+      "structure_pass": 1,
+      "model_calls": 4,
+      "tool_calls": 0,
+      "rejected_calls": 0,
+      "duration_ms": 734678,
+      "selection_ms": 0,
+      "totalTokens": 43011
+    },
+    "harness": {
+      "total": 4,
+      "structure_pass": 4,
+      "model_calls": 71,
+      "tool_calls": 77,
+      "rejected_calls": 11,
+      "duration_ms": 1481788,
+      "selection_ms": 16,
+      "totalTokens": 376233
+    }
+  },
+  "ratios": {
+    "tokens_harness_to_single": 8.747366952640022,
+    "duration_harness_to_single": 2.016921699030051
+  },
+  "records": [
+    {
+      "id": "suspense",
+      "genre": "悬疑",
+      "arm": "harness",
+      "attempt": 1,
+      "fake": false,
+      "structure_pass": true,
+      "stop_reason": "completed",
+      "errors": [
+        "{\"content\":[{\"type\":\"text\",\"text\":\"bible schema 不合规：/props2 schema is false; / must not have additional properties\\n参数 artifact.props2：期望 满足契约规则（schema is false），实际 空值(null) 未满足规则；正确示例请按工具描述中的完整阶段契约与采用上游填写。\\n参数 artifact：期望 满足契约规则（must not have additional properties），实际 对象(object) 未满足规则；正确示例请按工具描述中的完整阶段契约与采用上游填写。\"}],\"details\":{}}",
+        "{\"content\":[{\"type\":\"text\",\"text\":\"参数 scene：期望 对象(object)，实际 字符串(string)，但不是合法 JSON；请检查双引号、逗号和括号；正确示例（此处的值）：{}。保留其余必填字段。\"}],\"details\":{}}",
+        "{\"content\":[{\"type\":\"text\",\"text\":\"scene_shots schema 不合规：/shots/0 must have required properties purpose; /shots/1 must have required properties purpose\\n参数 scene.shots.0：期望 含必填字段 purpose 的对象，实际 对象(object) 缺少这些字段；正确示例（参数形态）：{\\\"scene\\\":{}}，请在该对象内补齐上述字段，不要使用扁平参数或点号键。\\n参数 scene.shots.1：期望 含必填字段 purpose 的对象，实际 对象(object) 缺少这些字段；正确示例（参数形态）：{\\\"scene\\\":{}}，请在该对象内补齐上述字段，不要使用扁平参数或点号键。\"}],\"details\":{}}",
+        "{\"content\":[{\"type\":\"text\",\"text\":\"本次分镜已生成 v1，不能重复 finalize 或继续写场\"}],\"details\":{}}"
+      ],
+      "duration_ms": 336766,
+      "model_calls": 20,
+      "tool_calls": 21,
+      "rejected_calls": 4,
+      "usage": {
+        "input": 13758,
+        "output": 12750,
+        "cacheRead": 75817,
+        "cacheWrite": 0,
+        "totalTokens": 102325,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "selection_ms": 5,
+      "source_file": "records/suspense-harness.json"
+    },
+    {
+      "id": "suspense",
+      "genre": "悬疑",
+      "arm": "single",
+      "attempt": 1,
+      "fake": false,
+      "structure_pass": false,
+      "stop_reason": "structure_failure",
+      "errors": [
+        "Error: S01-01 完整提示词不等于固定模板拼装原文；请由程序重新汇总"
+      ],
+      "duration_ms": 215455,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "rejected_calls": 0,
+      "usage": {
+        "input": 1889,
+        "output": 7786,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 9675,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "selection_ms": 0,
+      "source_file": "records/suspense-single.json"
+    },
+    {
+      "id": "comedy",
+      "genre": "喜剧",
+      "arm": "single",
+      "attempt": 1,
+      "fake": false,
+      "structure_pass": false,
+      "stop_reason": "structure_failure",
+      "errors": [
+        "Error: S01-01 完整提示词不等于固定模板拼装原文；请由程序重新汇总"
+      ],
+      "duration_ms": 178937,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "rejected_calls": 0,
+      "usage": {
+        "input": 1888,
+        "output": 9825,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 11713,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "selection_ms": 0,
+      "source_file": "records/comedy-single.json"
+    },
+    {
+      "id": "comedy",
+      "genre": "喜剧",
+      "arm": "harness",
+      "attempt": 1,
+      "fake": false,
+      "structure_pass": true,
+      "stop_reason": "completed",
+      "errors": [
+        "{\"content\":[{\"type\":\"text\",\"text\":\"bible schema 不合规：/props_note schema is false; / must not have additional properties\\n参数 artifact.props_note：期望 满足契约规则（schema is false），实际 字符串(string) 未满足规则；正确示例请按工具描述中的完整阶段契约与采用上游填写。\\n参数 artifact：期望 满足契约规则（must not have additional properties），实际 对象(object) 未满足规则；正确示例请按工具描述中的完整阶段契约与采用上游填写。\"}],\"details\":{}}",
+        "{\"content\":[{\"type\":\"text\",\"text\":\"bible schema 不合规：/characters_note schema is false; / must not have additional properties\\n参数 artifact.characters_note：期望 满足契约规则（schema is false），实际 字符串(string) 未满足规则；正确示例请按工具描述中的完整阶段契约与采用上游填写。\\n参数 artifact：期望 满足契约规则（must not have additional properties），实际 对象(object) 未满足规则；正确示例请按工具描述中的完整阶段契约与采用上游填写。\"}],\"details\":{}}",
+        "{\"content\":[{\"type\":\"text\",\"text\":\"bible schema 不合规：/x schema is false; / must not have additional properties\\n参数 artifact.x：期望 满足契约规则（schema is false），实际 数字(number) 未满足规则；正确示例请按工具描述中的完整阶段契约与采用上游填写。\\n参数 artifact：期望 满足契约规则（must not have additional properties），实际 对象(object) 未满足规则；正确示例请按工具描述中的完整阶段契约与采用上游填写。\"}],\"details\":{}}"
+      ],
+      "duration_ms": 341959,
+      "model_calls": 17,
+      "tool_calls": 20,
+      "rejected_calls": 3,
+      "usage": {
+        "input": 17136,
+        "output": 14789,
+        "cacheRead": 59083,
+        "cacheWrite": 0,
+        "totalTokens": 91008,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "selection_ms": 4,
+      "source_file": "records/comedy-harness.json"
+    },
+    {
+      "id": "everyday",
+      "genre": "情感/日常",
+      "arm": "single",
+      "attempt": 1,
+      "fake": false,
+      "structure_pass": true,
+      "stop_reason": "completed",
+      "errors": [],
+      "duration_ms": 186391,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "rejected_calls": 0,
+      "usage": {
+        "input": 1896,
+        "output": 10310,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 12206,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "selection_ms": 0,
+      "source_file": "records/everyday-single.json"
+    },
+    {
+      "id": "everyday",
+      "genre": "情感/日常",
+      "arm": "harness",
+      "attempt": 1,
+      "fake": false,
+      "structure_pass": true,
+      "stop_reason": "completed",
+      "errors": [
+        "{\"content\":[{\"type\":\"text\",\"text\":\"参数 artifact：期望 对象(object)，实际 字符串(string)，但不是合法 JSON；请检查双引号、逗号和括号；正确示例（此处的值）：{}。保留其余必填字段。\"}],\"details\":{}}"
+      ],
+      "duration_ms": 391610,
+      "model_calls": 15,
+      "tool_calls": 16,
+      "rejected_calls": 1,
+      "usage": {
+        "input": 15302,
+        "output": 17640,
+        "cacheRead": 49755,
+        "cacheWrite": 0,
+        "totalTokens": 82697,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "selection_ms": 4,
+      "source_file": "records/everyday-harness.json"
+    },
+    {
+      "id": "scifi",
+      "genre": "科幻",
+      "arm": "harness",
+      "attempt": 1,
+      "fake": false,
+      "structure_pass": true,
+      "stop_reason": "completed",
+      "errors": [
+        "{\"content\":[{\"type\":\"text\",\"text\":\"bible schema 不合规：/visual_note schema is false; / must not have additional properties\\n参数 artifact.visual_note：期望 满足契约规则（schema is false），实际 字符串(string) 未满足规则；正确示例请按工具描述中的完整阶段契约与采用上游填写。\\n参数 artifact：期望 满足契约规则（must not have additional properties），实际 对象(object) 未满足规则；正确示例请按工具描述中的完整阶段契约与采用上游填写。\"}],\"details\":{}}",
+        "{\"content\":[{\"type\":\"text\",\"text\":\"参数 artifact：期望 对象(object)，实际 字符串(string)，但不是合法 JSON；请检查双引号、逗号和括号；正确示例（此处的值）：{}。保留其余必填字段。\"}],\"details\":{}}",
+        "{\"content\":[{\"type\":\"text\",\"text\":\"参数 artifact：期望 对象(object)，实际 字符串(string)，但不是合法 JSON；请检查双引号、逗号和括号；正确示例（此处的值）：{}。保留其余必填字段。\"}],\"details\":{}}"
+      ],
+      "duration_ms": 411453,
+      "model_calls": 19,
+      "tool_calls": 20,
+      "rejected_calls": 3,
+      "usage": {
+        "input": 20220,
+        "output": 15265,
+        "cacheRead": 64718,
+        "cacheWrite": 0,
+        "totalTokens": 100203,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "selection_ms": 3,
+      "source_file": "records/scifi-harness.json"
+    },
+    {
+      "id": "scifi",
+      "genre": "科幻",
+      "arm": "single",
+      "attempt": 1,
+      "fake": false,
+      "structure_pass": false,
+      "stop_reason": "structure_failure",
+      "errors": [
+        "Error: 分镜引用检查未通过：S01 镜头 S01-04 台词说话人“未标注”不在镜头角色中；请每行使用“角色名：台词”，并将已有说话人加入角色引用"
+      ],
+      "duration_ms": 153895,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "rejected_calls": 0,
+      "usage": {
+        "input": 1891,
+        "output": 7526,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 9417,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "selection_ms": 0,
+      "source_file": "records/scifi-single.json"
+    }
+  ],
+  "blind_lengths": [
+    {
+      "id": "suspense",
+      "unit": "Unicode 码点，包含整个 Markdown 正文及换行",
+      "characters": {
+        "harness": 5015,
+        "single": 2941
+      },
+      "harness_to_single": 1.7052023121387283
+    },
+    {
+      "id": "comedy",
+      "unit": "Unicode 码点，包含整个 Markdown 正文及换行",
+      "characters": {
+        "single": 3369,
+        "harness": 6123
+      },
+      "harness_to_single": 1.817453250222618
+    },
+    {
+      "id": "everyday",
+      "unit": "Unicode 码点，包含整个 Markdown 正文及换行",
+      "characters": {
+        "single": 3952,
+        "harness": 5362
+      },
+      "harness_to_single": 1.3567813765182186
+    },
+    {
+      "id": "scifi",
+      "unit": "Unicode 码点，包含整个 Markdown 正文及换行",
+      "characters": {
+        "harness": 6135,
+        "single": 2800
+      },
+      "harness_to_single": 2.1910714285714286
+    }
+  ]
+}

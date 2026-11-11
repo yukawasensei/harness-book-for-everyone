@@ -1,0 +1,169 @@
+{
+  "notice": "模型评审，非人工。未评为 null，不当 0；同维度在多个阶段的评分均计入均分，n 不是独立作品数。",
+  "judges": {
+    "judge_a": {
+      "judge": {
+        "label": "评审甲",
+        "source": "model_reference",
+        "notice": "模型评审，非人工",
+        "model_requested": "gemini-4-argon",
+        "response_model_reported": "gemini-4-argon",
+        "identity_note": "原评审报告记录请求值与服务端响应值一致；未独立验证服务端底层模型。",
+        "order_policy": "AB/BA 双顺序合并；suspense、everyday 仅 AB 有效。双顺序分数取均值后 .5 向上取整；偏好冲突记相同。"
+      },
+      "preferences": {
+        "harness": 3,
+        "single": 1
+      },
+      "paired": [
+        {
+          "id": "suspense",
+          "preference": "A",
+          "winner": "harness"
+        },
+        {
+          "id": "comedy",
+          "preference": "B",
+          "winner": "harness"
+        },
+        {
+          "id": "everyday",
+          "preference": "A",
+          "winner": "single"
+        },
+        {
+          "id": "scifi",
+          "preference": "A",
+          "winner": "harness"
+        }
+      ],
+      "arms": {
+        "single": {
+          "appeal": {
+            "mean": 3.25,
+            "n": 4
+          },
+          "structure": {
+            "mean": 3.25,
+            "n": 12
+          },
+          "character": {
+            "mean": 3.375,
+            "n": 8
+          },
+          "filmability": {
+            "mean": 3.25,
+            "n": 4
+          },
+          "usability": {
+            "mean": 3.0,
+            "n": 4
+          }
+        },
+        "harness": {
+          "appeal": {
+            "mean": 3.75,
+            "n": 4
+          },
+          "structure": {
+            "mean": 4.5,
+            "n": 12
+          },
+          "character": {
+            "mean": 3.875,
+            "n": 8
+          },
+          "filmability": {
+            "mean": 4.0,
+            "n": 4
+          },
+          "usability": {
+            "mean": 3.75,
+            "n": 4
+          }
+        }
+      }
+    },
+    "judge_b": {
+      "judge": {
+        "label": "评审乙",
+        "source": "model_reference",
+        "notice": "模型评审，非人工",
+        "identity_note": "任务指定 gpt-6-astra，实际模型身份未独立核实",
+        "order_policy": "单顺序，每例先 B 后 A。"
+      },
+      "preferences": {
+        "harness": 4,
+        "single": 0
+      },
+      "paired": [
+        {
+          "id": "suspense",
+          "preference": "A",
+          "winner": "harness"
+        },
+        {
+          "id": "comedy",
+          "preference": "B",
+          "winner": "harness"
+        },
+        {
+          "id": "everyday",
+          "preference": "B",
+          "winner": "harness"
+        },
+        {
+          "id": "scifi",
+          "preference": "A",
+          "winner": "harness"
+        }
+      ],
+      "arms": {
+        "single": {
+          "appeal": {
+            "mean": 3.0,
+            "n": 4
+          },
+          "structure": {
+            "mean": 2.6666666666666665,
+            "n": 12
+          },
+          "character": {
+            "mean": 3.625,
+            "n": 8
+          },
+          "filmability": {
+            "mean": 3.25,
+            "n": 4
+          },
+          "usability": {
+            "mean": 3.0,
+            "n": 4
+          }
+        },
+        "harness": {
+          "appeal": {
+            "mean": 3.75,
+            "n": 4
+          },
+          "structure": {
+            "mean": 3.5,
+            "n": 12
+          },
+          "character": {
+            "mean": 3.625,
+            "n": 8
+          },
+          "filmability": {
+            "mean": 3.0,
+            "n": 4
+          },
+          "usability": {
+            "mean": 2.75,
+            "n": 4
+          }
+        }
+      }
+    }
+  }
+}

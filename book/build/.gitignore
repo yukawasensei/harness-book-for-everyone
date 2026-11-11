@@ -10,5 +10,8 @@ node_modules/.vite/
 
 evals/runs/local/
 evals/creative/runs/
+# 只放行经过脱敏审核的这一份公开证据包。
+evals/creative/published/*
+!evals/creative/published/2026-11-05-qwen3.8-27b/
 
 .access-tokens.json

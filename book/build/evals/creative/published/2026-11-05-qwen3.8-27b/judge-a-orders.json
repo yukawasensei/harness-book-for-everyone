@@ -1,0 +1,271 @@
+{
+  "notice": "有效顺序评分已映射回原 A/B；仅摘录分数与偏好，不包含请求响应全文。",
+  "orders": [
+    {
+      "id": "suspense",
+      "order": "AB",
+      "valid": true,
+      "preference": "A",
+      "A": {
+        "story": {
+          "appeal": 4,
+          "structure": 5
+        },
+        "script": {
+          "structure": 5,
+          "character": 4
+        },
+        "bible": {
+          "character": 4
+        },
+        "board": {
+          "structure": 5,
+          "filmability": 5,
+          "usability": 4
+        }
+      },
+      "B": {
+        "story": {
+          "appeal": 3,
+          "structure": 3
+        },
+        "script": {
+          "structure": 3,
+          "character": 3
+        },
+        "bible": {
+          "character": 4
+        },
+        "board": {
+          "structure": 3,
+          "filmability": 3,
+          "usability": 3
+        }
+      }
+    },
+    {
+      "id": "suspense",
+      "order": "BA",
+      "valid": false,
+      "preference": null,
+      "reason": "达到四次尝试上限；未形成有效模型评审"
+    },
+    {
+      "id": "comedy",
+      "order": "AB",
+      "valid": true,
+      "preference": "B",
+      "A": {
+        "story": {
+          "appeal": 3,
+          "structure": 4
+        },
+        "script": {
+          "structure": 3,
+          "character": 3
+        },
+        "bible": {
+          "character": 3
+        },
+        "board": {
+          "structure": 3,
+          "filmability": 3,
+          "usability": 3
+        }
+      },
+      "B": {
+        "story": {
+          "appeal": 4,
+          "structure": 5
+        },
+        "script": {
+          "structure": 5,
+          "character": 4
+        },
+        "bible": {
+          "character": 4
+        },
+        "board": {
+          "structure": 5,
+          "filmability": 4,
+          "usability": 4
+        }
+      }
+    },
+    {
+      "id": "comedy",
+      "order": "BA",
+      "valid": true,
+      "preference": "B",
+      "A": {
+        "story": {
+          "appeal": 3,
+          "structure": 3
+        },
+        "script": {
+          "structure": 3,
+          "character": 3
+        },
+        "bible": {
+          "character": 3
+        },
+        "board": {
+          "structure": 3,
+          "filmability": 3,
+          "usability": 3
+        }
+      },
+      "B": {
+        "story": {
+          "appeal": 4,
+          "structure": 5
+        },
+        "script": {
+          "structure": 5,
+          "character": 4
+        },
+        "bible": {
+          "character": 4
+        },
+        "board": {
+          "structure": 5,
+          "filmability": 4,
+          "usability": 4
+        }
+      }
+    },
+    {
+      "id": "everyday",
+      "order": "AB",
+      "valid": true,
+      "preference": "A",
+      "A": {
+        "story": {
+          "appeal": 4,
+          "structure": 4
+        },
+        "script": {
+          "structure": 3,
+          "character": 4
+        },
+        "bible": {
+          "character": 4
+        },
+        "board": {
+          "structure": 4,
+          "filmability": 4,
+          "usability": 3
+        }
+      },
+      "B": {
+        "story": {
+          "appeal": 3,
+          "structure": 3
+        },
+        "script": {
+          "structure": 3,
+          "character": 4
+        },
+        "bible": {
+          "character": 3
+        },
+        "board": {
+          "structure": 4,
+          "filmability": 3,
+          "usability": 3
+        }
+      }
+    },
+    {
+      "id": "everyday",
+      "order": "BA",
+      "valid": false,
+      "preference": null,
+      "reason": "达到四次尝试上限；未形成有效模型评审"
+    },
+    {
+      "id": "scifi",
+      "order": "AB",
+      "valid": true,
+      "preference": "A",
+      "A": {
+        "story": {
+          "appeal": 4,
+          "structure": 5
+        },
+        "script": {
+          "structure": 5,
+          "character": 4
+        },
+        "bible": {
+          "character": 4
+        },
+        "board": {
+          "structure": 4,
+          "filmability": 4,
+          "usability": 4
+        }
+      },
+      "B": {
+        "story": {
+          "appeal": 2,
+          "structure": 2
+        },
+        "script": {
+          "structure": 2,
+          "character": 3
+        },
+        "bible": {
+          "character": 3
+        },
+        "board": {
+          "structure": 3,
+          "filmability": 2,
+          "usability": 3
+        }
+      }
+    },
+    {
+      "id": "scifi",
+      "order": "BA",
+      "valid": true,
+      "preference": "A",
+      "A": {
+        "story": {
+          "appeal": 4,
+          "structure": 5
+        },
+        "script": {
+          "structure": 5,
+          "character": 4
+        },
+        "bible": {
+          "character": 4
+        },
+        "board": {
+          "structure": 4,
+          "filmability": 4,
+          "usability": 4
+        }
+      },
+      "B": {
+        "story": {
+          "appeal": 3,
+          "structure": 3
+        },
+        "script": {
+          "structure": 3,
+          "character": 3
+        },
+        "bible": {
+          "character": 3
+        },
+        "board": {
+          "structure": 3,
+          "filmability": 3,
+          "usability": 3
+        }
+      }
+    }
+  ]
+}
