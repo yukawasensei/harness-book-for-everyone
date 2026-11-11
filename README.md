@@ -15,6 +15,11 @@
 
 ## 快速入口 / Start here
 
+### 怎么读这两篇 / How to read
+
+- **第一篇**（[`book/harness/README.md`](./book/harness/README.md)）：用小实验逐个认识闸门（工程向，逐章有 git tag）。**第二篇**（[`book/build/README.md`](./book/build/README.md)）：用短片创作工具“织影”把闸门接成产品（PM 向，可直接从第二篇离线演示开始，遇到不懂的闸门再回看第一篇对应章）。
+- **Part I** ([`book/harness/README.md`](./book/harness/README.md)) builds one gate per chapter with small experiments and git tags (engineering-focused). **Part II** ([`book/build/README.md`](./book/build/README.md)) wires those gates into a real product, Reelloom (PM-focused: start directly with its offline demo and refer back to Part I chapters as needed).
+
 **主线：跟着一个 harness 从零长大**（practice-first）。第一篇使用代码库 [`book/harness/`](./book/harness/)，每章打一个 git tag，`git checkout chNN` 就能看到那一章结束时的代码。
 
 1. **跟做主线** → [`book/harness/README.md`](./book/harness/README.md)（每章加了什么、怎么跑）
