@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 export function ReviewCard({
   stage, version, decision, note, revision: revisionProp, projectId,
+  programAssembled: programAssembledProp,
   onViewArtifact, disabled, className,
 }: {
   stage: Stage;
@@ -26,6 +27,8 @@ export function ReviewCard({
   /** 版本元数据中的场次变更；未传时按 projectId 拉取 */
   revision?: SceneChanges;
   projectId?: string;
+  /** 与右栏同源：provenance.generated_by === "reassemble"；未传时按 projectId 拉取 */
+  programAssembled?: boolean;
   onViewArtifact?: (stage: Stage, version: number, view?: ArtifactViewMode) => void;
   onAdopt?: (stage: Stage, version: number) => Promise<void> | void;
   onDiscard?: (stage: Stage, version: number) => Promise<void> | void;
@@ -35,10 +38,15 @@ export function ReviewCard({
 }) {
   const stageLabel = stageNames[stage] ?? stage;
   const [revision, setRevision] = useState<SceneChanges | undefined>(revisionProp);
+  const [programAssembled, setProgramAssembled] = useState(!!programAssembledProp);
 
   useEffect(() => {
     setRevision(revisionProp);
   }, [revisionProp]);
+
+  useEffect(() => {
+    setProgramAssembled(!!programAssembledProp);
+  }, [programAssembledProp]);
 
   useEffect(() => {
     if (revisionProp !== undefined || !projectId) return;
@@ -47,14 +55,18 @@ export function ReviewCard({
       .then(project => {
         if (controller.signal.aborted) return;
         setRevision(project.version_metadata?.[stage]?.[version]?.revision);
+        setProgramAssembled(project.provenance?.[stage]?.[version]?.generated_by === "reassemble");
       })
       .catch(() => {
-        if (!controller.signal.aborted) setRevision(undefined);
+        if (!controller.signal.aborted) {
+          setRevision(undefined);
+          setProgramAssembled(false);
+        }
       });
     return () => controller.abort();
   }, [revisionProp, projectId, stage, version]);
 
-  const lines = reviewCardSummaryLines(stage, revision);
+  const lines = reviewCardSummaryLines(stage, revision, { version, programAssembled });
   const isFirstEdition = lines.length === 1 && lines[0] === "首版";
   const showCompare = canCompareRevision(revision) && Boolean(onViewArtifact);
 

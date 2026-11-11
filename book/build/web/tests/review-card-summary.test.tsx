@@ -10,6 +10,7 @@ import { ReviewPanel } from "../src/features/artifacts/components/ReviewPanel.js
 import { SceneChangeSummary } from "../src/features/artifacts/components/SceneChangeSummary.js";
 import {
   canCompareRevision,
+  PROGRAM_ASSEMBLED_SUMMARY,
   reviewCardSummaryLines,
   revisionChangeLines,
 } from "../src/features/artifacts/lib/revision-summary.js";
@@ -61,9 +62,28 @@ test("改动摘要：剧本/分镜板场号行来自 SceneChanges", () => {
     "沿用 S01、S03",
     "删除 S05",
   ]);
-  assert.deepEqual(reviewCardSummaryLines("board"), ["首版"]);
+  assert.deepEqual(reviewCardSummaryLines("board", undefined, { version: 1 }), ["首版"]);
   assert.equal(canCompareRevision(revision), true);
   assert.equal(canCompareRevision({ revise_from: null, resubmitted: [], reused: [], removed: [] }), false);
+});
+
+test("分镜板 v2 无改稿摘要时不标首版；有拼装标记则显示程序拼装文案", () => {
+  assert.deepEqual(reviewCardSummaryLines("board", undefined, { version: 2 }), []);
+  assert.deepEqual(
+    reviewCardSummaryLines("board", undefined, { version: 2, programAssembled: true }),
+    [PROGRAM_ASSEMBLED_SUMMARY],
+  );
+  const reassembled = renderToStaticMarkup(
+    <ReviewCard
+      stage="board"
+      version={2}
+      programAssembled
+      onViewArtifact={() => {}}
+    />,
+  );
+  assert.ok(reassembled.includes("分镜板 v2 · 已交稿"));
+  assert.ok(reassembled.includes(PROGRAM_ASSEMBLED_SUMMARY));
+  assert.ok(!reassembled.includes("首版"));
 });
 
 test("SceneChangeSummary：超过 3 行显示再显示 N 项", () => {

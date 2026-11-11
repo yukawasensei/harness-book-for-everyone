@@ -20,6 +20,7 @@ import { ExpandedPreview } from "./ExpandedPreview";
 import { useArtifactPreview } from "../hooks/use-artifact-preview";
 import { artifactGuidance, readerMessage, stageNames, type LiveRow } from "../lib/presentation.js";
 import { downloadBoard } from "../lib/download-board";
+import { boardBasedOnLatest } from "./board/BoardStaleBanner";
 
 export function ArtifactPanel({
   id, project, config, stage, version, onVersionChange,
@@ -84,6 +85,7 @@ export function ArtifactPanel({
   }
 
   const isStale = state?.status === "stale";
+  const basedOnLatest = stage === "board" && boardBasedOnLatest(project, version);
   const reassembleReason = stage === "board" ? readerMessage(project?.reassemble_reason ?? "") || null : "仅分镜提示词支持重新拼装。";
   const currentRating = version !== null && project ? project.ratings?.[stage]?.[version] : undefined;
   const baseVersion = useMemo(() => {
@@ -142,7 +144,7 @@ export function ArtifactPanel({
           ) : (
             <ArtifactPreview
               stage={stage} value={preview.visiblePreview.value} bible={preview.bible} script={preview.script}
-              revision={revision} projectId={id} version={version} isStale={isStale}
+              revision={revision} projectId={id} version={version} isStale={isStale} basedOnLatest={basedOnLatest}
               onReassemble={() => openConfirm("reassemble")}
               reassembleDisabled={busy || Boolean(reassembleReason)}
               reassembleReason={busy ? "项目正在运行或提交操作，请稍候。" : reassembleReason}

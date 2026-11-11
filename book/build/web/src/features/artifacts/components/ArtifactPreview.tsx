@@ -25,6 +25,7 @@ export function ArtifactPreview({
   projectId,
   version,
   isStale,
+  basedOnLatest,
   onReassemble,
   reassembleDisabled,
   reassembleReason,
@@ -38,6 +39,7 @@ export function ArtifactPreview({
   projectId?: string;
   version?: number | null;
   isStale?: boolean;
+  basedOnLatest?: boolean;
   onReassemble?: () => void;
   reassembleDisabled?: boolean;
   reassembleReason?: string | null;
@@ -58,6 +60,7 @@ export function ArtifactPreview({
         script={adoptedScript}
         revision={revision}
         isStale={isStale}
+        basedOnLatest={basedOnLatest}
         projectId={projectId}
         version={version}
         onReassemble={onReassemble}

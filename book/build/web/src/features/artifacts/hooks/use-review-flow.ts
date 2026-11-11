@@ -2,11 +2,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import type { StageState } from "../../../../../src/workflow/index.js";
 import {
-  adoptActionLabels,
   demoChangeNote,
   demoRevisionNotice,
   looksLikeQuota,
   looksLikeUpstreamBlock,
+  primaryAdoptLabel,
   reviewDisableReasons,
   reviewLabels,
   stageNames,
@@ -43,7 +43,8 @@ export function useReviewFlow({
   const review = version === null ? null : state?.reviews?.[version];
   const status = review?.status ?? (state?.adopted_version === version && version !== null ? "adopted" : "pending");
   const current = state?.adopted_version === version && version !== null;
-  const adoptLabel = adoptActionLabels[stage];
+  const hasAdoptedVersion = state?.adopted_version != null;
+  const adoptLabel = primaryAdoptLabel(stage, hasAdoptedVersion);
 
   const reason = !implemented ? `${stageNames[stage]}暂未开放，当前没有可审阅版本。`
     : version === null ? "尚无版本，请先运行阶段。"

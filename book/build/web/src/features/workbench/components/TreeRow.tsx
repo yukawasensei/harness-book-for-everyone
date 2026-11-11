@@ -88,9 +88,9 @@ export function TreeRow({
           return (
             <>
               <span className="sr-only">{node.label}</span>
-              <span aria-hidden="true" className="flex min-w-0 flex-1 items-center gap-1">
-                <span className="min-w-0 truncate">{stageName}</span>
-                <span className="shrink-0 text-muted-foreground text-xs">· {timeText}</span>
+              <span aria-hidden="true" className="flex min-w-0 flex-1 items-center gap-1" title={node.label}>
+                <span className="shrink-0">{stageName}</span>
+                <span className="min-w-0 truncate text-muted-foreground text-xs">· {timeText}</span>
               </span>
             </>
           );
@@ -98,7 +98,7 @@ export function TreeRow({
       ) : (
         <span className="min-w-0 flex-1 truncate">{node.label}</span>
       )}
-      {node.record && <RunStatus reason={node.record.stop_reason} hasErrors={node.record.has_errors} />}
+      {node.record && <RunStatus reason={node.record.stop_reason} hasErrors={node.record.has_errors} compact />}
       {node.status ? (
         <StatusIndicator value={node.status} showLabel="auto" className="ml-auto shrink-0" />
       ) : null}

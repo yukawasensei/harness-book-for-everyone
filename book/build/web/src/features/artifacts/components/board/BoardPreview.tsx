@@ -10,6 +10,7 @@ export function BoardPreview({
   script,
   revision,
   isStale,
+  basedOnLatest,
   projectId,
   version,
   onReassemble,
@@ -23,6 +24,8 @@ export function BoardPreview({
   script?: Artifacts["script"] | null;
   revision?: SceneChanges;
   isStale?: boolean;
+  /** 当前版本 based_on 已对齐采用中的上游时，横幅改为普通提示 */
+  basedOnLatest?: boolean;
   projectId?: string;
   version?: number | null;
   onReassemble?: () => void;
@@ -38,7 +41,8 @@ export function BoardPreview({
     <div className="w-full min-w-0 max-w-full space-y-4 overflow-x-hidden text-xs break-words">
       {isStale && (
         <BoardStaleBanner
-          onReassemble={onReassemble}
+          basedOnLatest={basedOnLatest}
+          onReassemble={basedOnLatest ? undefined : onReassemble}
           disabled={reassembleDisabled}
           disabledReason={reassembleReason}
         />

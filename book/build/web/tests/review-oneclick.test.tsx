@@ -15,6 +15,7 @@ import {
 import {
   REQUEST_CHANGES_HINT,
   reviewDisableReasons,
+  switchAdoptDescription,
 } from "../src/features/artifacts/lib/review-copy.js";
 import { initialWorkflow } from "../../src/workflow/index.js";
 
@@ -54,6 +55,17 @@ test("要求修改文案：下方输入框、空意见与配额提示", () => {
   assert.ok(dialog.includes("reviewDisableReasons.emptyNote"));
   assert.ok(dialog.includes("!note.trim()"));
   assert.ok(dialog.includes("Boolean(reason)"));
+});
+
+test("分镜板切换采用确认不提下游，其余工序保留待更新提示", () => {
+  assert.equal(switchAdoptDescription(1, 2, "board"), "将采用版本从 v1 切换为 v2。");
+  assert.ok(!switchAdoptDescription(1, 2, "board").includes("下游"));
+  assert.ok(switchAdoptDescription(1, 2, "bible").includes("下游将被标记待更新"));
+  assert.ok(switchAdoptDescription(1, 2, "script").includes("下游将被标记待更新"));
+  assert.ok(switchAdoptDescription(1, 2, "story").includes("下游将被标记待更新"));
+  const dialog = readFileSync(join(here, "../src/features/artifacts/components/ReviewDialog.tsx"), "utf8");
+  assert.ok(dialog.includes("switchAdoptDescription"));
+  assert.ok(!dialog.includes("下游将被标记待更新。`"));
 });
 
 test("已采用按意见修改：弹窗带下游待更新提醒，且一键提交即开跑", async () => {

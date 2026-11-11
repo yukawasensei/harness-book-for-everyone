@@ -21,6 +21,26 @@ export const adoptActionLabels: Record<Stage, string> = {
   bible: "采用并开始制作分镜板",
   board: "采用并完成",
 };
+
+/** 本工序已有采用版本、改用另一版时的主按钮文案。 */
+export const SWITCH_ADOPT_LABEL = "改用这一版";
+
+/** 首次采用用「采用并开始…」；已有采用版本时统一「改用这一版」。 */
+export function primaryAdoptLabel(stage: Stage, hasAdoptedVersion: boolean): string {
+  return hasAdoptedVersion ? SWITCH_ADOPT_LABEL : adoptActionLabels[stage];
+}
+
+/** 切换采用确认说明。分镜板已无下游，其余三道保留待更新提示。 */
+export function switchAdoptDescription(
+  fromVersion: number | null | undefined,
+  toVersion: number,
+  stage: Stage,
+): string {
+  const base = `将采用版本从 v${fromVersion} 切换为 v${toVersion}`;
+  if (stage === "board") return `${base}。`;
+  return `${base}，下游将被标记待更新。`;
+}
+
 export const ADOPT_ACTION_HINT = "将当前版本设为正式采用版本，作为后续工序的唯一依据。";
 export const DISCARD_ACTION_HINT = "将当前版本归档为已丢弃，不进入下游工序；历史记录仍会保留。";
 export const REQUEST_CHANGES_HINT = "请写明要改动的地方（也可直接在下方输入框输入），助手会在当前版本基础上修改。";

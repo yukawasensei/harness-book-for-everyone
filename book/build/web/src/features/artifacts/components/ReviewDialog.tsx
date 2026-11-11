@@ -9,10 +9,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { Stage } from "../../../../../src/contracts/index.js";
 import {
   DISCARD_ACTION_HINT,
   REQUEST_CHANGES_HINT,
   reviewDisableReasons,
+  switchAdoptDescription,
 } from "../lib/review-copy.js";
 
 /** 已采用版本按意见修改时，替代二次「确认运行」的一行提醒。 */
@@ -30,6 +32,7 @@ export function ReviewDialog({
   exampleNote,
   editedDemoNotice,
   showDownstreamHint = false,
+  stage,
   adoptReason,
   reason,
   discardReason,
@@ -48,6 +51,8 @@ export function ReviewDialog({
   editedDemoNotice?: string | null;
   /** 已采用版本要求修改时，在按钮上方提示下游会待更新。 */
   showDownstreamHint?: boolean;
+  /** 当前面板的工序，决定切换采用是否提及下游。 */
+  stage: Stage;
   adoptReason: string | null;
   reason: string | null;
   discardReason: string | null;
@@ -69,7 +74,7 @@ export function ReviewDialog({
             {open === "changes"
               ? REQUEST_CHANGES_HINT
               : open === "adopt"
-                ? `将采用版本从 v${adoptedVersion} 切换为 v${version}，下游将被标记待更新。`
+                ? switchAdoptDescription(adoptedVersion, version, stage)
                 : DISCARD_ACTION_HINT}
           </DialogDescription>
         </DialogHeader>

@@ -9,6 +9,11 @@ import { ArtifactTabHeader } from "../src/features/artifacts/components/Artifact
 import { MoreActionsMenu } from "../src/features/artifacts/components/MoreActionsMenu.js";
 import { ReviewActions } from "../src/features/artifacts/components/ReviewActions.js";
 import type { ReviewFlow } from "../src/features/artifacts/hooks/use-review-flow.js";
+import {
+  SWITCH_ADOPT_LABEL,
+  adoptActionLabels,
+  primaryAdoptLabel,
+} from "../src/features/artifacts/lib/review-copy.js";
 import { initialWorkflow } from "../../src/workflow/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -85,6 +90,25 @@ test("待审阅版本直接显示采用与要求修改，不依赖宽度", () =>
   assert.doesNotMatch(headerSrc, /!narrow &&[\s\S]*ReviewActions/);
   assert.doesNotMatch(headerSrc, /onAdopt:\s*flow\.requestAdopt/);
   assert.doesNotMatch(headerSrc, /onRequestChanges:/);
+});
+
+test("已有采用版本时主按钮改为「改用这一版」，首次仍写采用并开始", () => {
+  assert.equal(primaryAdoptLabel("bible", false), adoptActionLabels.bible);
+  assert.equal(primaryAdoptLabel("bible", true), SWITCH_ADOPT_LABEL);
+  assert.equal(primaryAdoptLabel("board", false), adoptActionLabels.board);
+  assert.equal(primaryAdoptLabel("board", true), SWITCH_ADOPT_LABEL);
+  const switchHtml = renderToStaticMarkup(
+    <ReviewActions flow={flow({ status: "pending", current: false, adoptLabel: SWITCH_ADOPT_LABEL })} showDiscard={false} />,
+  );
+  assert.ok(switchHtml.includes(SWITCH_ADOPT_LABEL));
+  assert.ok(!switchHtml.includes("采用并开始"));
+  const firstHtml = renderToStaticMarkup(
+    <ReviewActions
+      flow={flow({ status: "pending", current: false, adoptLabel: adoptActionLabels.bible })}
+      showDiscard={false}
+    />,
+  );
+  assert.ok(firstHtml.includes(adoptActionLabels.bible));
 });
 
 test("已采用版本只显示要求修改，不显示采用", () => {

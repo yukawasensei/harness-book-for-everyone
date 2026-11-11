@@ -25,7 +25,9 @@ test("运行记录目录默认关闭，展开后出现真实记录 ID、相对�
   assert.equal(filterTree(nodes, "已交稿").length, 1);
   assert.equal(filterTree(nodes, "different-web-id").length, 0);
   const html = renderToStaticMarkup(<TreeView nodes={nodes} expanded={new Set([RUNS_FOLDER_ID])} activeId={active.id} onExpandedChange={() => {}} onOpen={() => {}} onOpenRun={() => {}} />);
-  for (const value of ["剧本 · 2分钟前", "已交稿", "记录含错误", "bg-destructive", 'data-tree-id="run-record:sdk-record"', 'aria-selected="true"']) assert.ok(html.includes(value), value);
+  for (const value of ["剧本 · 2分钟前", "剧本", "已交稿", "记录含错误", "bg-destructive", 'data-tree-id="run-record:sdk-record"', 'aria-selected="true"']) assert.ok(html.includes(value), value);
+  assert.match(html, />已交稿</, "树行徽标应显示短状态词");
+  assert.doesNotMatch(html, />已交稿，等你审阅</, "树行徽标不显示完整结束原因");
 });
 test("空目录与懒加载状态仍可展开；未知工序和时间不会伪造", () => {
   assert.equal(buildRunTree().expandable, true);

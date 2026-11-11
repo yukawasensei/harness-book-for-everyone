@@ -18,12 +18,15 @@ const connectionLabel: Record<Connection, string> = {
 
 type DraftRequest = { stage: Stage; version: number; anchor: null; view: "preview" };
 
-/** 输入框占位：按运行中 / 待审阅 / 全部采用切换。 */
+/** 输入框占位：按运行中 / 待审阅 / 待更新 / 全部采用切换。 */
 export function composerPlaceholder(project: ProjectDetail | null): string {
   if (project?.running) return "正在生成草稿，请稍候…";
   const stages = Object.values(project?.stages ?? {});
   if (stages.some(s => s.status === "pending_review")) {
     return "直接输入修改意见，例如：把第二场的对话改得更紧凑…";
+  }
+  if (stages.some(s => s.status === "stale")) {
+    return "有工序待更新，请先看右侧提示；也可以写下修改意见";
   }
   if (stages.length > 0 && stages.every(s => s.status === "adopted")) {
     return "全部完成。可以导出分镜板，或写下想改的地方";

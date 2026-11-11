@@ -9,6 +9,29 @@ import type { ProjectDetail } from "../../src/server/protocol.js";
 import { api } from "../src/lib/api/index.js";
 import { boardReferenceVersions, loadBoardReferences } from "../src/features/artifacts/lib/board-references.js";
 import { BoardPreview } from "../src/features/artifacts/components/board/BoardPreview.js";
+import { boardBasedOnLatest } from "../src/features/artifacts/components/board/BoardStaleBanner.js";
+import { initialWorkflow } from "../../src/workflow/index.js";
+
+test("最新分镜提示核对上游状态与简报版本，不能掩盖仍待更新的来源", () => {
+  const project: ProjectDetail = {
+    id: "banner-check", title: "核验", format_version: 2, stages: initialWorkflow(),
+    updated_at: "2026-11-11T00:00:00Z", running: null, last_run: null,
+    run_blocked_reasons: { story: null, script: null, bible: null, board: null },
+    provenance: { board: { 2: { based_on: { story: 1, script: 1, bible: 2, brief: 1 } } } },
+    brief: { current_version: 1, versions: [1] },
+  };
+  for (const stage of ["story", "script", "bible"] as const) {
+    project.stages[stage].status = "adopted";
+    project.stages[stage].adopted_version = stage === "bible" ? 2 : 1;
+  }
+  assert.equal(boardBasedOnLatest(project, 2), true);
+  assert.equal(boardBasedOnLatest(project, 1), false);
+  project.stages.story.status = "stale";
+  assert.equal(boardBasedOnLatest(project, 2), false);
+  project.stages.story.status = "adopted";
+  project.brief = { current_version: 2, versions: [1, 2] };
+  assert.equal(boardBasedOnLatest(project, 2), false);
+});
 
 test("上游改名并采用后，旧分镜卡片保留原名，新分镜卡片显示新名", async t => {
   const f = fixture();
@@ -43,6 +66,22 @@ test("上游改名并采用后，旧分镜卡片保留原名，新分镜卡片�
     assert.ok(html.includes(`font-medium text-foreground">${location}</span>`), `v${version} 场景名`);
     assert.ok(html.includes(heading), `v${version} 场次标题`);
   }
+});
+
+test("查看最新拼装版时不出现旧外观描述和重新拼装", () => {
+  const board = sample("board");
+  const stale = renderToStaticMarkup(
+    <BoardPreview board={board} isStale onReassemble={() => {}} />,
+  );
+  assert.ok(stale.includes("旧外观描述"), "旧版应提示旧外观");
+  assert.ok(stale.includes("重新拼装"), "旧版应有重新拼装按钮");
+
+  const latest = renderToStaticMarkup(
+    <BoardPreview board={board} isStale basedOnLatest onReassemble={() => {}} />,
+  );
+  assert.ok(!latest.includes("旧外观描述"), "已对齐上游的版本不应再写旧外观");
+  assert.ok(!latest.includes("重新拼装"), "已对齐上游的版本不应再显示重新拼装");
+  assert.ok(latest.includes("已带入最新设定集外观，审阅后采用即可。"));
 });
 
 test("人工确认有效后仍引用原始来源，缺少来源时不回退到当前采用版本", async () => {

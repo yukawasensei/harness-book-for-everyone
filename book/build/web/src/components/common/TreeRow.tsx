@@ -29,7 +29,7 @@ export function TreeRow({
       {...props}
       data-follow-item="true"
       className={cn(
-        "relative z-10 flex min-h-[1.875rem] min-w-0 w-full cursor-default items-center gap-1.5 rounded-md px-2 py-1 text-left text-ui transition-colors outline-none",
+        "relative z-10 flex min-h-[1.875rem] min-w-0 w-full cursor-default items-center gap-1.5 overflow-hidden rounded-md px-2 py-1 text-left text-ui transition-colors outline-none",
         "focus-visible:ring-ring focus-visible:ring-1 focus-visible:outline-none",
         active && "bg-accent text-foreground font-medium",
         focused && !active && "ring-ring ring-1",

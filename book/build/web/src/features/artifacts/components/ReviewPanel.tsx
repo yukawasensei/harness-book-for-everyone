@@ -100,6 +100,7 @@ function ReviewPanelView({
       )}
 
       <ReviewDialog
+        stage={stage}
         open={open} version={version} adoptedVersion={state?.adopted_version}
         note={note} onNoteChange={setNote} busy={busy} error={error} demo={demo}
         exampleNote={exampleNote} editedDemoNotice={editedDemoNotice}

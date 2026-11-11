@@ -69,11 +69,14 @@ test("无结束摘要时累计消息词元，事件截断提示与零用量不�
 });
 test("结束原因集中映射中文和语义色，缺失与未知原因不冒充成功", () => {
   assert.equal(stopReason("draft_written").label, "已交稿，等你审阅");
-  assert.deepEqual(stopReason("directions_proposed"), { label: "等你选方向", tone: "success" });
+  assert.equal(stopReason("draft_written").shortLabel, "已交稿");
+  assert.deepEqual(stopReason("directions_proposed"), { label: "等你选方向", shortLabel: "待选方向", tone: "success" });
   assert.equal(stopReason("model_error").tone, "destructive");
+  assert.equal(stopReason("model_error").shortLabel, "出错");
   assert.equal(stopReason(null).label, "尚无结束记录");
+  assert.equal(stopReason(null).shortLabel, "未结束");
   for (const reason of ["future", "toString", "constructor", "__proto__"]) {
-    assert.deepEqual(stopReason(reason), { label: "已停止", tone: "muted" });
+    assert.deepEqual(stopReason(reason), { label: "已停止", shortLabel: "已停止", tone: "muted" });
   }
 });
 
@@ -104,6 +107,8 @@ test("src 中定义的每个结束原因都有白话标签，新增原因不能�
   for (const reason of reasons) {
     assert.ok(Object.hasOwn(STOP_REASONS, reason), `缺少结束原因标签：${reason}`);
     assert.match(stopReason(reason).label, /[\u3400-\u9fff]/);
+    assert.match(stopReason(reason).shortLabel, /[\u3400-\u9fff]/);
+    assert.ok(stopReason(reason).shortLabel.length <= 4, `短词过长：${reason}`);
     assert.notEqual(stopReason(reason).label, "已停止", reason);
   }
 });

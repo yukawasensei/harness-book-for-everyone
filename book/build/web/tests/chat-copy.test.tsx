@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cloneElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { STAGES } from "../../src/contracts/index.js";
+import type { ProjectDetail } from "../../src/server/protocol.js";
+import { initialWorkflow } from "../../src/workflow/index.js";
 import {
   countSubmissionItems,
   SELF_CORRECTION_TITLE,
@@ -10,8 +13,54 @@ import {
 } from "../src/features/artifacts/lib/presentation.js";
 import { RunStatusBar } from "../src/features/chat/components/RunStatusBar.js";
 import { SelfCorrectionCard } from "../src/features/chat/components/SelfCorrectionCard.js";
+import { composerPlaceholder } from "../src/features/chat/hooks/use-project-workspace.js";
 import { foldSelfCorrectionTranscript } from "../src/features/chat/lib/self-correction.js";
 import { sample } from "../../src/testing/fixtures.js";
+
+function projectDetail(): ProjectDetail {
+  return {
+    id: "p1", title: "短片", format_version: 2, stages: initialWorkflow(),
+    updated_at: "2026-11-05T00:00:00.000Z", running: null, last_run: null,
+    run_blocked_reasons: { story: null, script: null, bible: null, board: null },
+  };
+}
+
+test("composerPlaceholder：有工序待更新时换提示，空状态/待审阅/全部完成不变", () => {
+  assert.equal(
+    composerPlaceholder(null),
+    "描述你想拍的短片，例如题材、主角或一个画面…",
+  );
+  const base = projectDetail();
+  assert.equal(
+    composerPlaceholder(base),
+    "描述你想拍的短片，例如题材、主角或一个画面…",
+  );
+  const pending = structuredClone(base);
+  pending.stages.story.status = "pending_review";
+  assert.equal(
+    composerPlaceholder(pending),
+    "直接输入修改意见，例如：把第二场的对话改得更紧凑…",
+  );
+  const stale = structuredClone(base);
+  for (const stage of STAGES) {
+    stale.stages[stage].status = "adopted";
+    stale.stages[stage].adopted_version = 1;
+  }
+  stale.stages.board.status = "stale";
+  assert.equal(
+    composerPlaceholder(stale),
+    "有工序待更新，请先看右侧提示；也可以写下修改意见",
+  );
+  const done = structuredClone(base);
+  for (const stage of STAGES) {
+    done.stages[stage].status = "adopted";
+    done.stages[stage].adopted_version = 1;
+  }
+  assert.equal(
+    composerPlaceholder(done),
+    "全部完成。可以导出分镜板，或写下想改的地方",
+  );
+});
 
 test("交稿摘要：剧本数场、分镜板数镜头", () => {
   const script = sample("script");
