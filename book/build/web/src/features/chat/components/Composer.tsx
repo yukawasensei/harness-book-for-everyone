@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect, type KeyboardEvent, type FormEvent } from "react";
-import { AlertCircle, ArrowUp, Square } from "lucide-react";
+import { AlertCircle, ArrowUp, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import type { RevisionContext } from "../lib/revision-context";
+import { stageNames } from "@/features/artifacts";
 import { cn } from "@/lib/utils";
 import {
   calculateComposerHeight,
@@ -14,7 +16,10 @@ export function Composer({
   onChange,
   onSend,
   onAbort,
-  placeholder = "描述你想拍的短片，例如题材、主角或一个画面…",
+  placeholder,
+  revision,
+  onClearRevision,
+  modelLabel,
   running,
   sending,
   errorMessage,
@@ -25,11 +30,15 @@ export function Composer({
   onSend: (text: string) => Promise<void> | void;
   onAbort?: () => void;
   placeholder?: string;
+  revision?: RevisionContext | null;
+  onClearRevision?: () => void;
+  modelLabel?: string;
   running?: boolean;
   sending?: boolean;
   errorMessage?: string;
   className?: string;
 }) {
+  const submissionRef = useRef(false);
   const isComposingRef = useRef(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -53,11 +62,13 @@ export function Composer({
   async function handleSubmit(e?: FormEvent) {
     e?.preventDefault();
     const text = value.trim();
-    if (!text || running || sending || submitting) return;
+    if ((!text && !revision?.diagnosis?.issueIds.length) || running || sending || submissionRef.current) return;
+    submissionRef.current = true;
     setSubmitting(true);
     try {
       await onSend(text);
     } finally {
+      submissionRef.current = false;
       setSubmitting(false);
     }
   }
@@ -90,6 +101,14 @@ export function Composer({
       <form onSubmit={e => void handleSubmit(e)}>
         {/* 聚焦只加强外框（通过 focus-within 样式控制），内嵌无边框文本框 */}
         <div className="rounded-xl border border-border bg-card focus-within:border-ring/70 focus-within:ring-1 focus-within:ring-ring/30 p-2.5 transition-colors duration-fast ease-fluid">
+          {revision && (
+            <div className="mb-2 flex items-center gap-1 text-xs text-muted-foreground" aria-label="修改上下文">
+              <span>修改：{stageNames[revision.stage]} v{revision.version}{revision.diagnosis?.issueIds.length ? ` · 诊断问题 ×${revision.diagnosis.issueIds.length}` : ""}</span>
+              {!!revision.diagnosis?.issueIds.length && <Button type="button" variant="ghost" size="icon" className="size-5" aria-label="移除诊断问题" disabled={disabled} onClick={onClearRevision}>
+                <X className="size-3" />
+              </Button>}
+            </div>
+          )}
           <Textarea
             ref={textareaRef}
             value={value}
@@ -97,7 +116,7 @@ export function Composer({
             onKeyDown={handleKeyDown}
             onCompositionStart={() => { isComposingRef.current = true; }}
             onCompositionEnd={() => { isComposingRef.current = false; }}
-            placeholder={placeholder}
+            placeholder={placeholder ?? (revision ? "说说修改意见…" : "描述你的想法…")}
             maxLength={8000}
             disabled={disabled}
             rows={2}
@@ -105,33 +124,33 @@ export function Composer({
           />
 
           <div className="mt-1 flex items-center justify-between gap-2 pt-0.5">
-            <span className="text-muted-foreground/70 text-xs pl-1">
-              {running ? "正在运行…" : "Enter 发送 · Shift+Enter 换行"}
-            </span>
+            <span className="text-muted-foreground text-xs pl-1">{modelLabel}</span>
             <div className="flex items-center gap-1.5">
-              {running && onAbort && (
+              {running ? (
                 <Button
                   type="button"
                   size="sm"
                   variant="outline"
                   onClick={onAbort}
-                  disabled={sending}
-                  aria-label="在输入区中断运行"
+                  disabled={sending || !onAbort}
+                  aria-label="停止运行"
                   className="h-7.5 text-ui border-destructive/40 text-destructive hover:bg-destructive/10"
                 >
-                  <Square className="size-3 fill-current" /> 中断
+                  <Square className="size-3 fill-current" /><span>停止</span>
                 </Button>
-              )}
+              ) : (
               <Button
                 type="submit"
                 size="sm"
                 loading={sending || submitting}
-                disabled={disabled || !value.trim()}
+                variant="outline"
+                disabled={disabled || (!value.trim() && !revision?.diagnosis?.issueIds.length)}
                 className="h-7.5 px-3 text-ui font-medium rounded-lg"
               >
                 <ArrowUp className="size-3.5" />
                 <span>发送</span>
               </Button>
+              )}
             </div>
           </div>
         </div>

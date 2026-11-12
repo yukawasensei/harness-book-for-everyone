@@ -1,13 +1,15 @@
 import { readableError, readerMessage, toolErrorText } from "@/features/artifacts";
 import type { TimelineRow } from "./append-event.js";
 
-const DRAFT_TOOLS = new Set([
+/** 可被校验拒绝后同次运行内重试成功的工具（草稿提交与诊断提交共用折叠逻辑）。 */
+const CORRECTABLE_TOOLS = new Set([
   "write_draft",
   "finalize_draft",
   "write_scene",
   "remove_scene",
   "write_scene_shots",
   "remove_scene_shots",
+  "submit_diagnosis",
 ]);
 const SCENE_TOOLS = new Set(["write_scene", "remove_scene", "write_scene_shots", "remove_scene_shots"]);
 
@@ -54,7 +56,8 @@ function groupKey(name: string, args: unknown): string {
     const sceneId = extractSceneId(args);
     return sceneId ? `${name}:${sceneId}` : name;
   }
-  return "draft";
+  // 非场次工具按工具名配对，避免 submit_diagnosis 与 write_draft 互相误配
+  return name;
 }
 
 function foldByDraftIndexes<T>(
@@ -108,10 +111,10 @@ function foldByDraftIndexes<T>(
   return [{ kind: "plain", items }];
 }
 
-/** 将首次提交失败、随后成功的草稿工具调用收进自我修正折叠段。 */
+/** 将首次提交失败、随后成功的可纠正工具调用收进自我修正折叠段。 */
 export function foldSelfCorrectionTranscript(items: TranscriptLike[]): FoldSegment<TranscriptLike>[] {
   const draftIndexes = items
-    .map((item, index) => (item.type === "tool" && DRAFT_TOOLS.has(item.name) ? index : -1))
+    .map((item, index) => (item.type === "tool" && CORRECTABLE_TOOLS.has(item.name) ? index : -1))
     .filter(index => index >= 0);
   return foldByDraftIndexes(
     items,
@@ -130,15 +133,15 @@ export function foldSelfCorrectionTranscript(items: TranscriptLike[]): FoldSegme
     },
     index => {
       const item = items[index];
-      return item.type === "tool" ? groupKey(item.name, item.args_summary) : "draft";
+      return item.type === "tool" ? groupKey(item.name, item.args_summary) : "other";
     },
   );
 }
 
-/** 实时行：失败草稿工具后出现成功草稿工具时，把中间内容一并折叠。 */
+/** 实时行：失败后出现同工具成功时，把中间内容一并折叠。 */
 export function foldSelfCorrectionLiveRows(rows: TimelineRow[]): FoldSegment<TimelineRow>[] {
   const draftIndexes = rows
-    .map((row, index) => (row.kind === "tool" && DRAFT_TOOLS.has(row.name) ? index : -1))
+    .map((row, index) => (row.kind === "tool" && CORRECTABLE_TOOLS.has(row.name) ? index : -1))
     .filter(index => index >= 0);
   return foldByDraftIndexes(
     rows,
@@ -159,7 +162,7 @@ export function foldSelfCorrectionLiveRows(rows: TimelineRow[]): FoldSegment<Tim
     },
     index => {
       const row = rows[index];
-      return row.kind === "tool" ? groupKey(row.name, row.args) : "draft";
+      return row.kind === "tool" ? groupKey(row.name, row.args) : "other";
     },
   );
 }

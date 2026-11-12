@@ -54,3 +54,8 @@ export {
   revisionChangeLines,
 } from "./lib/revision-summary.js";
 export { SourceView } from "./components/SourceView";
+
+export { submitRevision, type SubmitRevisionInput, type RevisionSubmission, type RevisionStarted } from "./lib/review-submit.js";
+export { DecisionBar } from "./components/DecisionBar";
+
+export { RunChecksDrawer, type RunChecksDrawerProps, type DiagnosisSelectionPayload } from "./components/RunChecksDrawer";

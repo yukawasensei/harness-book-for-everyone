@@ -17,7 +17,9 @@ function decisionSummary(selection: DirectionDecision, options?: DirectionOption
   const id = selection.selected_option_id;
   if (!id) return "已选方向";
   const title = options?.find(o => o.option_id === id)?.title;
-  return title ? `已选方向：${id} ${title}` : `已选方向：${id}`;
+  if (!title) return `方向 ${id}`;
+  const formattedTitle = title.startsWith("《") && title.endsWith("》") ? title : `《${title}》`;
+  return `方向 ${id}${formattedTitle}`;
 }
 
 export function DirectionsCard({
@@ -111,38 +113,43 @@ export function DirectionsCard({
 
   if (hasDecision && selection) {
     return (
-      <Card className={cn("border-border bg-card max-w-2xl w-full", className)}>
+      <div className={cn("w-full max-w-2xl", className)}>
         <Collapsible open={summaryOpen} onOpenChange={setSummaryOpen}>
-          <CardContent className="p-0">
+          <div className="flex items-center justify-between rounded-md border border-border/60 bg-muted/20 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted/30">
             <CollapsibleTrigger asChild>
               <button
                 type="button"
-                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left hover:bg-muted/30 transition-colors cursor-pointer select-none"
+                className="flex w-full items-center justify-between gap-2 text-left cursor-pointer select-none"
+                aria-expanded={summaryOpen}
               >
-                <Compass className="size-4 shrink-0 text-foreground" />
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
-                  {decisionSummary(selection, options)}
-                </span>
-                <ChevronDown className={cn(
-                  "size-3.5 text-muted-foreground shrink-0 transition-transform duration-moderate ease-fluid",
-                  summaryOpen && "rotate-180",
-                )} />
+                <div className="flex items-center gap-2 min-w-0">
+                  <Compass className="size-3.5 shrink-0 text-muted-foreground/70" />
+                  <span className="truncate text-foreground/90 font-medium">
+                    {decisionSummary(selection, options)}
+                  </span>
+                </div>
+                <ChevronDown
+                  className={cn(
+                    "size-3.5 text-muted-foreground/60 shrink-0 transition-transform duration-moderate ease-fluid",
+                    summaryOpen && "rotate-180",
+                  )}
+                />
               </button>
             </CollapsibleTrigger>
-            <CollapsibleContent>
-              <div className="space-y-2.5 border-t border-border/60 px-3.5 py-3">
-                <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                {selection.note && (
-                  <div className="text-muted-foreground bg-muted/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">
-                    补充意见：{selection.note}
-                  </div>
-                )}
-                {optionsList}
-              </div>
-            </CollapsibleContent>
-          </CardContent>
+          </div>
+          <CollapsibleContent>
+            <div className="mt-2 space-y-2.5 rounded-md border border-border/60 bg-card p-3 text-xs">
+              <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+              {selection.note && (
+                <div className="text-muted-foreground bg-muted/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">
+                  补充意见：{selection.note}
+                </div>
+              )}
+              {optionsList}
+            </div>
+          </CollapsibleContent>
         </Collapsible>
-      </Card>
+      </div>
     );
   }
 

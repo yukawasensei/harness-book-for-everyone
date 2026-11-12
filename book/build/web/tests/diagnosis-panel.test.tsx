@@ -120,7 +120,7 @@ test("按选中问题返工：先提交再开跑；空选不触发", async () =>
   ]);
 });
 
-test("诊断结果面板：参考标识、排序、维度中文名与无问题状态", () => {
+test("诊断结果面板：参考标识、排序、维度中文名、带入输入框与无返工按钮", () => {
   const withIssues = renderToStaticMarkup(
     <DiagnosisResult
       diagnosis={sampleDiagnosis}
@@ -134,12 +134,29 @@ test("诊断结果面板：参考标识、排序、维度中文名与无问题�
   assert.ok(withIssues.includes("故事吸引力"));
   assert.ok(withIssues.includes("结构完整"));
   assert.ok(withIssues.includes("角色辨识度"));
-  assert.ok(withIssues.includes(DIAGNOSIS_REWORK_LABEL));
+  // U03: 删除原「按选中问题返工」按钮
+  assert.ok(!withIssues.includes(DIAGNOSIS_REWORK_LABEL));
   assert.ok(withIssues.includes(DIAGNOSIS_START_LABEL) === false);
+  // 未勾选时不显示「带入输入框」
+  assert.ok(!withIssues.includes("带入输入框"));
+
   const blockerPos = withIssues.indexOf("I02");
   const majorPos = withIssues.indexOf("I03");
   const minorPos = withIssues.indexOf("I01");
   assert.ok(blockerPos >= 0 && majorPos > blockerPos && minorPos > majorPos);
+
+  // 勾选问题后显示次级按钮「带入输入框」
+  const withSelected = renderToStaticMarkup(
+    <DiagnosisResult
+      diagnosis={sampleDiagnosis}
+      diagnosisId="diag_01"
+      defaultSelected={["I02"]}
+      busy={false}
+    />,
+  );
+  assert.ok(withSelected.includes("带入输入框"));
+  assert.ok(withSelected.includes("已选 1 个问题"));
+  assert.ok(!withSelected.includes(DIAGNOSIS_REWORK_LABEL));
 
   const empty = renderToStaticMarkup(
     <DiagnosisResult
@@ -151,6 +168,7 @@ test("诊断结果面板：参考标识、排序、维度中文名与无问题�
   );
   assert.ok(empty.includes(DIAGNOSIS_EMPTY_ISSUES));
   assert.ok(!empty.includes(DIAGNOSIS_REWORK_LABEL));
+  assert.ok(!empty.includes("带入输入框"));
 });
 
 test("分镜预览显示 purpose；旧板缺省不显示意图行", () => {

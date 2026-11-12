@@ -182,3 +182,34 @@ test("无本地记忆时默认不展开版本/场次/实体，只见顶层", () 
     ["brief", "stage:story", "stage:script", "stage:bible", "stage:board"],
   );
 });
+
+
+test("阶段导航固定单行五阶段，提供版本状态与图标插槽，没有总览和关闭按钮", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { WorkbenchTabBar } = await import("../src/features/workbench/components/WorkbenchTabBar.js");
+  const { defaultTabsState } = await import("../src/features/workbench/lib/tabs.js");
+  const state = defaultTabsState();
+  const project = projectWith({
+    story: { status: "adopted", versions: [1, 2], adopted_version: 1, reviews: { 1: { status: "adopted" }, 2: { status: "pending" } } },
+    script: { status: "stale", versions: [1], adopted_version: 1 },
+    bible: { status: "adopted", versions: [1], adopted_version: 1 },
+  });
+  const html = renderToStaticMarkup(createElement(WorkbenchTabBar, {
+    tabs: state.tabs, activeId: "artifact:story", project, onFocus: () => {},
+    activeMeta: createElement("button", { "aria-label": "版本状态" }, "v2"),
+    actions: createElement("button", { "aria-label": "放大预览" }),
+    treeAction: createElement("button", { "aria-label": "文件树" }),
+    moreActions: createElement("button", { "aria-label": "更多操作" }),
+  }));
+  assert.equal((html.match(/role="tab"/g) ?? []).length, 5);
+  for (const name of ["简报", "故事", "剧本", "设定", "分镜"]) assert.ok(html.includes(`>${name}</span>`));
+  assert.doesNotMatch(html, /总览|关闭|closable-tabs-trigger/);
+  assert.match(html, /data-status="pending"/);
+  assert.match(html, /data-status="stale"/);
+  assert.match(html, /data-status="adopted"/);
+  assert.ok(html.indexOf('aria-label="版本状态"') < html.indexOf('data-stage="script"'));
+  assert.ok(html.indexOf('aria-label="放大预览"') < html.indexOf('aria-label="文件树"'));
+  assert.ok(html.indexOf('aria-label="文件树"') < html.indexOf('aria-label="更多操作"'));
+  assert.doesNotMatch(html, /<button[^>]*>[^]*?<button[^]*?<\/button>[^<]*<\/button>/);
+});

@@ -67,14 +67,11 @@ test("复制仍传递完整原始提示词，空注入不出现绿色块", () =>
   assert.doesNotMatch(html, /class="prompt-injected/);
 });
 
-test("导出仍支持回调或指定项目版本，缺少来源时禁用", () => {
-  const render = (props: Partial<React.ComponentProps<typeof BoardToolbar>>) => renderToStaticMarkup(<BoardToolbar board={MOCK_BOARD} {...props} />);
-  for (const props of [{ onExport: () => {} }, { projectId: "p", version: 1 }]) {
-    const html = render(props);
-    assert.match(html, /导出分镜板/);
-    assert.doesNotMatch(html, /disabled=""/);
-  }
-  assert.match(render({}), /disabled=""/);
+test("分镜正文保留镜头统计与来源图例，导出只保留菜单入口", () => {
+  const html = renderToStaticMarkup(<BoardToolbar board={MOCK_BOARD} />);
+  assert.ok(html.includes(`共 ${MOCK_BOARD.shots.length} 镜`));
+  assert.match(html, /蓝＝AI 写的/); assert.match(html, /绿＝设定集原样带入/);
+  assert.doesNotMatch(html, /导出分镜板|<button/);
 });
 
 test("同版本无变化时隐藏影响分析，真实变化与未知来源仍显示", () => {

@@ -1,34 +1,28 @@
-import { useEffect, useState } from "react";
-import { ChevronRight, FileText, GitCompareArrows } from "lucide-react";
+import type React from "react";
+import { ChevronRight, FileCheck2, FileText } from "lucide-react";
 import type { SceneChanges, Stage } from "../../../../../src/contracts/index.js";
 import type { ReviewStatus } from "../../../../../src/workflow/index.js";
-import { StatusIndicator } from "@/components/common/StatusIndicator";
-import {
-  canCompareRevision,
-  reviewCardSummaryLines,
-  SceneChangeSummary,
-  stageNames,
-  type ArtifactViewMode,
-} from "@/features/artifacts";
-import { endpoints } from "@/lib/api";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { stageNames, type ArtifactViewMode } from "@/features/artifacts";
 import { cn } from "@/lib/utils";
 
 export function ReviewCard({
-  stage, version, decision, note, revision: revisionProp, projectId,
-  programAssembled: programAssembledProp,
-  onViewArtifact, disabled, className,
+  stage,
+  version,
+  decision,
+  isReplaced = false,
+  onViewArtifact,
+  disabled,
+  className,
 }: {
   stage: Stage;
   version: number;
   decision?: Exclude<ReviewStatus, "pending">;
   note?: string;
-  /** 版本元数据中的场次变更；未传时按 projectId 拉取 */
   revision?: SceneChanges;
   projectId?: string;
-  /** 与右栏同源：provenance.generated_by === "reassemble"；未传时按 projectId 拉取 */
   programAssembled?: boolean;
+  /** 是否已被同阶段新版本取代 */
+  isReplaced?: boolean;
   onViewArtifact?: (stage: Stage, version: number, view?: ArtifactViewMode) => void;
   onAdopt?: (stage: Stage, version: number) => Promise<void> | void;
   onDiscard?: (stage: Stage, version: number) => Promise<void> | void;
@@ -37,92 +31,81 @@ export function ReviewCard({
   className?: string;
 }) {
   const stageLabel = stageNames[stage] ?? stage;
-  const [revision, setRevision] = useState<SceneChanges | undefined>(revisionProp);
-  const [programAssembled, setProgramAssembled] = useState(!!programAssembledProp);
+  const isAdopted = decision === "adopted";
 
-  useEffect(() => {
-    setRevision(revisionProp);
-  }, [revisionProp]);
+  function handleOpen() {
+    if (disabled) return;
+    onViewArtifact?.(stage, version, "preview");
+  }
 
-  useEffect(() => {
-    setProgramAssembled(!!programAssembledProp);
-  }, [programAssembledProp]);
-
-  useEffect(() => {
-    if (revisionProp !== undefined || !projectId) return;
-    const controller = new AbortController();
-    void endpoints.projects.get(projectId, controller.signal)
-      .then(project => {
-        if (controller.signal.aborted) return;
-        setRevision(project.version_metadata?.[stage]?.[version]?.revision);
-        setProgramAssembled(project.provenance?.[stage]?.[version]?.generated_by === "reassemble");
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setRevision(undefined);
-          setProgramAssembled(false);
-        }
-      });
-    return () => controller.abort();
-  }, [revisionProp, projectId, stage, version]);
-
-  const lines = reviewCardSummaryLines(stage, revision, { version, programAssembled });
-  const isFirstEdition = lines.length === 1 && lines[0] === "首版";
-  const showCompare = canCompareRevision(revision) && Boolean(onViewArtifact);
+  if (isReplaced) {
+    return (
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={handleOpen}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleOpen();
+          }
+        }}
+        className={cn(
+          "flex w-full max-w-2xl items-center justify-between rounded-md border border-border/40 bg-muted/20 px-3 py-1.5 text-xs text-muted-foreground/60 transition-colors select-none cursor-pointer hover:bg-muted/30 hover:text-muted-foreground",
+          disabled && "opacity-50 cursor-not-allowed",
+          className,
+        )}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <FileText className="size-3.5 opacity-50 shrink-0" />
+          <span className="truncate">{stageLabel} v{version} (已被取代)</span>
+        </div>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleOpen();
+          }}
+          className="inline-flex items-center gap-0.5 text-xs text-muted-foreground/70 hover:text-foreground hover:underline shrink-0 ml-2 cursor-pointer disabled:opacity-50"
+        >
+          打开
+          <ChevronRight className="size-3" />
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <Card className={cn("border-border bg-card max-w-2xl w-full", className)}>
-      <CardContent className="space-y-2.5 p-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <FileText className="size-4 shrink-0 text-foreground" />
-            <span className="text-sm font-semibold text-foreground truncate">
-              {stageLabel} v{version} · 已交稿
-            </span>
-            {isFirstEdition && (
-              <span className="text-muted-foreground text-xs font-normal">首版</span>
-            )}
-          </div>
-          {decision ? (
-            <StatusIndicator value={{ kind: "review", status: decision }} />
-          ) : null}
-        </div>
-
-        {!isFirstEdition && <SceneChangeSummary lines={lines} />}
-
-        {note && decision === "changes_requested" && (
-          <p className="text-muted-foreground bg-muted/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">{note}</p>
+    <div
+      className={cn(
+        "flex w-full max-w-2xl items-center justify-between rounded-md border px-3 py-2 text-xs transition-colors",
+        isAdopted
+          ? "border-success/30 bg-success-subtle/20 text-foreground"
+          : "border-border bg-card text-card-foreground",
+        disabled && "opacity-50",
+        className,
+      )}
+    >
+      <div className="flex items-center gap-2 min-w-0">
+        {isAdopted ? (
+          <FileCheck2 className="size-4 text-success shrink-0" />
+        ) : (
+          <FileText className="size-4 text-primary shrink-0" />
         )}
-
-        {onViewArtifact && (
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {showCompare ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={disabled}
-                onClick={() => onViewArtifact(stage, version, "compare")}
-                className="h-8 gap-1.5 text-ui font-medium"
-              >
-                <GitCompareArrows className="size-3.5" />
-                查看变更
-              </Button>
-            ) : null}
-            <Button
-              type="button"
-              size="sm"
-              variant={decision ? "secondary" : "default"}
-              disabled={disabled}
-              onClick={() => onViewArtifact(stage, version, "preview")}
-              className="h-8 gap-1.5 text-ui font-medium"
-            >
-              {decision === "adopted" ? "查看" : "查看并审阅"}
-              <ChevronRight className="size-3.5" />
-            </Button>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+        <span className="font-medium truncate">
+          {stageLabel} v{version} · {isAdopted ? "已采用" : "待你审阅"}
+        </span>
+      </div>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={handleOpen}
+        className="inline-flex items-center gap-0.5 text-xs font-medium text-primary hover:underline shrink-0 ml-2 cursor-pointer disabled:opacity-50"
+      >
+        {isAdopted ? "查看" : "打开"}
+        <ChevronRight className="size-3" />
+      </button>
+    </div>
   );
 }

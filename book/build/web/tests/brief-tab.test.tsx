@@ -133,28 +133,21 @@ test("422 错误文案以中文 ApiError 展示约定", () => {
   assert.match(message, /项目简报不合规|15 分钟/);
 });
 
-test("简报标签打开、持久化与旧数据兼容", () => {
-  const opened = openBriefInState(defaultTabsState(), null);
+test("简报作为固定第零阶段保留历史版，旧标签按内容规则回退", () => {
+  const opened = openBriefInState(defaultTabsState(), 2);
   assert.equal(opened.activeId, "brief");
-  assert.equal(tabTitle(opened.tabs[1]!), "项目简报");
+  assert.equal(tabTitle(opened.tabs[0]!), "项目简报 v2");
   const stored = serializeTabs(opened);
-  assert.equal(stored.openBrief, true);
-  assert.equal(stored.briefVersion, null);
+  assert.equal(stored.briefVersion, 2);
   const restored = parsePersisted(JSON.stringify(stored))!;
   assert.equal(restored.activeId, "brief");
-  assert.ok(restored.tabs.some(tab => tab.kind === "brief"));
-
-  const legacy = parsePersisted(JSON.stringify({
-    openStages: [{ stage: "script", version: 2, anchor: "S01" }],
-    activeId: "artifact:script",
-  }))!;
-  assert.ok(!legacy.tabs.some(tab => tab.kind === "brief"));
-  assert.equal(legacy.activeId, "artifact:script");
-
+  assert.equal(tabTitle(restored.tabs[0]!), "项目简报 v2");
+  const legacy = parsePersisted(JSON.stringify({ openStages: [], activeId: "overview" }))!;
+  assert.equal(legacy.activeId, "brief");
+  assert.ok(legacy.tabs.some(tab => tab.kind === "brief"));
   const withStage = openArtifactInState(opened, { stage: "story" });
-  const closed = closeTabInState(withStage, "brief");
-  assert.ok(!closed.tabs.some(tab => tab.kind === "brief"));
-  assert.ok(!serializeTabs(closed).openBrief);
+  assert.equal(closeTabInState(withStage, "brief"), withStage);
+  assert.equal(openBriefInState(withStage).tabs[0].id, "brief");
 });
 
 test("文件树顶部简报入口：未填写 / 已有版本", () => {

@@ -3,9 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { runRecordsQuery } from "@/features/runs";
 import { Alert } from "@/components/ui/alert";
 import { buildRunTree, RUNS_FOLDER_ID } from "../lib/run-tree";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { ProjectDetail } from "../../../../../src/server/protocol.js";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTreeContents } from "../hooks/use-tree-contents";
 import { activeNodeId } from "../lib/tree-active";
@@ -32,9 +30,6 @@ export function ArtifactTree({
   projectId,
   project,
   activeTab,
-  collapsed,
-  overlayOpen = false,
-  onCollapsedChange,
   onOpen,
   onOpenRun,
   onOpenBrief,
@@ -42,10 +37,6 @@ export function ArtifactTree({
   projectId: string;
   project: ProjectDetail | null;
   activeTab: WorkbenchTab;
-  collapsed: boolean;
-  /** 面板仍收起、但文件树以抽屉浮出时，收起条显示「收起」并可关闭抽屉。 */
-  overlayOpen?: boolean;
-  onCollapsedChange: (collapsed: boolean) => void;
   onOpen: (input: OpenArtifactTabInput) => void;
   onOpenRun: (recordId: string) => void;
   onOpenBrief: () => void;
@@ -55,7 +46,7 @@ export function ArtifactTree({
   const artifacts = useMemo(() => buildTree(project, contents), [project, contents]);
   // 传入空树作 fallback：无本地记忆时不预展版本/场次/实体，只留顶层工序与简报、运行记录。
   const [expanded, setExpanded] = useState<Set<string>>(() => loadExpandedIds(projectId, []));
-  const runsOpen = expanded.has(RUNS_FOLDER_ID) && !collapsed;
+  const runsOpen = expanded.has(RUNS_FOLDER_ID);
   const runs = useQuery(runRecordsQuery(projectId, runsOpen));
   const roots = useMemo(() => [
     ...artifacts,
@@ -77,25 +68,6 @@ export function ArtifactTree({
     [query, nodes, expanded],
   );
 
-  if (collapsed) {
-    return (
-      <div className="flex h-full flex-col items-center py-2 bg-card/20">
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          aria-label={overlayOpen ? "收起文件树" : "展开文件树"}
-          onClick={() => onCollapsedChange(overlayOpen)}
-          className="size-7"
-        >
-          {overlayOpen
-            ? <PanelLeftClose className="size-3.5" />
-            : <PanelLeftOpen className="size-3.5" />}
-        </Button>
-      </div>
-    );
-  }
-
   return (
     <div className="flex h-full min-h-0 flex-col" aria-label="产物文件树面板">
       <div className="flex h-9 items-center gap-1.5 border-b border-border/70 bg-card/30 px-2">
@@ -106,16 +78,6 @@ export function ArtifactTree({
           aria-label="筛选文件"
           className="h-7 text-xs bg-muted/40 border-border/60 flex-1 placeholder:text-muted-foreground/70"
         />
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          aria-label="收起文件树"
-          onClick={() => onCollapsedChange(true)}
-          className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
-        >
-          <PanelLeftClose className="size-3.5" />
-        </Button>
       </div>
       {runsOpen && runs.error && <Alert variant="destructive">运行记录读取失败：{runs.error.message}</Alert>}
       {runsOpen && runs.data?.truncated && <Alert variant="warning">清单已截断，只显示部分运行记录。</Alert>}

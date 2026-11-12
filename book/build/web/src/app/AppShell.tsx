@@ -1,39 +1,49 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Menu, PanelLeft, PanelLeftClose, PanelRight, PanelRightClose } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup, usePanelRef } from "@/components/ui/resizable";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { ShellLayoutContext, useMediaQuery, type ShellLayoutApi } from "./shell-layout";
-
-function PanelToggle({
-  collapsed, expandLabel, collapseLabel, onToggle, ExpandIcon, CollapseIcon,
-}: {
-  collapsed: boolean; expandLabel: string; collapseLabel: string;
-  onToggle: () => void; ExpandIcon: typeof PanelLeft; CollapseIcon: typeof PanelLeftClose;
-}) {
-  const Icon = collapsed ? ExpandIcon : CollapseIcon;
-  return (
-    <Button
-      type="button"
-      size="icon"
-      variant="ghost"
-      className="size-7"
-      aria-label={collapsed ? expandLabel : collapseLabel}
-      onClick={onToggle}
-    >
-      <Icon className="size-3.5" />
-    </Button>
-  );
-}
+import { CenterRailColumn } from "./CenterRail";
+import { LeftRailColumn } from "./LeftRail";
+import { buildShellLayoutApi } from "./shell-panel-api";
+import { ShellLayoutContext, useMediaQuery } from "./shell-layout";
+import { ShellSheets } from "./ShellSheets";
 
 export function AppShell({
-  header, left, center, right, hasProject = true, className,
-  artifactsOpen: controlledArtifactsOpen, onArtifactsOpenChange,
+  left,
+  center,
+  right,
+  hasProject = true,
+  className,
+  artifactsOpen: controlledArtifactsOpen,
+  onArtifactsOpenChange,
+  projectTitle,
+  modeLabel,
+  settingsContent,
+  connectionWarning,
+  onSearchProjects,
+  onCreateProject,
+  /** @deprecated 全局顶栏已删除；请改用 projectTitle / modeLabel / settingsContent 等插槽。 */
+  header: _header,
 }: {
-  header?: ReactNode; left: ReactNode; center: ReactNode; right: ReactNode;
-  hasProject?: boolean; className?: string; artifactsOpen?: boolean;
+  left: ReactNode;
+  center: ReactNode;
+  right: ReactNode;
+  hasProject?: boolean;
+  className?: string;
+  artifactsOpen?: boolean;
   onArtifactsOpenChange?: (open: boolean) => void;
+  /** 中栏头项目名（全界面唯一出现处）。 */
+  projectTitle?: string;
+  /** 设置 Popover 内模式/连接说明。 */
+  modeLabel?: string;
+  /** 设置 Popover 内认证等入口（如 TokenGate）。 */
+  settingsContent?: ReactNode;
+  /** 仅断连时显示；勿传「实时事件已连接」。 */
+  connectionWarning?: string | null;
+  /** 左栏头「搜索项目」回调；行为由左栏/调用方提供。 */
+  onSearchProjects?: () => void;
+  /** 左栏头「新建项目」回调；行为由左栏/调用方提供。 */
+  onCreateProject?: () => void;
+  header?: ReactNode;
 }) {
   const leftRef = usePanelRef();
   const rightRef = usePanelRef();
@@ -85,114 +95,102 @@ export function AppShell({
     else panel.collapse();
   }
 
-  const shellLayout = useMemo<ShellLayoutApi>(
-    () => ({ sessionsCollapsed: leftCollapsed, collapseSessions: () => leftRef.current?.collapse() }),
-    [leftCollapsed, leftRef],
+  const shellLayout = useMemo(
+    () => buildShellLayoutApi(leftRef, rightRef, leftCollapsed, rightCollapsed),
+    [leftCollapsed, rightCollapsed, leftRef, rightRef],
+  );
+
+  const leftColumn = (
+    <LeftRailColumn
+      onSearchProjects={onSearchProjects}
+      onCreateProject={onCreateProject}
+      modeLabel={modeLabel}
+      settingsContent={settingsContent}
+    >
+      {left}
+    </LeftRailColumn>
+  );
+
+  const centerColumn = (
+    <CenterRailColumn
+      projectTitle={projectTitle}
+      leftCollapsed={leftCollapsed}
+      onToggleLeft={toggleLeft}
+      rightCollapsed={rightCollapsed}
+      onToggleRight={toggleRight}
+      hasProject={hasProject}
+      connectionWarning={connectionWarning}
+      onOpenSessions={() => setSessionsOpen(true)}
+      onOpenArtifacts={() => setArtifactsOpen(true)}
+    >
+      {center}
+    </CenterRailColumn>
   );
 
   return (
     <ShellLayoutContext.Provider value={shellLayout}>
-    <div className={cn("bg-background flex h-dvh min-h-0 min-w-0 flex-col overflow-x-hidden", className)}>
-      <div className="border-border flex h-11 shrink-0 items-center gap-2 border-b px-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3">{header}</div>
-        <div className="hidden shrink-0 items-center gap-0.5 lg:flex">
-          <PanelToggle
-            collapsed={leftCollapsed}
-            expandLabel="展开项目栏"
-            collapseLabel="收起项目栏"
-            onToggle={toggleLeft}
-            ExpandIcon={PanelLeft}
-            CollapseIcon={PanelLeftClose}
-          />
-          {hasProject && (
-            <PanelToggle
-              collapsed={rightCollapsed}
-              expandLabel="展开工作台"
-              collapseLabel="收起工作台"
-              onToggle={toggleRight}
-              ExpandIcon={PanelRight}
-              CollapseIcon={PanelRightClose}
-            />
-          )}
-        </div>
-      </div>
-
-      <div className="border-border/80 flex items-center gap-2 border-b px-3 py-2 lg:hidden">
-        <Button type="button" size="sm" variant="outline" onClick={() => setSessionsOpen(true)} className="h-8 gap-1.5 text-xs">
-          <Menu className="size-3.5" /> 会话
-        </Button>
-        <div className="flex-1" />
-        {hasProject && (
-          <Button type="button" size="sm" variant="outline" onClick={() => setArtifactsOpen(true)} className="h-8 gap-1.5 text-xs">
-            <PanelRight className="size-3.5" /> 产物
-          </Button>
-        )}
-      </div>
-
-      <div className="hidden min-h-0 min-w-0 flex-1 lg:flex">
-        <ResizablePanelGroup
-          key={hasProject ? "with-workbench" : "chat-only"}
-          id="studio-shell"
-          className="h-full w-full"
-          orientation="horizontal"
-        >
-          <ResizablePanel
-            id="sessions"
-            panelRef={leftRef}
-            collapsible
-            collapsedSize={0}
-            defaultSize={isWide ? 200 : 0}
-            minSize={180}
-            className="bg-sidebar text-sidebar-foreground"
-            onResize={() => setLeftCollapsed(leftRef.current?.isCollapsed() ?? false)}
+      <div className={cn("bg-background flex h-dvh min-h-0 min-w-0 flex-col overflow-x-hidden", className)}>
+        <div className="hidden min-h-0 min-w-0 flex-1 lg:flex">
+          <ResizablePanelGroup
+            key={hasProject ? "with-workbench" : "chat-only"}
+            id="studio-shell"
+            className="h-full w-full"
+            orientation="horizontal"
           >
-            <aside className="h-full min-h-0 overflow-hidden" aria-label="会话列表">{left}</aside>
-          </ResizablePanel>
-          <ResizableHandle />
-          <ResizablePanel id="chat" defaultSize={isWide ? 400 : 360} minSize={260} className="min-h-0 min-w-0">
-            <main className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col overflow-hidden">
-              {center}
-            </main>
-          </ResizablePanel>
-          {hasProject && (
-            <>
-              <ResizableHandle />
-              <ResizablePanel
-                id="workbench"
-                panelRef={rightRef}
-                collapsible
-                collapsedSize={0}
-                defaultSize={isWide ? 840 : 664}
-                minSize={500}
-                className="bg-background"
-                onResize={() => setRightCollapsed(rightRef.current?.isCollapsed() ?? false)}
-              >
-                <aside ref={rightContentRef} tabIndex={-1} className="h-full min-h-0 overflow-y-auto" aria-label="工作台">{right}</aside>
-              </ResizablePanel>
-            </>
-          )}
-        </ResizablePanelGroup>
-      </div>
+            <ResizablePanel
+              id="sessions"
+              panelRef={leftRef}
+              collapsible
+              collapsedSize={0}
+              defaultSize={isWide ? 200 : 0}
+              minSize={180}
+              className="bg-sidebar text-sidebar-foreground"
+              onResize={() => setLeftCollapsed(leftRef.current?.isCollapsed() ?? false)}
+            >
+              <aside className="h-full min-h-0 overflow-hidden" aria-label="会话列表">
+                {leftColumn}
+              </aside>
+            </ResizablePanel>
+            <ResizableHandle />
+            <ResizablePanel id="chat" defaultSize={isWide ? 400 : 360} minSize={260} className="min-h-0 min-w-0">
+              <main className="flex h-full min-h-0 w-full flex-col overflow-hidden">{centerColumn}</main>
+            </ResizablePanel>
+            {hasProject && (
+              <>
+                <ResizableHandle />
+                <ResizablePanel
+                  id="workbench"
+                  panelRef={rightRef}
+                  collapsible
+                  collapsedSize={0}
+                  defaultSize={isWide ? 840 : 664}
+                  minSize={500}
+                  className="bg-background"
+                  onResize={() => setRightCollapsed(rightRef.current?.isCollapsed() ?? false)}
+                >
+                  <aside ref={rightContentRef} tabIndex={-1} className="h-full min-h-0 overflow-y-auto" aria-label="工作台">
+                    {right}
+                  </aside>
+                </ResizablePanel>
+              </>
+            )}
+          </ResizablePanelGroup>
+        </div>
 
-      <div className="flex min-h-0 min-w-0 flex-1 overflow-x-hidden lg:hidden">
-        <main className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col overflow-hidden">{center}</main>
-      </div>
+        <div className="flex min-h-0 min-w-0 flex-1 overflow-x-hidden lg:hidden">
+          <main className="flex h-full min-h-0 w-full flex-col overflow-hidden">{centerColumn}</main>
+        </div>
 
-      <Sheet open={sessionsOpen} onOpenChange={setSessionsOpen}>
-        <SheetContent side="left" className="bg-sidebar flex w-[min(20rem,90vw)] flex-col p-0">
-          <SheetHeader className="border-b px-4 py-3"><SheetTitle className="text-sm">会话</SheetTitle></SheetHeader>
-          <div className="min-h-0 flex-1 overflow-hidden">{left}</div>
-        </SheetContent>
-      </Sheet>
-      {hasProject && (
-        <Sheet open={isArtifactsOpen && !desktop} onOpenChange={setArtifactsOpen}>
-          <SheetContent side="right" className="flex w-[min(28rem,95vw)] flex-col p-0">
-            <SheetHeader className="border-b px-4 py-3"><SheetTitle className="text-sm">产物</SheetTitle></SheetHeader>
-            <div className="min-h-0 flex-1 overflow-y-auto">{right}</div>
-          </SheetContent>
-        </Sheet>
-      )}
-    </div>
+        <ShellSheets
+          sessionsOpen={sessionsOpen}
+          onSessionsOpenChange={setSessionsOpen}
+          sessionsContent={leftColumn}
+          hasProject={hasProject}
+          artifactsOpen={isArtifactsOpen && !desktop}
+          onArtifactsOpenChange={setArtifactsOpen}
+          artifactsContent={right}
+        />
+      </div>
     </ShellLayoutContext.Provider>
   );
 }

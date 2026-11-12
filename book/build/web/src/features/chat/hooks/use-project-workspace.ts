@@ -4,6 +4,7 @@ import { STAGES, type Stage } from "../../../../../src/contracts/index.js";
 import type { DirectionSelection } from "../../../../../src/contracts/directions.js";
 import type { ProjectDetail, ServerConfig, TimelineItem } from "../../../../../src/server/protocol.js";
 import { api, applyProjectEvent, connectProject, endpoints, queryKeys, threadTimeline, type Connection } from "@/lib/api";
+import { sendWithRevisionContext, type RevisionContext } from "../lib/revision-context";
 import { readerMessage } from "@/features/artifacts";
 import type { TimelineRow } from "../lib/append-event.js";
 import { useSendMessage } from "./use-messages";
@@ -12,26 +13,11 @@ import { useTimeline } from "./use-timeline";
 
 const errorMessage = (error: unknown) => error instanceof Error ? readerMessage(error.message) : "操作失败";
 
-const connectionLabel: Record<Connection, string> = {
-  connecting: "正在连接", live: "实时事件已连接", polling: "正在重新连接…",
-};
-
 type DraftRequest = { stage: Stage; version: number; anchor: null; view: "preview" };
 
-/** 输入框占位：按运行中 / 待审阅 / 待更新 / 全部采用切换。 */
-export function composerPlaceholder(project: ProjectDetail | null): string {
-  if (project?.running) return "正在生成草稿，请稍候…";
-  const stages = Object.values(project?.stages ?? {});
-  if (stages.some(s => s.status === "pending_review")) {
-    return "直接输入修改意见，例如：把第二场的对话改得更紧凑…";
-  }
-  if (stages.some(s => s.status === "stale")) {
-    return "有工序待更新，请先看右侧提示；也可以写下修改意见";
-  }
-  if (stages.length > 0 && stages.every(s => s.status === "adopted")) {
-    return "全部完成。可以导出分镜板，或写下想改的地方";
-  }
-  return "描述你想拍的短片，例如题材、主角或一个画面…";
+/** The selected revision context, rather than workflow status, determines the prompt. */
+export function composerPlaceholder(_project: ProjectDetail | null, hasRevision = false): string {
+  return hasRevision ? "说说修改意见…" : "描述你的想法…";
 }
 
 /** SSE 和轮询共用版本增量；首份快照只作基线，不打开历史稿件。 */
@@ -87,13 +73,31 @@ export function useProjectWorkspace(id: string, config: ServerConfig, threadId =
   const items: TimelineItem[] = threadTimeline(timelineQuery.data?.items ?? [], threadId);
   const placeholder = composerPlaceholder(project);
 
-  async function send(text: string) {
+  async function send(text: string, context: RevisionContext | null = null, loaded = false) {
     setError("");
     try {
-      await sendMessage.mutateAsync(text);
-      await feed.current?.refresh();
+      const result = await sendWithRevisionContext({ text, context, project, loaded,
+        runReason: context && !config.runnable_stages.includes(context.stage) ? "该工序暂未开放运行。" : undefined,
+        sendMessage: text => sendMessage.mutateAsync(text),
+      });
+      const refresh = async () => {
+        void client.invalidateQueries({ queryKey: queryKeys.timeline(id, threadId) });
+        void client.invalidateQueries({ queryKey: queryKeys.project(id) });
+        // A refresh failure must not turn a successful mutation into a retry.
+        await feed.current?.refresh().catch(() => {});
+      };
+      if (result?.status === "needs-staging") return { ...result,
+        continueWith: async (choice: "resume" | "restart") => {
+          const started = await result.continueWith(choice);
+          await refresh();
+          return started;
+        },
+      };
+      await refresh();
+      return result;
     } catch (err) {
       setError(errorMessage(err));
+      throw err;
     }
   }
 
@@ -155,7 +159,7 @@ export function useProjectWorkspace(id: string, config: ServerConfig, threadId =
     loading: timelineQuery.isLoading,
     sending: sendMessage.isPending,
     running: !!project?.running,
-    connectionLabel: `${connectionLabel[connection]} · ${config.mode === "demo" ? "演示" : "模型"}`,
+
     send, abort, adopt, discard, requestChanges, selectDirection,
   };
 }

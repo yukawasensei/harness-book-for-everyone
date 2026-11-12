@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import type { DirectionSelection } from "../../../../../src/contracts/directions.js";
 import type { ProjectDetail, TimelineItem } from "../../../../../src/server/protocol.js";
@@ -6,7 +6,8 @@ import type { TimelineRow } from "../lib/append-event.js";
 import { renderLiveRows, renderRunTranscript } from "../lib/render-timeline.js";
 import { findReviewDecision, isFirstDirectionNote } from "../lib/direction-status.js";
 import { threadTimeline } from "@/lib/api";
-import { progressChip, type ArtifactViewMode } from "@/features/artifacts";
+import { progressChip, ReworkDialog, type ArtifactViewMode } from "@/features/artifacts";
+import { useRevisionComposer, type DiagnosisContextRequest, type RevisionSend } from "../hooks/use-revision-composer";
 import { EmptyState } from "./EmptyState";
 import { UserMessage } from "./UserMessage";
 import { AssistantText } from "./AssistantText";
@@ -34,7 +35,8 @@ export function ChatPane({
   sending,
   running,
   placeholder,
-  connectionLabel,
+  diagnosisRequest,
+  modelLabel,
   errorMessage,
   liveRows = [],
   onSend,
@@ -53,9 +55,11 @@ export function ChatPane({
   running?: boolean;
   placeholder: string;
   connectionLabel?: string;
+  modelLabel?: string;
+  diagnosisRequest?: DiagnosisContextRequest | null;
   errorMessage?: string;
   liveRows?: TimelineRow[];
-  onSend: (text: string) => Promise<void> | void;
+  onSend: RevisionSend;
   onAbort?: () => void;
   onViewArtifact?: (stage: Stage, version: number, view?: ArtifactViewMode) => void;
   onAdopt?: (stage: Stage, version: number) => Promise<void> | void;
@@ -64,30 +68,18 @@ export function ChatPane({
   onSelectDirection?: (selection: DirectionSelection) => Promise<void> | void;
 }) {
   const items = threadId ? threadTimeline(allItems, threadId) : allItems;
-  const [inputText, setInputText] = useState("");
+  const revision = useRevisionComposer(project ?? null, threadId ?? "main", diagnosisRequest, onSend);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "nearest" });
   }, [items, liveRows, running]);
 
-  async function handleSend(text: string) {
-    await onSend(text);
-    setInputText("");
-  }
-
   const isEmpty = !loading && !items.length && !liveRows.length;
   const chip = project ? progressChip(project) : null;
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col" aria-label="对话">
-      <div className="border-border/60 flex h-7.5 shrink-0 items-center justify-between border-b px-4 text-xs text-muted-foreground">
-        <span className="font-medium">对话</span>
-        {connectionLabel && (
-          <span>{connectionLabel}</span>
-        )}
-      </div>
-
       {project && chip && (
         <div className="border-border/60 bg-muted/20 border-b px-4 py-2 lg:hidden">
           <button
@@ -104,7 +96,7 @@ export function ChatPane({
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 sm:px-6 py-4" aria-label="时间线">
         {loading && <p className="text-muted-foreground text-xs">正在读取时间线…</p>}
 
-        {isEmpty && <EmptyState onSelectPrompt={text => setInputText(text)} />}
+        {isEmpty && <EmptyState onSelectPrompt={revision.edit} />}
 
         {items.map((item, index) => {
           if (item.kind === "user_message") {
@@ -125,7 +117,7 @@ export function ChatPane({
                   selection={selection}
                   projectId={project?.id}
                   threadId={threadId}
-                  disabled={running || sending}
+                  disabled={running || sending || revision.submitting}
                   onSelect={onSelectDirection}
                 />
               );
@@ -156,13 +148,14 @@ export function ChatPane({
                 stage={item.stage}
                 version={item.version}
                 projectId={project?.id}
+                isReplaced={(project?.stages[item.stage].versions.some(version => version > item.version) ?? false)
+                  || items.some(row => row.kind === "review_request" && row.stage === item.stage && row.version > item.version)}
                 decision={decision?.decision}
                 note={decision?.note}
                 onViewArtifact={onViewArtifact}
                 onAdopt={onAdopt}
                 onDiscard={onDiscard}
                 onRequestChanges={onRequestChanges}
-                disabled={running || sending}
               />
             );
           }
@@ -174,8 +167,6 @@ export function ChatPane({
         {running && (
           <RunStatusBar
             stage={project?.running?.stage}
-            onAbort={onAbort}
-            disabled={sending}
           />
         )}
 
@@ -183,15 +174,20 @@ export function ChatPane({
       </div>
 
       <Composer
-        value={inputText}
-        onChange={setInputText}
-        onSend={handleSend}
+        value={revision.text}
+        onChange={revision.edit}
+        onSend={revision.send}
         onAbort={onAbort}
-        placeholder={placeholder}
+        placeholder={revision.context ? "说说修改意见…" : placeholder}
+        revision={revision.context}
+        onClearRevision={revision.clear}
+        modelLabel={modelLabel}
         running={running}
-        sending={sending}
-        errorMessage={errorMessage}
+        sending={sending || revision.submitting || Boolean(revision.staging)}
+        errorMessage={revision.error || errorMessage}
       />
+      {revision.staging && <ReworkDialog operation="revise" staging busy={revision.confirming} error={revision.error}
+        onCancel={revision.cancelStaging} onConfirm={revision.confirmStaging} />}
     </section>
   );
 }

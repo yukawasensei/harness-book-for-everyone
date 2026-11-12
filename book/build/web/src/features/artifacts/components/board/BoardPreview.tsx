@@ -18,6 +18,7 @@ export function BoardPreview({
   reassembleReason,
   onExport,
   footer,
+  revisionSummary,
 }: {
   board: Artifacts["board"];
   bible?: Artifacts["bible"] | null;
@@ -33,6 +34,7 @@ export function BoardPreview({
   reassembleReason?: string | null;
   onExport?: () => void;
   footer?: ReactNode;
+  revisionSummary?: ReactNode;
 }) {
   const revisedScenes = new Set(revision?.revise_from ? revision.resubmitted : []);
   const sceneIds = [...new Set(board.shots.map(shot => shot.scene_id))];
@@ -50,6 +52,7 @@ export function BoardPreview({
 
       <BoardToolbar
         board={board}
+        revisionSummary={revisionSummary}
         projectId={projectId}
         version={version}
         onExport={onExport}

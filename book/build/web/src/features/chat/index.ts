@@ -32,3 +32,5 @@ export {
   type TranscriptSegment,
   type LiveRowSegment,
 } from "./lib/tool-step-models.js";
+
+export { revisionContext, currentRevisionContext, revisionDraftReducer, sendWithRevisionContext, type RevisionContext, type RevisionDraft } from "./lib/revision-context";

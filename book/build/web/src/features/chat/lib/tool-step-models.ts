@@ -38,6 +38,7 @@ export interface ToolStepGroup {
   status: "running" | "success" | "error" | "warning";
   steps: ToolStepItem[];
   rejectedCount: number;
+  duration?: string;
   selfCorrection?: { reason: string; attempts: number };
 }
 

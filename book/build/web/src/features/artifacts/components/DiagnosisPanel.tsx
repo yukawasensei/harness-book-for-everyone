@@ -10,33 +10,39 @@ import {
   DIAGNOSIS_START_LABEL,
 } from "../lib/diagnosis-display.js";
 import { submitDiagnosisRework } from "../lib/diagnosis-rework.js";
-import { DiagnosisResult } from "./DiagnosisResult";
+import { DiagnosisResult, type DiagnosisSelectionPayload } from "./DiagnosisResult";
+
+export type DiagnosisPanelProps = {
+  projectId: string;
+  stage: Stage;
+  version: number | null;
+  reviewStatus?: ReviewStatus | null;
+  busy?: boolean;
+  runReason?: string | null;
+  onStart?: () => Promise<boolean>;
+  onRework?: (body: {
+    diagnosis_id: string;
+    diagnosis_issue_ids: string[];
+    note?: string;
+  }) => Promise<boolean>;
+  onRevise?: () => void;
+  onSelectDiagnosisIssues?: (payload: DiagnosisSelectionPayload) => void;
+  className?: string;
+};
 
 export function DiagnosisPanel({
   projectId,
   stage,
   version,
-  reviewStatus,
-  busy,
-  runReason,
+  reviewStatus = null,
+  busy = false,
+  runReason = null,
   onStart,
   onRework,
   onRevise,
-}: {
-  projectId: string;
-  stage: Stage;
-  version: number | null;
-  reviewStatus: ReviewStatus | null;
-  busy: boolean;
-  runReason: string | null;
-  onStart: () => Promise<boolean>;
-  onRework: (body: {
-    diagnosis_id: string;
-    diagnosis_issue_ids: string[];
-    note?: string;
-  }) => Promise<boolean>;
-  onRevise: () => void;
-}) {
+  onSelectDiagnosisIssues,
+  className,
+}: DiagnosisPanelProps) {
   if (version === null || !canShowDiagnosisButton(reviewStatus)) return null;
   return (
     <DiagnosisPanelBody
@@ -48,25 +54,29 @@ export function DiagnosisPanel({
       onStart={onStart}
       onRework={onRework}
       onRevise={onRevise}
+      onSelectDiagnosisIssues={onSelectDiagnosisIssues}
+      className={className}
     />
   );
 }
 
 function DiagnosisPanelBody({
-  projectId, stage, version, busy, runReason, onStart, onRework, onRevise,
+  projectId, stage, version, busy, runReason, onStart, onRework, onRevise, onSelectDiagnosisIssues, className,
 }: {
   projectId: string;
   stage: Stage;
   version: number;
   busy: boolean;
   runReason: string | null;
-  onStart: () => Promise<boolean>;
-  onRework: (body: {
+  onStart?: () => Promise<boolean>;
+  onRework?: (body: {
     diagnosis_id: string;
     diagnosis_issue_ids: string[];
     note?: string;
   }) => Promise<boolean>;
-  onRevise: () => void;
+  onRevise?: () => void;
+  onSelectDiagnosisIssues?: (payload: DiagnosisSelectionPayload) => void;
+  className?: string;
 }) {
   const client = useQueryClient();
   const query = useQuery({
@@ -95,7 +105,10 @@ function DiagnosisPanelBody({
     if (startDisabled) return;
     setStarting(true);
     try {
-      if (await onStart()) {
+      if (onStart ? await onStart() : true) {
+        if (!onStart) {
+          await endpoints.projects.startDiagnosis(projectId, stage, version);
+        }
         await client.invalidateQueries({ queryKey: queryKeys.diagnosis(projectId, stage, version) });
       }
     } finally {
@@ -104,14 +117,17 @@ function DiagnosisPanelBody({
   }
 
   return (
-    <div className="space-y-2.5 border-t border-border/60 pt-3 text-xs" aria-label="模型诊断">
+    <div
+      className={className ?? "space-y-2.5 border-t border-border/60 pt-3 text-xs"}
+      aria-label="模型诊断"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-foreground">模型诊断</h3>
         <Button
           type="button"
           size="sm"
           variant="outline"
-          className="h-7.5 text-ui font-medium"
+          className="h-7.5 text-ui font-medium cursor-pointer"
           disabled={startDisabled}
           title={busy ? "项目正在运行，请稍候。" : DIAGNOSIS_START_LABEL}
           onClick={() => { void handleStart(); }}
@@ -156,13 +172,15 @@ function DiagnosisPanelBody({
         <DiagnosisResult
           key={active!.id}
           diagnosis={diagnosis}
+          diagnosisId={active!.id}
           busy={busy || starting}
           reworkDisabledReason={reworkDisabledReason}
-          onRework={(issueIds, note) => submitDiagnosisRework(
+          onSelectDiagnosisIssues={onSelectDiagnosisIssues}
+          onRework={onRework && onRevise ? ((issueIds, note) => submitDiagnosisRework(
             { diagnosisId: active!.id, issueIds, note },
             onRework,
             onRevise,
-          )}
+          )) : undefined}
         />
       ) : !query.isLoading && !latest ? (
         <p className="text-muted-foreground">尚未诊断此版本。结果仅供参考，不是评分。</p>

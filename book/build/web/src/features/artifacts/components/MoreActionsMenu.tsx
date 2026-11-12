@@ -1,6 +1,7 @@
-import { MoreHorizontal, Star, RefreshCw, CheckCircle, Layers, Download, Trash2, Maximize2, FileCode2, Columns2, Eye } from "lucide-react";
+import { MoreHorizontal, Star, RefreshCw, CheckCircle, Layers, Download, Trash2, ListChecks } from "lucide-react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,27 +10,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-type ViewMode = "preview" | "source" | "compare";
 
 export type MoreReviewActions = {
   discardDisabled?: boolean;
   discardTitle?: string;
   onDiscard?: () => void;
 };
-
-export type MoreViewActions = {
-  view: ViewMode;
-  onViewChange: (view: ViewMode) => void;
-  canCompare: boolean;
-  canExpand: boolean;
-  onExpand: () => void;
-};
-
-const VIEW_ITEMS: { key: ViewMode; label: string; icon: typeof Eye }[] = [
-  { key: "preview", label: "预览", icon: Eye },
-  { key: "source", label: "源文件", icon: FileCode2 },
-  { key: "compare", label: "对比", icon: Columns2 },
-];
 
 export function MoreActionsMenu({
   busy,
@@ -45,7 +31,7 @@ export function MoreActionsMenu({
   onReassemble,
   onExport,
   review,
-  views,
+  onOpenRunChecks,
 }: {
   busy?: boolean;
   hasVersion: boolean;
@@ -60,7 +46,7 @@ export function MoreActionsMenu({
   onReassemble: () => void;
   onExport: () => void;
   review?: MoreReviewActions;
-  views?: MoreViewActions;
+  onOpenRunChecks?: () => void;
 }) {
   const busyReason = busy ? "项目正在运行或提交操作，请稍候。" : null;
   const runDisabled = Boolean(busyReason ?? runReason);
@@ -68,34 +54,23 @@ export function MoreActionsMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button type="button" size="sm" variant="outline" className="h-7.5 gap-1 px-2.5 text-xs" aria-label="更多操作">
-          <MoreHorizontal className="size-3.5" />
-          <span>更多</span>
-        </Button>
-      </DropdownMenuTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="inline-flex">
+            <DropdownMenuTrigger asChild>
+              <Button type="button" size="icon" variant="ghost" className="size-7 text-muted-foreground" aria-label="更多操作">
+                <MoreHorizontal className="size-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>更多操作</TooltipContent>
+      </Tooltip>
       <DropdownMenuContent align="end" className="w-48">
-        {views && (
-          <>
-            <DropdownMenuLabel className="text-xs">查看</DropdownMenuLabel>
-            <DropdownMenuItem disabled={!views.canExpand} onClick={views.onExpand} className="gap-2 text-xs">
-              <Maximize2 className="size-3.5 shrink-0" />
-              <span>放大</span>
-            </DropdownMenuItem>
-            {VIEW_ITEMS.filter(item => item.key !== "compare" || views.canCompare).map(({ key, label, icon: Icon }) => (
-              <DropdownMenuItem
-                key={key}
-                disabled={views.view === key}
-                onClick={() => views.onViewChange(key)}
-                className="gap-2 text-xs"
-              >
-                <Icon className="size-3.5 shrink-0" />
-                <span>{label}</span>
-              </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-          </>
-        )}
+        <DropdownMenuItem disabled={!onOpenRunChecks} onClick={onOpenRunChecks} className="gap-2 text-xs">
+          <ListChecks className="size-3.5 shrink-0" /><span>运行与检查</span>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuLabel className="text-xs">操作</DropdownMenuLabel>
         {review?.onDiscard && (
           <DropdownMenuItem disabled={review.discardDisabled || !hasVersion} title={review.discardTitle} onClick={review.onDiscard} className="gap-2 text-xs">
@@ -122,7 +97,7 @@ export function MoreActionsMenu({
               <RefreshCw className="size-3.5 shrink-0" />
               <span>返工运行</span>
             </DropdownMenuItem>
-            <DropdownMenuItem disabled={runDisabled} onClick={onConfirmValid} title={busyReason ?? runReason ?? "填写理由，保留内容并更新来源"} className="gap-2 text-xs">
+            <DropdownMenuItem disabled={Boolean(busyReason)} onClick={onConfirmValid} title={busyReason ?? runReason ?? "填写理由，保留内容并更新来源"} className="gap-2 text-xs">
               <CheckCircle className="size-3.5 shrink-0" />
               <span>确认仍然有效</span>
             </DropdownMenuItem>

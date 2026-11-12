@@ -1,3 +1,4 @@
+import { revisionMetaText } from "./DecisionBar";
 import type { Artifacts, SceneChanges, Stage } from "../../../../../src/contracts/index.js";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -17,12 +18,17 @@ export function formatSynopsisBeat(beat: string, index: number): string {
 
 export function ArtifactPreview({
   stage, value, bible, script: adoptedScript, revision, projectId, version,
-  isStale, basedOnLatest, onReassemble, reassembleDisabled, reassembleReason, onExport,
+  isStale, basedOnLatest, onReassemble, reassembleDisabled, reassembleReason, onExport, onCompare,
 }: {
+  onCompare?: () => void;
   stage: Stage; value: unknown; bible?: Artifacts["bible"] | null; script?: Artifacts["script"] | null;
   revision?: SceneChanges; projectId?: string; version?: number | null; isStale?: boolean; basedOnLatest?: boolean;
   onReassemble?: () => void; reassembleDisabled?: boolean; reassembleReason?: string | null; onExport?: () => void;
 }) {
+  const summary = revisionMetaText(revision);
+  const revisionSummary = summary ? (onCompare
+    ? <button type="button" onClick={onCompare} className="block text-left text-xs text-muted-foreground hover:text-foreground">{summary}</button>
+    : <p className="text-xs text-muted-foreground">{summary}</p>) : null;
   const changed = new Set(revision?.revise_from ? revision.resubmitted : []);
   const legend = revision?.revise_from ? (
     <p className="bg-primary/10 text-primary rounded-md px-2.5 py-1 text-xs">高亮：本版重交的场次；其余场沿用原稿。</p>
@@ -31,7 +37,7 @@ export function ArtifactPreview({
   if (stage === "board") {
     return (
       <BoardPreview
-        board={value as Artifacts["board"]} bible={bible} script={adoptedScript} revision={revision}
+        revisionSummary={revisionSummary} board={value as Artifacts["board"]} bible={bible} script={adoptedScript} revision={revision}
         isStale={isStale} basedOnLatest={basedOnLatest} projectId={projectId} version={version}
         onReassemble={onReassemble} reassembleDisabled={reassembleDisabled} reassembleReason={reassembleReason} onExport={onExport}
       />
@@ -43,6 +49,7 @@ export function ArtifactPreview({
     const groups = [["characters", "角色"], ["props", "道具"], ["locations", "场景"]] as const;
     return (
       <div className={cn("space-y-6 text-sm", wrap)}>
+        <header className="space-y-2"><h2 className="text-xl font-bold">设定</h2>{revisionSummary}</header>
         {groups.map(([group, label]) => (
           <section key={group} className="space-y-3" aria-label={label}>
             <h3 className="font-semibold text-base text-foreground">{label} ({b[group].length})</h3>
@@ -94,6 +101,7 @@ export function ArtifactPreview({
             <span aria-hidden="true" className="text-border">·</span>
             <span>目标时长：{story.target_minutes} 分钟</span>
           </div>
+          {revisionSummary}
           <blockquote className="border-l-2 border-primary/40 pl-3.5 py-1.5 text-sm text-foreground/90 bg-muted/20 rounded-r">
             <span className="font-medium text-xs text-muted-foreground block mb-0.5">一句话冲突</span>
             {story.logline}
@@ -127,6 +135,11 @@ export function ArtifactPreview({
   const script = value as Artifacts["script"];
   return (
     <div className={cn("space-y-6 text-sm", wrap)}>
+      <header className="space-y-2">
+        <h2 className="text-xl font-bold">剧本</h2>
+        <p className="text-xs text-muted-foreground">共 {script.scenes.length} 场</p>
+        {revisionSummary}
+      </header>
       {legend}
       {script.scenes.map(scene => {
         const isSceneRevised = changed.has(scene.scene_id);

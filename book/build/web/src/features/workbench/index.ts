@@ -1,8 +1,10 @@
-export { Workbench } from "./components/Workbench";
-export { WorkbenchTabBar } from "./components/WorkbenchTabBar";
-export { OverviewTab } from "./components/OverviewTab";
+export { Workbench, type WorkbenchProps } from "./components/Workbench";
+export { WorkbenchTabBar, stageNavigationStatus, type WorkbenchTabBarProps, type WorkbenchStageStatus } from "./components/WorkbenchTabBar";
 export { ArtifactTree } from "./components/ArtifactTree";
-export { useWorkbenchTabs } from "./hooks/use-workbench-tabs";
+export {
+  useWorkbenchTabs, useWorkbenchContent, getWorkbenchContent, subscribeWorkbenchContent,
+  useWorkbenchHeader, type WorkbenchHeaderApi, type WorkbenchTabsApi,
+} from "./hooks/use-workbench-tabs";
 export {
   buildTree,
   filterTree,
@@ -23,6 +25,8 @@ export {
   type OpenArtifactTabInput,
   type WorkbenchTab,
   type WorkbenchTabsState,
+  type WorkbenchContent,
+  type WorkbenchStage,
 } from "./lib/tabs";
 export { BRIEF_NODE_ID } from "./lib/build-tree";
 export { RunRecordsPreview } from "./components/RunRecordsPreview";

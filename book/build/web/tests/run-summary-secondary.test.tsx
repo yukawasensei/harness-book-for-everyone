@@ -44,3 +44,10 @@ test("当前运行保留可见状态，无运行或已采用时不增加入口",
   const adopted = { ...project, stages: { ...project.stages, story: { ...project.stages.story, status: "adopted" as const } } };
   assert.equal(RunSummaryCard({ ...props, project: adopted }), null);
 });
+
+test("抽屉场景下允许展示已采用版本的最近运行摘要", () => {
+  const adopted = { ...project, stages: { ...project.stages, story: { ...project.stages.story, status: "adopted" as const } } };
+  const html = renderToStaticMarkup(<RunSummaryCard {...props} project={adopted} allowAdopted={true} />);
+  assert.match(html, /最近运行/);
+  assert.match(html, /模型请求失败/);
+});

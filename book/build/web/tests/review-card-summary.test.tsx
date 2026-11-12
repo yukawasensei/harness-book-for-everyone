@@ -29,11 +29,14 @@ test("改动摘要：故事/设定集首版与基于 vN", () => {
   );
 });
 
-for (const stage of ["story", "bible"] as const) test(`${stage} v2 交稿卡显示基于 v1 修改并可查看变更`, () => {
+for (const stage of ["story", "bible"] as const) test(`${stage} v2 交稿卡为单行待审条目并带打开链接`, () => {
   const html = renderToStaticMarkup(<ReviewCard stage={stage} version={2}
     revision={{ revise_from: 1, resubmitted: [], reused: [], removed: [] }} onViewArtifact={() => {}} />);
-  assert.ok(html.includes("基于 v1 修改"));
-  assert.ok(html.includes("查看变更"));
+  const name = stage === "story" ? "故事" : "设定集";
+  assert.ok(html.includes(`${name} v2 · 待你审阅`));
+  assert.ok(html.includes("打开"));
+  assert.ok(!html.includes("查看变更"));
+  assert.ok(!html.includes("查看并审阅"));
   assert.ok(!html.includes("首版"));
 });
 
@@ -67,7 +70,7 @@ test("改动摘要：剧本/分镜板场号行来自 SceneChanges", () => {
   assert.equal(canCompareRevision({ revise_from: null, resubmitted: [], reused: [], removed: [] }), false);
 });
 
-test("分镜板 v2 无改稿摘要时不标首版；有拼装标记则显示程序拼装文案", () => {
+test("分镜板 v2 无改稿摘要时不标首版；有拼装标记则纯函数返回程序拼装文案", () => {
   assert.deepEqual(reviewCardSummaryLines("board", undefined, { version: 2 }), []);
   assert.deepEqual(
     reviewCardSummaryLines("board", undefined, { version: 2, programAssembled: true }),
@@ -81,8 +84,8 @@ test("分镜板 v2 无改稿摘要时不标首版；有拼装标记则显示程�
       onViewArtifact={() => {}}
     />,
   );
-  assert.ok(reassembled.includes("分镜板 v2 · 已交稿"));
-  assert.ok(reassembled.includes(PROGRAM_ASSEMBLED_SUMMARY));
+  assert.ok(reassembled.includes("分镜板 v2 · 待你审阅"));
+  assert.ok(reassembled.includes("打开"));
   assert.ok(!reassembled.includes("首版"));
 });
 
@@ -95,14 +98,14 @@ test("SceneChangeSummary：超过 3 行显示再显示 N 项", () => {
   assert.ok(!html.includes("删除 S04"));
 });
 
-test("ReviewCard：标题、场号摘要、查看变更与查看并审阅", () => {
+test("ReviewCard：单行条目、状态文案与文字链接打开/查看，无实心按钮与卡内场号摘要", () => {
   const revision = {
     revise_from: 1,
     resubmitted: ["S02"],
     reused: ["S01", "S03"],
     removed: [] as string[],
   };
-  const html = renderToStaticMarkup(
+  const pendingHtml = renderToStaticMarkup(
     <ReviewCard
       stage="script"
       version={2}
@@ -110,36 +113,31 @@ test("ReviewCard：标题、场号摘要、查看变更与查看并审阅", () =
       onViewArtifact={() => {}}
     />,
   );
-  assert.ok(html.includes("剧本 v2 · 已交稿"));
-  assert.ok(html.includes("重交 S02"));
-  assert.ok(html.includes("沿用 S01、S03"));
-  assert.ok(html.includes("查看变更"));
-  assert.ok(html.includes("查看并审阅"));
+  assert.ok(pendingHtml.includes("剧本 v2 · 待你审阅"));
+  assert.ok(pendingHtml.includes("打开"));
+  assert.ok(!pendingHtml.includes("重交 S02"));
+  assert.ok(!pendingHtml.includes("沿用 S01、S03"));
+  assert.ok(!pendingHtml.includes("查看变更"));
+  assert.ok(!pendingHtml.includes("查看并审阅"));
 
-  const first = renderToStaticMarkup(
-    <ReviewCard stage="story" version={1} onViewArtifact={() => {}} />,
-  );
-  assert.ok(first.includes("首版"));
-  assert.ok(!first.includes("查看变更"));
-});
-
-test("ReviewCard：已采用时按钮为查看，未采用仍为查看并审阅", () => {
-  const adopted = renderToStaticMarkup(
+  const adoptedHtml = renderToStaticMarkup(
     <ReviewCard stage="board" version={1} decision="adopted" onViewArtifact={() => {}} />,
   );
-  assert.ok(adopted.includes("查看"));
-  assert.ok(!adopted.includes("查看并审阅"));
+  assert.ok(adoptedHtml.includes("分镜板 v1 · 已采用"));
+  assert.ok(adoptedHtml.includes("查看"));
+  assert.ok(!adoptedHtml.includes("查看并审阅"));
 
-  const pending = renderToStaticMarkup(
-    <ReviewCard stage="board" version={1} onViewArtifact={() => {}} />,
+  const replacedHtml = renderToStaticMarkup(
+    <ReviewCard stage="story" version={1} isReplaced onViewArtifact={() => {}} />,
   );
-  assert.ok(pending.includes("查看并审阅"));
+  assert.ok(replacedHtml.includes("故事 v1 (已被取代)"));
+  assert.ok(replacedHtml.includes("打开"));
+  assert.ok(!replacedHtml.includes("待你审阅"));
 });
 
-test("查看变更得到 view=compare，经 App/ChatPane 写入 openRequest", () => {
+test("查看变更经 App/ChatPane 写入 openRequest 且 ReviewCard 为单行打开入口", () => {
   const card = readFileSync(join(here, "../src/features/chat/components/ReviewCard.tsx"), "utf8");
-  assert.ok(card.includes('onViewArtifact(stage, version, "compare")'));
-  assert.ok(card.includes('onViewArtifact(stage, version, "preview")'));
+  assert.ok(card.includes('onViewArtifact?.(stage, version, "preview")'));
 
   const pane = readFileSync(join(here, "../src/features/chat/components/ChatPane.tsx"), "utf8");
   assert.ok(pane.includes("view?: ArtifactViewMode"));
@@ -154,7 +152,7 @@ test("查看变更得到 view=compare，经 App/ChatPane 写入 openRequest", ()
     version: 2,
     view: "compare",
   });
-  const tab = opened.tabs.find(item => item.kind === "artifact");
+  const tab = opened.tabs.find(item => item.kind === "artifact" && item.stage === "script");
   assert.ok(tab && tab.kind === "artifact");
   assert.equal(tab.view, "compare");
 });
@@ -165,20 +163,20 @@ test("openArtifactTab 初始视图参数写入标签且不破坏旧调用", () =
     version: 2,
     view: "compare",
   });
-  const tab = opened.tabs.find(t => t.kind === "artifact");
+  const tab = opened.tabs.find(t => t.kind === "artifact" && t.stage === "script");
   assert.ok(tab && tab.kind === "artifact");
   assert.equal(tab.view, "compare");
   assert.equal(tab.viewEpoch, 1);
 
   const again = openArtifactInState(opened, { stage: "script", view: "preview" });
-  const tab2 = again.tabs.find(t => t.kind === "artifact");
+  const tab2 = again.tabs.find(t => t.kind === "artifact" && t.stage === "script");
   assert.ok(tab2 && tab2.kind === "artifact");
   assert.equal(tab2.view, "preview");
   assert.equal(tab2.viewEpoch, 2);
 
   const legacy = openArtifactInState(defaultTabsState(), { stage: "story", version: 1 });
-  const legacyTab = legacy.tabs.find(t => t.kind === "artifact");
+  const legacyTab = legacy.tabs.find(t => t.kind === "artifact" && t.stage === "story");
   assert.ok(legacyTab && legacyTab.kind === "artifact");
-  assert.equal(legacyTab.view, undefined);
+  assert.equal(legacyTab.view, "preview");
   assert.equal(legacyTab.version, 1);
 });

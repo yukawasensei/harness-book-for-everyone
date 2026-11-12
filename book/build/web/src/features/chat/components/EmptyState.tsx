@@ -44,16 +44,13 @@ export function EmptyState({
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center justify-center gap-6 px-4 py-8 text-center">
-      <div className="space-y-3">
+      <div className="space-y-2">
         <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted/40 text-foreground/80">
           <Clapperboard className="size-6" />
         </div>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           你想拍一部什么样的短片？
         </h1>
-        <p className="text-muted-foreground text-sm leading-relaxed max-w-lg mx-auto">
-          说一句想法，织影按「故事 → 剧本 → 设定集 → 分镜板」逐道交稿，每一步等你确认签字。
-        </p>
       </div>
 
       {onSend && (

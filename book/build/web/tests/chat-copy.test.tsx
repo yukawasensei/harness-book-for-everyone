@@ -25,41 +25,15 @@ function projectDetail(): ProjectDetail {
   };
 }
 
-test("composerPlaceholder：有工序待更新时换提示，空状态/待审阅/全部完成不变", () => {
-  assert.equal(
-    composerPlaceholder(null),
-    "描述你想拍的短片，例如题材、主角或一个画面…",
-  );
+test("composerPlaceholder：由修改上下文决定，工作流状态不改变普通消息占位", () => {
+  assert.equal(composerPlaceholder(null), "描述你的想法…");
+  assert.equal(composerPlaceholder(null, true), "说说修改意见…");
   const base = projectDetail();
-  assert.equal(
-    composerPlaceholder(base),
-    "描述你想拍的短片，例如题材、主角或一个画面…",
-  );
-  const pending = structuredClone(base);
-  pending.stages.story.status = "pending_review";
-  assert.equal(
-    composerPlaceholder(pending),
-    "直接输入修改意见，例如：把第二场的对话改得更紧凑…",
-  );
-  const stale = structuredClone(base);
-  for (const stage of STAGES) {
-    stale.stages[stage].status = "adopted";
-    stale.stages[stage].adopted_version = 1;
+  for (const status of ["pending_review", "stale", "adopted"] as const) {
+    for (const stage of STAGES) base.stages[stage].status = status;
+    assert.equal(composerPlaceholder(base), "描述你的想法…");
+    assert.equal(composerPlaceholder(base, true), "说说修改意见…");
   }
-  stale.stages.board.status = "stale";
-  assert.equal(
-    composerPlaceholder(stale),
-    "有工序待更新，请先看右侧提示；也可以写下修改意见",
-  );
-  const done = structuredClone(base);
-  for (const stage of STAGES) {
-    done.stages[stage].status = "adopted";
-    done.stages[stage].adopted_version = 1;
-  }
-  assert.equal(
-    composerPlaceholder(done),
-    "全部完成。可以导出分镜板，或写下想改的地方",
-  );
 });
 
 test("交稿摘要：剧本数场、分镜板数镜头", () => {
@@ -72,11 +46,11 @@ test("交稿摘要：剧本数场、分镜板数镜头", () => {
   assert.match(submissionSummary("board", 2, board.shots.length), /共 6 个镜头/);
 });
 
-test("运行中状态文案为正在编写{工序名}", () => {
+test("运行状态仅展示正在编写{工序名}，停止入口留在输入框", () => {
   const html = renderToStaticMarkup(<RunStatusBar stage="story" onAbort={() => {}} />);
   assert.match(html, /正在编写故事…/);
   assert.ok(!html.includes("正在写故事"));
-  assert.match(html, /中断/);
+  assert.doesNotMatch(html, /中断|<button/);
 });
 
 test("自我修正折叠卡外露标题与展开详情句式", () => {

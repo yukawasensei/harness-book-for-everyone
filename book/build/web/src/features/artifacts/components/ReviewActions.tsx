@@ -5,7 +5,7 @@ import {
 } from "../lib/presentation.js";
 import type { ReviewFlow } from "../hooks/use-review-flow";
 
-/** 采用 / 要求修改 / 丢弃；标签头在待审阅与已采用时常显，已采用只留要求修改。 */
+/** 决定栏采用动作；兼容独立审阅区的丢弃确认入口。 */
 export function ReviewActions({
   flow,
   showDiscard = true,
@@ -15,29 +15,18 @@ export function ReviewActions({
   showDiscard?: boolean;
   className?: string;
 }) {
-  const { adoptLabel, adoptReason, changesReason, discardReason, requestAdopt, setOpen, status } = flow;
+  const { adoptLabel, adoptReason, discardReason, requestAdopt, setOpen, status } = flow;
+  if (flow.current || status !== "pending") return null;
   return (
     <div className={className ?? "flex flex-wrap items-center gap-1.5"}>
-      {status !== "adopted" ? (
-        <Button
-          size="sm"
-          disabled={Boolean(adoptReason)}
-          title={adoptReason ?? ADOPT_ACTION_HINT}
-          onClick={requestAdopt}
-          className="h-7.5 text-xs"
-        >
-          {adoptLabel}
-        </Button>
-      ) : null}
       <Button
         size="sm"
-        variant="outline"
-        disabled={Boolean(changesReason)}
-        title={changesReason ?? "填写意见，要求一个新版本"}
-        onClick={() => setOpen("changes")}
+        disabled={Boolean(adoptReason)}
+        title={adoptReason ?? ADOPT_ACTION_HINT}
+        onClick={requestAdopt}
         className="h-7.5 text-xs"
       >
-        要求修改
+        {adoptLabel}
       </Button>
       {showDiscard ? (
         <Button

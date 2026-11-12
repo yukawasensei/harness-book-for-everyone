@@ -6,7 +6,13 @@ import type { ProjectDetail, ProjectEvent, TimelineItem } from "../../src/server
 import { initialWorkflow } from "../../src/workflow/index.js";
 import { SessionList } from "../src/features/sessions/components/SessionList.js";
 import { updateThreadRows } from "../src/features/chat/hooks/thread-events.js";
-import { filterProjects, projectStatus, threadTime } from "../src/features/sessions/lib/thread-list.js";
+import {
+  filterProjects,
+  isAwaitingDirection,
+  projectAttention,
+  projectStatus,
+  threadTime,
+} from "../src/features/sessions/lib/thread-list.js";
 import { ChatPane } from "../src/features/chat/components/ChatPane.js";
 import { rememberSelectedThread, restoreSelectedThread } from "../src/features/sessions/lib/thread-selection.js";
 import { api, endpoints, applyProjectEvent, queryKeys } from "../src/lib/api/index.js";
@@ -18,25 +24,35 @@ const project = (id: string, title: string): ProjectDetail => ({
   run_blocked_reasons: { story: null, script: null, bible: null, board: null },
 });
 const projects = [project("p1", "钟表店"), project("p2", "孤舰")];
-function sidebar(selectedId = "p1") {
+function sidebar(selectedId = "p1", extras: { searchOpen?: boolean } = {}) {
   return renderToStaticMarkup(<SessionList projects={projects} selectedId={selectedId}
-    onSelect={() => {}} onCreate={() => {}} />);
+    onSelect={() => {}} onCreate={() => {}} {...extras} />);
 }
-test("左栏只列项目：无会话子列表、新会话与改名入口", () => {
+test("左栏只列项目：标题+相对时间，无新建大按钮、默认无搜索框", () => {
   projects[0].stages.story.status = "pending_review";
   const html = sidebar();
-  for (const text of ["新建项目", "搜索项目", "钟表店", "孤舰", "待审阅"]) assert.ok(html.includes(text), text);
+  for (const text of ["钟表店", "孤舰", "1w"]) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /新建项目/);
+  assert.doesNotMatch(html, /aria-label="搜索项目"/);
   assert.doesNotMatch(html, /主线|另一个结局|新会话|改名|搜索项目与会话/);
   assert.doesNotMatch(html, /data-slot="collapsible"/);
   assert.match(html, /data-slot="scroll-area"/);
   assert.match(html, /aria-current="page"/);
+  assert.match(html, /aria-label="待你审阅"/);
+  assert.doesNotMatch(html, /可运行|待更新|已采用/);
 });
-test("搜索只匹配项目名；空结果提示无项目", () => {
+test("搜索由 searchOpen 控制；空结果提示无项目", () => {
   assert.deepEqual(filterProjects(projects, "钟表").map(row => row.id), ["p1"]);
   assert.deepEqual(filterProjects(projects, "孤舰").map(row => row.id), ["p2"]);
   assert.deepEqual(filterProjects(projects, "不存在"), []);
+  const open = sidebar("p1", { searchOpen: true });
+  assert.match(open, /aria-label="搜索项目"/);
   const empty = renderToStaticMarkup(<SessionList projects={[]} selectedId="" onSelect={() => {}} onCreate={() => {}} />);
   assert.match(empty, /尚无项目/);
+  const noMatch = renderToStaticMarkup(
+    <SessionList projects={projects} selectedId="p1" onSelect={() => {}} onCreate={() => {}} searchOpen searchQuery="不存在" />,
+  );
+  assert.match(noMatch, /没有匹配的项目/);
 });
 test("旧项目默认主线；按项目记忆选择；存储不可用仍可操作", () => {
   const values = new Map<string, string>();
@@ -116,15 +132,69 @@ test("其他会话的文本、工具与结束事件不混入或清空当前流",
   } }, "ending"), rows);
   assert.deepEqual(updateThreadRows(rows, { type: "project_state", project: projects[0], thread_id: "main" }, "ending"), []);
 });
-test("项目点取实际阶段状态；相对时间有固定单位且无效日期可读", () => {
+test("等待点仅审阅/选方向；运行中为转圈；相对时间为紧凑单位", () => {
   const p = project("status", "状态");
   assert.equal(projectStatus(p), "ready");
+  assert.equal(projectAttention(p), "none");
   p.stages.script.status = "stale";
   assert.equal(projectStatus(p), "stale");
+  assert.equal(projectAttention(p), "none");
   p.stages.story.status = "pending_review";
   assert.equal(projectStatus(p), "pending_review");
+  assert.equal(projectAttention(p), "waiting");
   for (const stage of Object.values(p.stages)) stage.status = "adopted";
   assert.equal(projectStatus(p), "adopted");
-  assert.equal(threadTime(at, Date.parse(at) + 120000), "2分钟前");
+  assert.equal(projectAttention(p), "none");
+
+  const waitingDir = project("dir", "方向");
+  waitingDir.directions = { current_version: 1, versions: [1], selection: null };
+  assert.equal(isAwaitingDirection(waitingDir), true);
+  assert.equal(projectAttention(waitingDir), "waiting");
+  waitingDir.directions = { current_version: 1, versions: [1], selection: { direction_set: 1, selected_option_id: "a" } };
+  assert.equal(isAwaitingDirection(waitingDir), false);
+  assert.equal(projectAttention(waitingDir), "none");
+
+  const running = project("run", "运行");
+  running.running = { id: "r1", stage: "story", started_at: at, abort_requested: false };
+  running.stages.story.status = "pending_review";
+  assert.equal(projectAttention(running), "running");
+
+  const now = Date.parse(at);
+  assert.equal(threadTime(at, now + 120000), "2m");
+  assert.equal(threadTime(at, now + 3 * 3600000), "3h");
+  assert.equal(threadTime(at, now + 86400000), "1d");
+  assert.equal(threadTime(at, now + 5 * 86400000), "5d");
+  assert.equal(threadTime(at, now + 7 * 86400000), "1w");
   assert.equal(threadTime("bad-date"), "时间未知");
+
+  const reviewHtml = renderToStaticMarkup(
+    <SessionList projects={[project("p-review", "审阅中")].map(row => {
+      row.stages.story.status = "pending_review";
+      return row;
+    })} selectedId="p-review" onSelect={() => {}} onCreate={() => {}} />,
+  );
+  assert.match(reviewHtml, /aria-label="待你审阅"/);
+  assert.doesNotMatch(reviewHtml, /animate-spin/);
+
+  const dirHtml = renderToStaticMarkup(
+    <SessionList projects={[{
+      ...project("p-dir", "待选方向"),
+      directions: { current_version: 1, versions: [1], selection: null },
+    }]} selectedId="p-dir" onSelect={() => {}} onCreate={() => {}} />,
+  );
+  assert.match(dirHtml, /aria-label="待你选择方向"/);
+
+  const runHtml = renderToStaticMarkup(
+    <SessionList projects={[{
+      ...project("p-run", "跑着"),
+      running: { id: "r1", stage: "story", started_at: at, abort_requested: false },
+    }]} selectedId="p-run" onSelect={() => {}} onCreate={() => {}} />,
+  );
+  assert.match(runHtml, /animate-spin/);
+  assert.doesNotMatch(runHtml, /aria-label="待你审阅"|aria-label="待你选择方向"/);
+
+  const idleHtml = renderToStaticMarkup(
+    <SessionList projects={[project("p-idle", "空闲")]} selectedId="p-idle" onSelect={() => {}} onCreate={() => {}} />,
+  );
+  assert.doesNotMatch(idleHtml, /aria-label="待你审阅"|aria-label="待你选择方向"|animate-spin/);
 });

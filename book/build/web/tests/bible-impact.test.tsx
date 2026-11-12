@@ -40,12 +40,9 @@ test("设定影响标题与条目来自所选改稿，不被当前分镜来源�
 test("ArtifactPanel 兄弟组件 key 带种类前缀且互不冲突", () => {
   const src = readFileSync(join(here, "../src/features/artifacts/components/ArtifactPanel.tsx"), "utf8");
   const bibleKey = src.match(/<BibleImpactNotice\s+key=\{`([^`]+)`\}/);
-  const reviewKey = src.match(/<ReviewPanel\s+key=\{`([^`]+)`\}/);
   assert.ok(bibleKey, "BibleImpactNotice 应有稳定 key");
-  assert.ok(reviewKey, "ReviewPanel 应有稳定 key");
-  assert.notEqual(bibleKey[1], reviewKey[1]);
+  assert.doesNotMatch(src, /<ReviewPanel/);
   assert.match(bibleKey[1], /^bible-impact:\$\{stage\}:\$\{version\}$/);
-  assert.match(reviewKey[1], /^review:\$\{stage\}:\$\{version\}$/);
   assert.doesNotMatch(src, /key=\{`\$\{stage\}:\$\{version\}`\}/);
 });
 

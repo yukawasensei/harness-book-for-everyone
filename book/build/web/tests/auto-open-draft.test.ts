@@ -84,34 +84,13 @@ test("断线后快照补回交稿，选择最新版本；方向停靠及失败�
   }
 });
 
-test("composerPlaceholder：全部采用后换完成态占位，其余保持原样", () => {
-  assert.equal(
-    composerPlaceholder(null),
-    "描述你想拍的短片，例如题材、主角或一个画面…",
-  );
+test("composerPlaceholder：由修改上下文决定，工作流状态不改变普通消息占位", () => {
+  assert.equal(composerPlaceholder(null), "描述你的想法…");
+  assert.equal(composerPlaceholder(null, true), "说说修改意见…");
   const base = project();
-  assert.equal(
-    composerPlaceholder(base),
-    "描述你想拍的短片，例如题材、主角或一个画面…",
-  );
-  const pending = structuredClone(base);
-  pending.stages.story.status = "pending_review";
-  assert.equal(
-    composerPlaceholder(pending),
-    "直接输入修改意见，例如：把第二场的对话改得更紧凑…",
-  );
-  const running = structuredClone(base);
-  running.running = {
-    id: "run1", stage: "story", started_at: base.updated_at, abort_requested: false,
-  };
-  assert.equal(composerPlaceholder(running), "正在生成草稿，请稍候…");
-  const done = structuredClone(base);
-  for (const stage of STAGES) {
-    done.stages[stage].status = "adopted";
-    done.stages[stage].adopted_version = 1;
+  for (const status of ["pending_review", "stale", "adopted"] as const) {
+    for (const stage of STAGES) base.stages[stage].status = status;
+    assert.equal(composerPlaceholder(base), "描述你的想法…");
+    assert.equal(composerPlaceholder(base, true), "说说修改意见…");
   }
-  assert.equal(
-    composerPlaceholder(done),
-    "全部完成。可以导出分镜板，或写下想改的地方",
-  );
 });

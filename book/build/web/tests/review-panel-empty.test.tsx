@@ -93,11 +93,10 @@ test("有审阅意见时仍渲染；仅工具条重复的状态不足以显示",
   assert.match(withNote, /审阅意见/);
 });
 
-test("说明区不渲染时仍挂着审阅弹窗：工具条「要求修改」要能打开它", async () => {
-  // Radix 弹窗走 portal，服务端渲染拿不到，这里用源码约束防止回归（U3-01）。
+test("正文不挂审阅说明、诊断或最近运行，确认弹窗独立保留", async () => {
   const { readFileSync } = await import("node:fs");
-  const src = readFileSync(new URL("../src/features/artifacts/components/ReviewPanel.tsx", import.meta.url), "utf8");
-  const guard = src.slice(src.indexOf("if (!hasReviewPanelCopy("));
-  assert.match(guard.slice(0, guard.indexOf("}\n")+200), /return dialog;/);
-  assert.ok(src.indexOf("const dialog =") < src.indexOf("if (!hasReviewPanelCopy("));
+  const src = readFileSync(new URL("../src/features/artifacts/components/ArtifactPanel.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /<ReviewPanel|<ArtifactDiagnosis|<RunSummaryCard|guidance.footer/);
+  assert.match(src, /<ReviewDialog/);
+  assert.match(src, /<DecisionBar/);
 });

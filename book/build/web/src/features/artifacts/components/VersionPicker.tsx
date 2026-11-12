@@ -33,7 +33,7 @@ export function VersionPicker({
   compact?: boolean;
   extraActions?: React.ReactNode;
 }) {
-  const currentStatus = version !== null ? (state?.reviews?.[version]?.status ?? "pending") : "pending";
+  const currentStatus = version !== null ? (state?.reviews?.[version]?.status ?? (state?.adopted_version === version ? "adopted" : "pending")) : "pending";
   const basis = version !== null && project ? project.provenance?.[stage]?.[version]?.based_on : undefined;
   const basisText = version !== null
     ? basis
@@ -47,14 +47,14 @@ export function VersionPicker({
   const select = versions.length > 0 && version !== null ? (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="h-7.5 gap-1.5 text-xs font-medium" aria-label="选择产物版本">
+        <Button type="button" variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "h-7 gap-1 px-1 text-xs font-mono" : "h-7.5 gap-1.5 text-xs font-medium"} aria-label="选择产物版本">
           <span>{selectLabel}</span>
           <ChevronDown className="size-3.5 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-36">
         {versions.map(v => {
-          const vStatus = state?.reviews?.[v]?.status ?? "pending";
+          const vStatus = state?.reviews?.[v]?.status ?? (state?.adopted_version === v ? "adopted" : "pending");
           return (
             <DropdownMenuItem key={v} onClick={() => onVersionChange(v)} className="justify-between text-xs">
               <span className={v === version ? "font-semibold" : undefined}>v{v} · {reviewLabels[vStatus]}</span>
@@ -68,7 +68,10 @@ export function VersionPicker({
     <Button variant="outline" size="sm" disabled className="h-7.5 text-xs">暂无草稿</Button>
   );
 
-  if (compact) return select;
+  if (compact) return <div className="flex items-center gap-1 whitespace-nowrap text-xs">
+    {select}
+    {version !== null && <><span aria-hidden className="text-muted-foreground">·</span><span className="text-muted-foreground">{reviewLabels[currentStatus]}</span></>}
+  </div>;
 
   return (
     <div className="border-border/60 bg-card/60 space-y-2 border-b p-3">

@@ -248,14 +248,13 @@ test("TabsList 与 ClosableTabsTrigger 提供滑块、hover 轻扫与稳定关�
   assert.ok(html.includes("hover:opacity-100"));
 });
 
-test("WorkbenchTabBar 具备横向滚动边缘遮挡提示与自动滚入可见区", () => {
+test("WorkbenchTabBar 五阶段固定导航可横向滚动并自动滚入可见区", () => {
   const barCode = readFileSync(
     join(here, "../src/features/workbench/components/WorkbenchTabBar.tsx"),
     "utf8",
   );
   assert.ok(barCode.includes("scrollIntoView({ block: \"nearest\", inline: \"nearest\" })"));
-  assert.ok(barCode.includes("bg-gradient-to-r from-card to-transparent"));
-  assert.ok(barCode.includes("bg-gradient-to-l from-card to-transparent"));
-  assert.ok(barCode.includes("canScrollLeft"));
-  assert.ok(barCode.includes("canScrollRight"));
+  assert.ok(barCode.includes("overflow-x-auto"));
+  assert.ok(barCode.includes("defaultTabsState().tabs.map"));
+  assert.ok(!barCode.includes("ClosableTabsTrigger"));
 });

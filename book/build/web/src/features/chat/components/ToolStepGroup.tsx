@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, AlertTriangle, AlertCircle, Loader2, ChevronDown } from "lucide-react";
+import { AlertCircle, ChevronDown, Loader2 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { SELF_CORRECTION_TITLE, selfCorrectionDetail } from "@/features/artifacts";
 import { cn } from "@/lib/utils";
@@ -9,18 +9,26 @@ import { ToolStepRow } from "./ToolStepRow";
 export function ToolStepGroup({
   group,
   defaultOpen,
+  duration: durationProp,
   className,
 }: {
   group: ToolStepGroupModel;
   defaultOpen?: boolean;
+  /** 可选耗时，未传时优先读取 group.duration */
+  duration?: string;
   className?: string;
 }) {
   const isRunning = group.status === "running";
+  const isError = group.status === "error";
   const [open, setOpen] = useState(defaultOpen ?? isRunning);
+  const duration = durationProp ?? group.duration;
 
-  const [mainTitle, warningPart] = group.status === "warning" && group.title.includes(" · 其中")
-    ? group.title.split(" · 其中")
-    : [group.title, undefined];
+  // 折叠时文案：运行态显示当前步骤与进行中；真实失败显示错误文案；完成态（含已自动修正）显示一行中性灰「处理了 N 步」
+  const collapsedLabel = isRunning
+    ? group.title
+    : isError
+    ? group.title
+    : `处理了 ${group.steps.length} 步`;
 
   return (
     <div className={cn("w-full max-w-2xl py-0.5", className)}>
@@ -29,27 +37,29 @@ export function ToolStepGroup({
           <button
             type="button"
             className={cn(
-              "flex w-full items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-left transition-colors cursor-pointer select-none text-xs",
-              group.status === "warning"
-                ? "bg-warning-subtle/40 hover:bg-warning-subtle/60 text-foreground"
-                : group.status === "error"
-                ? "bg-destructive-subtle/40 hover:bg-destructive-subtle/60 text-foreground"
-                : "hover:bg-muted/35 text-muted-foreground hover:text-foreground",
+              "flex w-full items-center justify-between gap-2 px-3 py-1.5 rounded-md border text-left transition-colors cursor-pointer select-none text-xs",
+              isError
+                ? "border-destructive/30 bg-destructive-subtle/20 text-destructive-text hover:bg-destructive-subtle/30"
+                : "border-border/50 bg-muted/15 hover:bg-muted/30 text-muted-foreground hover:text-foreground",
             )}
+            aria-expanded={open}
           >
-            <div className="flex min-w-0 items-center gap-2">
-              {group.status === "running" && <Loader2 className="size-3.5 text-foreground animate-spin shrink-0" />}
-              {group.status === "success" && <CheckCircle2 className="size-3.5 text-muted-foreground/60 shrink-0" />}
-              {group.status === "warning" && <AlertTriangle className="size-3.5 text-warning-text shrink-0" />}
-              {group.status === "error" && <AlertCircle className="size-3.5 text-destructive-text shrink-0" />}
-              <span className="truncate text-xs font-medium">
-                {mainTitle}
-                {warningPart && <span className="text-warning-text font-normal"> · 其中{warningPart}</span>}
-              </span>
+            <div className="flex min-w-0 items-center gap-1.5">
+              {isRunning && <Loader2 className="size-3.5 text-foreground animate-spin shrink-0" />}
+              {isError && <AlertCircle className="size-3.5 text-destructive shrink-0" />}
+              <span className="truncate">{collapsedLabel}</span>
             </div>
-            <ChevronDown
-              className={cn("size-3.5 text-muted-foreground/60 shrink-0 transition-transform duration-moderate ease-fluid", open && "rotate-180")}
-            />
+            <div className="flex items-center gap-1.5 shrink-0">
+              {duration && (
+                <span className="text-2xs font-mono text-muted-foreground/70">{duration}</span>
+              )}
+              <ChevronDown
+                className={cn(
+                  "size-3.5 text-muted-foreground/60 transition-transform duration-moderate ease-fluid",
+                  open && "rotate-180",
+                )}
+              />
+            </div>
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent>
@@ -57,7 +67,6 @@ export function ToolStepGroup({
             {group.selfCorrection && (
               <div className="my-1.5 rounded border border-warning-subtle bg-warning-subtle/30 px-2.5 py-2 text-xs">
                 <div className="flex items-center gap-1.5 font-medium text-warning-text text-xs">
-                  <AlertTriangle className="size-3.5 shrink-0" />
                   <span>{SELF_CORRECTION_TITLE}</span>
                 </div>
                 <p className="mt-1 text-muted-foreground text-xs leading-relaxed">

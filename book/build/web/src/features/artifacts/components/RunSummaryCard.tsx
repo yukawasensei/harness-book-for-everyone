@@ -18,23 +18,30 @@ function formatRunUsageLine(durationMs: number, usage?: { totalTokens: number; c
 }
 
 export function RunSummaryCard({
-  project, stage, running, implemented, rows, defaultOpen,
+  project, stage, running, implemented = true, rows = [], defaultOpen, allowAdopted = false, className,
 }: {
   project: ProjectDetail | null;
-  stage: Stage;
-  running: RunInfo | null | undefined;
-  implemented: boolean;
-  rows: LiveRow[];
+  stage?: Stage;
+  running?: RunInfo | null | undefined;
+  implemented?: boolean;
+  rows?: LiveRow[];
   defaultOpen?: boolean;
+  allowAdopted?: boolean;
+  className?: string;
 }) {
-  const state = project?.stages[stage];
-  const summary = running || (implemented && state?.status !== "adopted" && project?.last_run?.stage === stage)
+  const activeStage = stage ?? running?.stage ?? project?.last_run?.stage;
+  const state = activeStage ? project?.stages[activeStage] : undefined;
+  const isAdopted = !allowAdopted && state?.status === "adopted";
+  const summary = running || (implemented && !isAdopted && (!stage || project?.last_run?.stage === stage))
     ? currentRunDisplay(running, project?.last_run) : null;
   const displayRun: RunInfo | RunResult | null | undefined = running ?? project?.last_run;
   const progress = scriptProgress(running, rows);
   if (!summary) return null;
   return (
-    <Collapsible defaultOpen={defaultOpen} className="min-w-0 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+    <Collapsible
+      defaultOpen={defaultOpen}
+      className={cn("min-w-0 border-t border-border/60 pt-3 text-xs text-muted-foreground", className)}
+    >
       <CollapsibleTrigger className="group flex w-full min-w-0 items-center gap-1 text-left hover:text-foreground cursor-pointer select-none">
         <ChevronDown className="size-3.5 shrink-0 transition-transform duration-moderate ease-fluid group-data-[state=open]:rotate-180" />
         <span className={cn("truncate font-medium", summary.failed && "text-destructive")}>

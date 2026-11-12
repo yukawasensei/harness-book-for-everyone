@@ -3,7 +3,6 @@ import type { SceneChanges, Stage } from "../../../../../src/contracts/index.js"
 import type { StageState } from "../../../../../src/workflow/index.js";
 import { Badge } from "@/components/ui/badge";
 import {
-  ADOPT_ACTION_HINT,
   DEMO_REVISION_NOTICE,
   reviewLabels,
   revisionDescription,
@@ -11,7 +10,6 @@ import {
 import { submitRequestChangesAndRevise } from "../lib/review-submit.js";
 import { useReviewFlow, type ReviewFlow } from "../hooks/use-review-flow";
 import { ReviewDialog } from "./ReviewDialog";
-import { ReviewActions } from "./ReviewActions";
 
 export { submitRequestChangesAndRevise };
 
@@ -41,6 +39,7 @@ export function hasReviewPanelCopy(input: {
   programAssembled?: boolean;
   demo?: boolean;
   reviewNote?: string | null;
+  reviewAt?: string | null;
   showActions?: boolean;
 }): boolean {
   if (input.version === null) return true;
@@ -48,7 +47,7 @@ export function hasReviewPanelCopy(input: {
   if (revisionDescription(input.revision, input.stage)) return true;
   if (input.programAssembled) return true;
   if (input.demo && input.version > 1) return true;
-  if (input.reviewNote?.trim()) return true;
+  if (input.reviewNote?.trim() || input.reviewAt) return true;
   return false;
 }
 
@@ -64,24 +63,16 @@ function ReviewPanelOwned(props: ReviewPanelProps) {
 
 function ReviewPanelView({
   stage, state, revision, version, busy, demo, error, programAssembled = false,
-  flow, showActions = true,
+  flow, showActions = false,
 }: ReviewPanelProps & { flow: ReviewFlow }) {
   const {
-    open, setOpen, note, setNote, exampleNote, editedDemoNotice,
-    review, status, current, reason, adoptReason, discardReason, changesReason, handleSubmit,
+    open, setOpen, review, status, reason, adoptReason, discardReason, handleSubmit,
   } = flow;
 
-  // 工具条的「要求修改」「采用」也通过这里的弹窗提交，所以即使说明区不渲染，弹窗也要挂着。
   const dialog = version === null ? null : (
-    <ReviewDialog
-      stage={stage}
-      open={open} version={version} adoptedVersion={state?.adopted_version}
-      note={note} onNoteChange={setNote} busy={busy} error={error} demo={demo}
-      exampleNote={exampleNote} editedDemoNotice={editedDemoNotice}
-      showDownstreamHint={current}
-      adoptReason={adoptReason} reason={changesReason} discardReason={discardReason}
-      onCancel={() => setOpen(null)} onSubmit={handleSubmit}
-    />
+    <ReviewDialog stage={stage} open={open} version={version} adoptedVersion={state?.adopted_version}
+      busy={busy} error={error} adoptReason={adoptReason} discardReason={discardReason}
+      onCancel={() => setOpen(null)} onSubmit={handleSubmit} />
   );
 
   if (!hasReviewPanelCopy({
@@ -91,6 +82,7 @@ function ReviewPanelView({
     programAssembled,
     demo,
     reviewNote: review?.note,
+    reviewAt: review?.at,
     showActions,
   })) {
     return dialog;
@@ -133,14 +125,6 @@ function ReviewPanelView({
           <span className="text-muted-foreground block text-xs">审阅意见</span>
           <p className="mt-0.5 text-foreground">{review.note}</p>
         </div>
-      )}
-
-      {showActions ? <ReviewActions flow={flow} className="flex flex-wrap gap-2 pt-1" /> : null}
-      {showActions ? <p className="text-muted-foreground text-xs">{ADOPT_ACTION_HINT}</p> : null}
-      {showActions && (changesReason || adoptReason) && (
-        <p className="text-muted-foreground text-xs">
-          {changesReason}{adoptReason && adoptReason !== changesReason ? ` · ${adoptReason}` : ""}
-        </p>
       )}
 
       {dialog}

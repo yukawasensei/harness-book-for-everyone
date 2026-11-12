@@ -3,6 +3,7 @@ import type { ReviewStatus } from "../../../../../src/workflow/index.js";
 import type { ProjectDetail } from "../../../../../src/server/protocol.js";
 import { api, endpoints } from "@/lib/api";
 import { DiagnosisPanel } from "./DiagnosisPanel";
+import type { DiagnosisSelectionPayload } from "./DiagnosisResult";
 
 /** ArtifactPanel 的诊断接线：启动诊断、按问题返工并开跑。 */
 export function ArtifactDiagnosis({
@@ -17,6 +18,7 @@ export function ArtifactDiagnosis({
   onAction,
   onExecuteRun,
   onRequestRun,
+  onSelectDiagnosisIssues,
 }: {
   id: string;
   path: string;
@@ -29,6 +31,7 @@ export function ArtifactDiagnosis({
   onAction: (operation: () => Promise<void>) => Promise<boolean>;
   onExecuteRun: (reviseFrom?: number, staging?: "resume" | "restart", confirmed?: boolean) => Promise<boolean>;
   onRequestRun: (reviseFrom?: number) => void;
+  onSelectDiagnosisIssues?: (payload: DiagnosisSelectionPayload) => void;
 }) {
   return (
     <DiagnosisPanel
@@ -54,6 +57,7 @@ export function ArtifactDiagnosis({
         }
         void onExecuteRun(version, undefined, true);
       }}
+      onSelectDiagnosisIssues={onSelectDiagnosisIssues}
     />
   );
 }

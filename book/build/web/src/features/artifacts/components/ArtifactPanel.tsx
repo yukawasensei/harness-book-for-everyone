@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import type { ProjectDetail, ServerConfig } from "../../../../../src/server/protocol.js";
 import { Alert } from "@/components/ui/alert";
@@ -10,12 +10,11 @@ import { CompareView } from "./CompareView";
 import { SourceView } from "./SourceView";
 import { useScrollToAnchor } from "../hooks/use-scroll-to-anchor";
 import { useReviewFlow } from "../hooks/use-review-flow";
-import { ReviewPanel } from "./ReviewPanel";
-import { ArtifactDiagnosis } from "./ArtifactDiagnosis";
+import { ReviewDialog } from "./ReviewDialog";
+import { DecisionBar } from "./DecisionBar";
 import { RatingDialog } from "./RatingDialog";
 import { ArtifactStaleNotice } from "./ArtifactStaleNotice";
 import { BibleImpactNotice, ReworkDialog, type ReworkOperation } from "./ReworkPanel";
-import { RunSummaryCard } from "./RunSummaryCard";
 import { ExpandedPreview } from "./ExpandedPreview";
 import { useArtifactPreview } from "../hooks/use-artifact-preview";
 import { artifactGuidance, readerMessage, stageNames, type LiveRow } from "../lib/presentation.js";
@@ -24,8 +23,8 @@ import { boardBasedOnLatest } from "./board/BoardStaleBanner";
 
 export function ArtifactPanel({
   id, project, config, stage, version, onVersionChange,
-  rows, runningBusy, submitting, error, demo, onAction, onExecuteRun, anchor = null,
-  initialView = null, viewEpoch,
+  runningBusy, submitting, error, demo, onAction, onExecuteRun, anchor = null,
+  initialView = null, viewEpoch, onViewChange, onOpenRunChecks,
 }: {
   id: string;
   project: ProjectDetail | null;
@@ -43,10 +42,16 @@ export function ArtifactPanel({
   anchor?: string | null;
   initialView?: ArtifactViewMode | null;
   viewEpoch?: number;
+  onViewChange?: (view: ArtifactViewMode) => void;
+  onOpenRunChecks?: () => void;
 }) {
   const preview = useArtifactPreview(id, project, stage, version);
   const [ratingOpen, setRatingOpen] = useState(false);
   const [view, setView] = useState<ArtifactViewMode>("preview");
+  const changeView = useCallback((next: ArtifactViewMode) => {
+    setView(next);
+    onViewChange?.(next);
+  }, [onViewChange]);
   const state = project?.stages[stage];
   const implemented = config.runnable_stages.includes(stage);
   const rawReason = project?.run_blocked_reasons[stage];
@@ -64,14 +69,6 @@ export function ArtifactPanel({
         ...(note === undefined ? {} : { note }),
       });
     }),
-    onRevise: () => {
-      if (version === null) return;
-      if (project?.staging?.[stage]) {
-        requestRun(version);
-        return;
-      }
-      void onExecuteRun(version, undefined, true);
-    },
   });
   function openConfirm(operation: ReworkOperation, reviseFrom?: number) {
     preview.setConfirm({ operation, reviseFrom });
@@ -104,14 +101,14 @@ export function ArtifactPanel({
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" aria-label={`${stageNames[stage]}产物`}>
       <ArtifactTabHeader
         project={project} stage={stage} versions={preview.versions} version={version} state={state}
-        anchor={anchor} view={visibleView} onViewChange={setView} initialView={initialView} viewEpoch={viewEpoch}
+        anchor={anchor} view={visibleView} onViewChange={changeView} initialView={initialView} viewEpoch={viewEpoch}
         onVersionChange={onVersionChange}
         canCompare={canCompare}
         canExpand={Boolean(preview.visiblePreview) && visibleView === "preview"}
         onExpand={() => preview.setExpanded(true)}
         flow={reviewFlow}
         more={{
-          busy, isStale, runReason: blockedReason, reassembleReason, hasRating: Boolean(currentRating),
+          onOpenRunChecks, busy, isStale, runReason: blockedReason, reassembleReason, hasRating: Boolean(currentRating),
           onOpenRating: () => setRatingOpen(true), onRun: () => requestRun(),
           onConfirmValid: () => openConfirm("confirm-valid"), onReassemble: () => openConfirm("reassemble"),
           onExport: () => { if (version !== null) void onAction(() => downloadBoard(id, version)); },
@@ -119,12 +116,14 @@ export function ArtifactPanel({
       />
 
       <div className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-3">
-        <ArtifactStaleNotice isStale={isStale && stage !== "board"} />
+        {error && <p className="text-destructive text-xs" role="alert">{error}</p>}
+        {isStale && basedOnLatest
+          ? <Alert variant="info">已带入最新设定集外观，审阅后采用即可。</Alert>
+          : <ArtifactStaleNotice isStale={isStale} />}
         {!implemented && <Alert variant="warning">{stageNames[stage]}暂未开放运行。</Alert>}
         {project?.staging?.[stage] && (
           <Alert variant="warning">
-            存在未汇总暂存：{project.staging[stage]!.count} 场。运行时可选择继续或重新开始。
-            {project.staging[stage]!.revise_from !== null ? ` 请从 v${project.staging[stage]!.revise_from} 的按意见修改入口继续。` : ""}
+            暂存：{project.staging[stage]!.count} 场
           </Alert>
         )}
         {project && <BibleImpactNotice key={`bible-impact:${stage}:${version}`} project={project} stage={stage} version={version} />}
@@ -144,30 +143,19 @@ export function ArtifactPanel({
           ) : (
             <ArtifactPreview
               stage={stage} value={preview.visiblePreview.value} bible={preview.bible} script={preview.script}
-              revision={revision} projectId={id} version={version} isStale={isStale} basedOnLatest={basedOnLatest}
-              onReassemble={() => openConfirm("reassemble")}
-              reassembleDisabled={busy || Boolean(reassembleReason)}
-              reassembleReason={busy ? "项目正在运行或提交操作，请稍候。" : reassembleReason}
+              onCompare={canCompare ? () => changeView("compare") : undefined}
+              revision={revision} projectId={id} version={version}
               onExport={version !== null ? () => { void onAction(() => downloadBoard(id, version)); } : undefined}
             />
           )}
         </div>
-
-        <ReviewPanel
-          key={`review:${stage}:${version}`} stage={stage} state={state} version={version}
-          loaded={loaded} revision={revision} implemented={implemented}
-          programAssembled={version !== null && project?.provenance?.[stage]?.[version]?.generated_by === "reassemble"}
-          busy={busy} runReason={blockedReason} error={error} demo={demo}
-          flow={reviewFlow} showActions={false} onReview={async () => false} onRevise={() => {}}
-        />
-        <ArtifactDiagnosis
-          key={`diagnosis:${stage}:${version}`} id={id} path={preview.path} project={project}
-          stage={stage} version={version} reviewStatus={reviewFlow.status} busy={busy}
-          runReason={blockedReason} onAction={onAction} onExecuteRun={onExecuteRun} onRequestRun={requestRun}
-        />
-        <RunSummaryCard project={project} stage={stage} running={project?.running} implemented={implemented} rows={rows} />
-        <p className="text-muted-foreground text-xs leading-relaxed">{guidance.footer}</p>
       </div>
+      {version !== null && <DecisionBar flow={reviewFlow} running={runningBusy} />}
+      {version !== null && <ReviewDialog
+        stage={stage} open={reviewFlow.open} version={version} adoptedVersion={state?.adopted_version}
+        busy={busy || reviewFlow.submitting} error={error} adoptReason={reviewFlow.adoptReason} discardReason={reviewFlow.discardReason}
+        onCancel={() => reviewFlow.setOpen(null)} onSubmit={reviewFlow.handleSubmit}
+      />}
       {preview.confirm && (
         <ReworkDialog
           key={`${stage}:${preview.confirm.operation}`} operation={preview.confirm.operation}

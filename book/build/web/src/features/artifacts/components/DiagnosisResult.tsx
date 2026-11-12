@@ -2,11 +2,9 @@ import { useState } from "react";
 import type { Diagnosis } from "../../../../../src/contracts/diagnosis.js";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import {
   DIAGNOSIS_EMPTY_ISSUES,
   DIAGNOSIS_REFERENCE_NOTICE,
-  DIAGNOSIS_REWORK_LABEL,
   SEVERITY_LABELS,
   type DiagnosisSeverity,
   dimensionLabel,
@@ -14,42 +12,42 @@ import {
   sortIssuesBySeverity,
 } from "../lib/diagnosis-display.js";
 
+export type DiagnosisSelectionPayload = {
+  diagnosis_id: string;
+  issue_ids: string[];
+  count: number;
+  issue_count?: number;
+};
+
+export type DiagnosisResultProps = {
+  diagnosis: Diagnosis;
+  diagnosisId?: string;
+  busy?: boolean;
+  reworkDisabledReason?: string | null;
+  onSelectIssues?: (issueIds: string[]) => void;
+  onSelectDiagnosisIssues?: (payload: DiagnosisSelectionPayload) => void;
+  defaultSelected?: string[];
+  /** @deprecated U03: 已删除界面返工按钮 */
+  onRework?: (issueIds: string[], note: string) => Promise<boolean>;
+};
+
 export function DiagnosisResult({
   diagnosis,
-  busy,
-  reworkDisabledReason,
-  onRework,
-}: {
-  diagnosis: Diagnosis;
-  busy: boolean;
-  reworkDisabledReason: string | null;
-  onRework: (issueIds: string[], note: string) => Promise<boolean>;
-}) {
+  diagnosisId,
+  busy = false,
+  reworkDisabledReason = null,
+  onSelectIssues,
+  onSelectDiagnosisIssues,
+  defaultSelected = [],
+}: DiagnosisResultProps) {
   const issues = sortIssuesBySeverity(diagnosis.issues);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [note, setNote] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [selected, setSelected] = useState<string[]>(defaultSelected);
 
   function toggle(id: string) {
     setSelected(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
   }
 
-  async function handleRework() {
-    if (!selected.length || busy || submitting || reworkDisabledReason) return;
-    setSubmitting(true);
-    try {
-      const ok = await onRework(selected, note);
-      if (ok) {
-        setSelected([]);
-        setNote("");
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  const actionBusy = busy || submitting;
-  const reworkBlocked = Boolean(reworkDisabledReason) || actionBusy || selected.length === 0;
+  const actionBusy = busy;
 
   return (
     <section className="space-y-2 text-xs" aria-label="诊断结果">
@@ -103,32 +101,33 @@ export function DiagnosisResult({
         </ul>
       )}
 
-      {issues.length > 0 ? (
-        <div className="space-y-2 pt-1">
-          <Textarea
-            value={note}
-            onChange={e => setNote(e.target.value)}
-            maxLength={8000}
-            rows={2}
-            disabled={actionBusy}
-            placeholder="可再补一句意见（可选）"
-            className="resize-none text-xs"
-            aria-label="诊断返工补充意见"
-          />
+      {issues.length > 0 && selected.length > 0 ? (
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <span className="text-muted-foreground">已选 {selected.length} 个问题</span>
           <Button
             type="button"
             size="sm"
-            className="h-7.5 text-ui font-medium"
-            disabled={reworkBlocked}
-            title={reworkDisabledReason ?? (selected.length ? DIAGNOSIS_REWORK_LABEL : "请先勾选问题")}
-            onClick={() => { void handleRework(); }}
+            variant="secondary"
+            className="h-7.5 text-ui font-medium cursor-pointer"
+            disabled={actionBusy}
+            onClick={() => {
+              const payload: DiagnosisSelectionPayload = {
+                diagnosis_id: diagnosisId ?? "",
+                issue_ids: selected,
+                count: selected.length,
+                issue_count: selected.length,
+              };
+              onSelectDiagnosisIssues?.(payload);
+              onSelectIssues?.(selected);
+            }}
           >
-            {DIAGNOSIS_REWORK_LABEL}
+            带入输入框
           </Button>
-          {reworkDisabledReason ? (
-            <p className="text-muted-foreground">{reworkDisabledReason}</p>
-          ) : null}
         </div>
+      ) : null}
+
+      {reworkDisabledReason ? (
+        <p className="text-muted-foreground">{reworkDisabledReason}</p>
       ) : null}
     </section>
   );

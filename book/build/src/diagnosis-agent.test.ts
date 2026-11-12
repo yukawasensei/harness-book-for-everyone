@@ -5,8 +5,41 @@ import { runStage } from "./agent/run.js";
 import { fakeStream, type Turn } from "./testing/fake-model.js";
 import { fixture, packageRoot, sample } from "./testing/fixtures.js";
 import { DEMO_BRIEF } from "./server/demo-brief.js";
+import { createDemoSession } from "./server/demo.js";
 
 const issue = { issue_id: "I01", dimension: "structure", location: "S02", quote: "不存在的原文", problem: "选择不明确", cause: "只被动等待", fix: "先征求意愿再等待", severity: "major" };
+test("离线故事 v1/v2 诊断含可定位原文的问题，真实校验通过且不改稿件或审阅", async () => {
+  const f = fixture();
+  try {
+    for (const version of [1, 2]) {
+      const options = { root: packageRoot, store: f.store, projectId: f.project.id, stage: "story" as const };
+      const draft = await createDemoSession({ ...options, ...(version === 2 ? { reviseFrom: 1 } : {}) });
+      try {
+        assert.equal((await runStage(draft, f.store, f.project.id, "story")).stop_reason, "draft_written");
+      } finally { draft.dispose(); }
+      const before = f.store.load(f.project.id);
+      const target = f.store.readVersion(f.project.id, "story", version);
+      if (version === 2) assert.match(target.logline, /老站长/);
+      const session = await createDemoSession({ ...options, diagnosisVersion: version });
+      try {
+        const result = await runStage(session, f.store, f.project.id, "story");
+        assert.equal(result.stop_reason, "diagnosis_submitted", result.errors.join("\n"));
+        assert.equal(result.rejected_calls, 0);
+        assert.deepEqual(result.errors, []);
+        const saved = f.store.readDiagnoses(f.project.id, "story", version).latest!;
+        assert.deepEqual(saved.read_scope, [{ stage: "story", version }]);
+        const issues = saved.diagnosis!.issues;
+        assert.ok(issues.length >= 1 && issues.length <= 2);
+        for (const item of issues) {
+          const match = /^beats\[(\d+)\]$/.exec(item.location);
+          assert.ok(match, item.location);
+          assert.ok(target.beats[Number(match[1])].includes(item.quote));
+        }
+        assert.deepEqual(f.store.load(f.project.id), before);
+      } finally { session.dispose(); }
+    }
+  } finally { f.cleanup(); }
+});
 async function setup(turns: Turn[]) {
   const f = fixture();
   f.store.saveBrief(f.project.id, DEMO_BRIEF);

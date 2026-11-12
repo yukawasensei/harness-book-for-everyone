@@ -86,7 +86,7 @@ test("DirectionsCard: 已选后收成一行，可回看", () => {
     />,
   );
 
-  assert.ok(html.includes("已选方向：D2 留给风的一格"));
+  assert.ok(html.includes("方向 D2《留给风的一格》"));
   assert.match(html, /aria-expanded="false"/);
   assert.ok(!html.includes("按此方向写故事"));
   assert.ok(!html.includes("跳过，直接写故事"));
@@ -172,7 +172,7 @@ test("ChatPane: 时间线正确展示 DirectionsCard 且折叠后续确认笔记
     />,
   );
 
-  assert.ok(html.includes("已选方向：D2"));
+  assert.ok(html.includes("方向 D2"));
   assert.ok(!html.includes("已选择故事方向 D2。"));
 });
 

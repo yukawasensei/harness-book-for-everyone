@@ -3,7 +3,7 @@ import type { RunRecordResponse, RunRecordSummary } from "@server/protocol";
 import { Alert } from "@/components/ui/alert";
 import { RunRecordView } from "@/features/runs";
 import { buildRunTree, RUNS_FOLDER_ID } from "../lib/run-tree";
-import { closeTabInState, defaultTabsState, openRunRecordInState } from "../lib/tabs";
+import { defaultTabsState, openArtifactInState, openBriefInState, openRunRecordInState } from "../lib/tabs";
 import { TreeView } from "./TreeView";
 import { WorkbenchTabBar } from "./WorkbenchTabBar";
 
@@ -32,12 +32,13 @@ export function RunRecordsPreview() {
   const [state, setState] = useState(defaultTabsState);
   const [expanded, setExpanded] = useState(new Set<string>());
   const nodes = [buildRunTree({ records: [summary], truncated: true }, "", Date.parse(summary.started_at) + 120000)];
-  const active = state.tabs.find(tab => tab.id === state.activeId);
   return (
     <div className="border-border overflow-hidden rounded-md border">
       <WorkbenchTabBar tabs={state.tabs} activeId={state.activeId}
-        onFocus={activeId => setState(current => ({ ...current, activeId }))}
-        onClose={id => setState(current => closeTabInState(current, id))} />
+        onFocus={activeId => setState(current => {
+          const tab = current.tabs.find(tab => tab.id === activeId);
+          return tab?.kind === "artifact" ? openArtifactInState(current, { stage: tab.stage }) : openBriefInState(current);
+        })} />
       <div className="grid h-96 min-w-0 grid-cols-1 md:grid-cols-2">
         <div className="flex min-h-0 flex-col border-b border-border md:border-r md:border-b-0">
           {expanded.has(RUNS_FOLDER_ID) && <Alert variant="warning">清单已截断，只显示部分运行记录。</Alert>}
@@ -46,7 +47,10 @@ export function RunRecordsPreview() {
             onOpenRun={recordId => setState(current => openRunRecordInState(current, recordId))} />
         </div>
         <div className="min-h-0 min-w-0">
-          {active?.kind === "run-record" ? <RunRecordView record={example} summary={summary} />
+          {state.recordId ? <div className="h-full overflow-y-auto">
+            <button type="button" className="p-3 text-xs text-muted-foreground" onClick={() => setState(current => ({ tabs: current.tabs, activeId: current.activeId }))}>返回阶段</button>
+            <RunRecordView record={example} summary={summary} />
+          </div>
             : <div className="p-3"><Alert>展开「运行记录」，点击记录查看只读时间线。</Alert></div>}
         </div>
       </div>

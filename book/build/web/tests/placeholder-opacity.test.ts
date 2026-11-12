@@ -33,3 +33,11 @@ test("Composer 占位与方向卡箭头不用额外透明度压暗 muted-foregro
     "方向卡箭头不得再叠透明度",
   );
 });
+
+
+test("Composer 上下文和普通消息使用简短占位", () => {
+  const composer = readFileSync(join(here, "../src/features/chat/components/Composer.tsx"), "utf8");
+  assert.ok(composer.includes("说说修改意见…"));
+  assert.ok(composer.includes("描述你的想法…"));
+  assert.ok(!composer.includes("Enter 发送"));
+});

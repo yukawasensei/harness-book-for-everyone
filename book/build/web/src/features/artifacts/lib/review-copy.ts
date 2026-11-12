@@ -25,9 +25,12 @@ export const adoptActionLabels: Record<Stage, string> = {
 /** 本工序已有采用版本、改用另一版时的主按钮文案。 */
 export const SWITCH_ADOPT_LABEL = "改用这一版";
 
-/** 首次采用用「采用并开始…」；已有采用版本时统一「改用这一版」。 */
-export function primaryAdoptLabel(stage: Stage, hasAdoptedVersion: boolean): string {
-  return hasAdoptedVersion ? SWITCH_ADOPT_LABEL : adoptActionLabels[stage];
+/** 决定栏带版本与下一阶段；旧调用未传版本时保留其原文案。 */
+export function primaryAdoptLabel(stage: Stage, hasAdoptedVersion: boolean, version?: number | null): string {
+  if (hasAdoptedVersion) return SWITCH_ADOPT_LABEL;
+  if (version == null) return adoptActionLabels[stage];
+  const next: Record<Stage, string | null> = { story: "剧本", script: "设定", bible: "分镜", board: null };
+  return `采用 v${version}${next[stage] ? `，开始写${next[stage]}` : ""}`;
 }
 
 /** 切换采用确认说明。分镜板已无下游，其余三道保留待更新提示。 */

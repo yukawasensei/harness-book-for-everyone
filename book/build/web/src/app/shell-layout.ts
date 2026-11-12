@@ -1,9 +1,15 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-/** 工作台在窄宽展开文件树时，可请求外壳先收起项目栏腾出空间。 */
+/** 工作台在窄宽展开文件树时，可请求外壳先收起项目栏腾出空间；栏头图标经此恢复。 */
 export type ShellLayoutApi = {
   sessionsCollapsed: boolean;
+  workbenchCollapsed: boolean;
   collapseSessions: () => void;
+  expandSessions: () => void;
+  toggleSessions: () => void;
+  collapseWorkbench: () => void;
+  expandWorkbench: () => void;
+  toggleWorkbench: () => void;
 };
 
 export const ShellLayoutContext = createContext<ShellLayoutApi | null>(null);

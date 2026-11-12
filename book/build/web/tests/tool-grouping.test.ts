@@ -163,6 +163,39 @@ test("groupTranscriptItems：自我修正段与前后工具合并入同一组，
   }
 });
 
+test("groupTranscriptItems：submit_diagnosis 被拒后同次成功识别为已纠正，组状态非 error", () => {
+  const segments = groupTranscriptItems("run-diag", [
+    { type: "tool", name: "read_version", label: "读取被评版本", args_summary: "{}", ok: true },
+    {
+      type: "tool",
+      name: "submit_diagnosis",
+      label: "提交诊断（仅参考）",
+      args_summary: "{}",
+      ok: false,
+      error: "I01 原文不符：quote 必须是 S02 位置文本的原文子串（仅规范化空白）",
+    },
+    { type: "text", text: "刚才引用未通过原文校验，现在使用第二场实际原文重新提交。" },
+    { type: "tool", name: "submit_diagnosis", label: "提交诊断（仅参考）", args_summary: "{}", ok: true },
+  ]);
+
+  assert.equal(segments.length, 1);
+  assert.equal(segments[0].kind, "tool_group");
+  if (segments[0].kind === "tool_group") {
+    const { group } = segments[0];
+    assert.equal(group.status, "warning");
+    assert.notEqual(group.status, "error");
+    assert.equal(group.rejectedCount, 1);
+    assert.equal(group.steps.length, 3);
+    assert.match(group.title, /其中 1 步被拒绝，已自动修正/);
+    assert.ok(group.selfCorrection);
+    assert.match(group.selfCorrection.reason, /原文不符/);
+    assert.equal(group.steps[1].status, "error");
+    assert.equal(group.steps[1].error, "I01 原文不符：quote 必须是 S02 位置文本的原文子串（仅规范化空白）");
+    assert.equal(group.steps[2].status, "success");
+    assert.equal(group.steps[2].isSelfCorrectionRetry, true);
+  }
+});
+
 test("groupLiveRows：实时流式状态聚合运行中步骤组", () => {
   const rows: TimelineRow[] = [
     { kind: "text", id: "t1", text: "好的，开始执行" },
@@ -181,4 +214,71 @@ test("groupLiveRows：实时流式状态聚合运行中步骤组", () => {
     assert.equal(group.steps[0].shortSummary, "故事");
     assert.equal(group.steps[1].shortSummary, "S01");
   }
+});
+
+test("ToolStepGroup：折叠时一行中性灰字，自动修正不用警告色，真实失败才用 destructive", async () => {
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { createElement } = await import("react");
+  const { ToolStepGroup } = await import("../src/features/chat/components/ToolStepGroup.js");
+
+  const correctedGroup = {
+    id: "g1",
+    title: "已完成 3 步 · 提交单场剧本 ×2、汇总草稿 · 其中 1 步被拒绝，已自动修正",
+    status: "warning" as const,
+    rejectedCount: 1,
+    steps: [
+      { id: "1", name: "write_scene", displayName: "提交单场剧本", status: "error" as const },
+      { id: "2", name: "write_scene", displayName: "提交单场剧本", status: "success" as const },
+      { id: "3", name: "finalize_draft", displayName: "汇总草稿", status: "success" as const },
+    ],
+  };
+  const html = renderToStaticMarkup(createElement(ToolStepGroup, { group: correctedGroup, duration: "1.4s" }));
+  assert.ok(html.includes("处理了 3 步"));
+  assert.ok(html.includes("1.4s"));
+  assert.ok(!html.includes("bg-warning-subtle"));
+  assert.ok(!html.includes("text-warning-text"));
+  assert.ok(!html.includes("destructive"));
+
+  const diagnosisCorrected = {
+    id: "g-diag",
+    title: "已完成 3 步 · 读取被评版本、提交诊断（仅参考） ×2 · 其中 1 步被拒绝，已自动修正",
+    status: "warning" as const,
+    rejectedCount: 1,
+    selfCorrection: { reason: "I01 原文不符", attempts: 2 },
+    steps: [
+      { id: "d1", name: "read_version", displayName: "读取被评版本", status: "success" as const },
+      {
+        id: "d2",
+        name: "submit_diagnosis",
+        displayName: "提交诊断（仅参考）",
+        status: "error" as const,
+        error: "I01 原文不符：quote 必须是 S02 位置文本的原文子串（仅规范化空白）",
+      },
+      {
+        id: "d3",
+        name: "submit_diagnosis",
+        displayName: "提交诊断（仅参考）",
+        status: "success" as const,
+        isSelfCorrectionRetry: true,
+      },
+    ],
+  };
+  const diagHtml = renderToStaticMarkup(createElement(ToolStepGroup, { group: diagnosisCorrected, defaultOpen: true }));
+  assert.ok(diagHtml.includes("处理了 3 步") || diagHtml.includes("text-muted-foreground"));
+  assert.ok(!diagHtml.includes("border-destructive"));
+  assert.ok(!diagHtml.includes("text-destructive"));
+  assert.ok(diagHtml.includes("原文不符"));
+
+  const errorGroup = {
+    id: "g2",
+    title: "执行出错 · 共 2 步",
+    status: "error" as const,
+    rejectedCount: 1,
+    steps: [
+      { id: "1", name: "write_scene", displayName: "提交单场剧本", status: "error" as const },
+      { id: "2", name: "finalize_draft", displayName: "汇总草稿", status: "error" as const },
+    ],
+  };
+  const errorHtml = renderToStaticMarkup(createElement(ToolStepGroup, { group: errorGroup }));
+  assert.ok(errorHtml.includes("destructive"));
 });
