@@ -11,7 +11,7 @@ export function BriefSourceBadge({ source }: { source: BriefSource | undefined }
   if (!source) return null;
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
-      <Badge variant={sourceBadgeVariant(source)} className="text-2xs px-1.5 py-0">
+      <Badge variant={sourceBadgeVariant(source)} className="text-xs px-1.5 py-0">
         {SOURCE_LABELS[source]}
       </Badge>
       {!entersGeneration(source) && (

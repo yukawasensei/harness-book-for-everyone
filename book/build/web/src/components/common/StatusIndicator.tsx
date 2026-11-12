@@ -51,11 +51,11 @@ const DOT_CLASS: Record<Tone, string> = {
 };
 
 const TEXT_CLASS: Record<Tone, string> = {
-  success: "text-success",
-  warning: "text-warning",
+  success: "text-success-text",
+  warning: "text-warning-text",
   primary: "text-primary",
   muted: "text-muted-foreground",
-  destructive: "text-destructive",
+  destructive: "text-destructive-text",
 };
 
 export function statusLabel(value: StatusIndicatorValue): string {
@@ -91,7 +91,7 @@ export function StatusIndicator({
       {visible || auto ? (
         <>
           <span className={cn(
-            "text-2xs leading-none",
+            "text-xs leading-none",
             TEXT_CLASS[tone],
             auto && "hidden @[12rem]:inline",
           )}>{label}</span>

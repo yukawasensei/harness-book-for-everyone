@@ -55,7 +55,7 @@ export function InteractionMotionDemos() {
 
         <div className="max-w-md rounded-lg border border-border/80 bg-card p-3">
           <TechnicalDetails label="查看模型调用技术详情">
-            <pre className="font-mono text-2xs whitespace-pre-wrap">
+            <pre className="font-mono text-xs whitespace-pre-wrap">
               {JSON.stringify({ model: "pi/qwen-2.5-coder", duration_ms: 1420, stop_reason: "end_turn" }, null, 2)}
             </pre>
           </TechnicalDetails>

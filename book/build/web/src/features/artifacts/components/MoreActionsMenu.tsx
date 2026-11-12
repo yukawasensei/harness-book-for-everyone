@@ -69,7 +69,7 @@ export function MoreActionsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" size="sm" variant="outline" className="h-8 gap-1 px-2.5 text-xs" aria-label="更多操作">
+        <Button type="button" size="sm" variant="outline" className="h-7.5 gap-1 px-2.5 text-xs" aria-label="更多操作">
           <MoreHorizontal className="size-3.5" />
           <span>更多</span>
         </Button>
@@ -117,7 +117,7 @@ export function MoreActionsMenu({
         {isStale && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-xs text-warning">待更新处理</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-xs text-warning-text">待更新处理</DropdownMenuLabel>
             <DropdownMenuItem disabled={runDisabled} onClick={onRun} title={busyReason ?? runReason ?? "使用当前上游重新创作，生成新版本"} className="gap-2 text-xs">
               <RefreshCw className="size-3.5 shrink-0" />
               <span>返工运行</span>

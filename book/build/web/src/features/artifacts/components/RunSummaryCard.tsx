@@ -18,13 +18,14 @@ function formatRunUsageLine(durationMs: number, usage?: { totalTokens: number; c
 }
 
 export function RunSummaryCard({
-  project, stage, running, implemented, rows,
+  project, stage, running, implemented, rows, defaultOpen,
 }: {
   project: ProjectDetail | null;
   stage: Stage;
   running: RunInfo | null | undefined;
   implemented: boolean;
   rows: LiveRow[];
+  defaultOpen?: boolean;
 }) {
   const state = project?.stages[stage];
   const summary = running || (implemented && state?.status !== "adopted" && project?.last_run?.stage === stage)
@@ -33,10 +34,10 @@ export function RunSummaryCard({
   const progress = scriptProgress(running, rows);
   if (!summary) return null;
   return (
-    <Collapsible className="min-w-0 text-xs text-muted-foreground">
-      <CollapsibleTrigger className="group flex w-full min-w-0 items-center gap-1 text-left hover:text-foreground">
+    <Collapsible defaultOpen={defaultOpen} className="min-w-0 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+      <CollapsibleTrigger className="group flex w-full min-w-0 items-center gap-1 text-left hover:text-foreground cursor-pointer select-none">
         <ChevronDown className="size-3.5 shrink-0 transition-transform duration-moderate ease-fluid group-data-[state=open]:rotate-180" />
-        <span className={cn("truncate", summary.failed && "text-destructive")}>
+        <span className={cn("truncate font-medium", summary.failed && "text-destructive")}>
           {running ? "当前运行" : "最近运行"}：{stageNames[summary.stage]} · {summary.text}{progress ? ` · ${progress}` : ""}
         </span>
       </CollapsibleTrigger>

@@ -76,7 +76,7 @@ export function Composer({
   const disabled = !!running || !!sending || submitting;
 
   return (
-    <div className={cn("border-border/80 bg-background/95 border-t p-3 sm:p-4 backdrop-blur-xs space-y-2", className)}>
+    <div className={cn("border-border/80 bg-background/95 border-t p-3 sm:p-3.5 backdrop-blur-xs space-y-2", className)}>
       {errorMessage && (
         <div
           role="alert"
@@ -89,7 +89,7 @@ export function Composer({
 
       <form onSubmit={e => void handleSubmit(e)}>
         {/* 聚焦只加强外框（通过 focus-within 样式控制），内嵌无边框文本框 */}
-        <div className="rounded-xl border border-border bg-card focus-within:border-ring/70 focus-within:ring-1 focus-within:ring-ring/30 p-2.5 transition-colors duration-fast ease-fluid shadow-xs">
+        <div className="rounded-xl border border-border bg-card focus-within:border-ring/70 focus-within:ring-1 focus-within:ring-ring/30 p-2.5 transition-colors duration-fast ease-fluid">
           <Textarea
             ref={textareaRef}
             value={value}
@@ -117,7 +117,7 @@ export function Composer({
                   onClick={onAbort}
                   disabled={sending}
                   aria-label="在输入区中断运行"
-                  className="h-7.5 text-xs border-destructive/40 text-destructive hover:bg-destructive/10"
+                  className="h-7.5 text-ui border-destructive/40 text-destructive hover:bg-destructive/10"
                 >
                   <Square className="size-3 fill-current" /> 中断
                 </Button>
@@ -127,7 +127,7 @@ export function Composer({
                 size="sm"
                 loading={sending || submitting}
                 disabled={disabled || !value.trim()}
-                className="h-7.5 px-3 text-xs font-medium rounded-lg"
+                className="h-7.5 px-3 text-ui font-medium rounded-lg"
               >
                 <ArrowUp className="size-3.5" />
                 <span>发送</span>

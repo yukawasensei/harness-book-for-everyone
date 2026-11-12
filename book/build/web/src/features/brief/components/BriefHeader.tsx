@@ -42,10 +42,10 @@ export function BriefHeader({
       <div className="flex shrink-0 items-center gap-1.5">
         {editing ? (
           <>
-            <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={onCancel} disabled={saving}>
+            <Button type="button" size="sm" variant="ghost" className="h-7.5 text-ui font-medium" onClick={onCancel} disabled={saving}>
               取消
             </Button>
-            <Button type="button" size="sm" className="h-7 text-xs" onClick={onSave} loading={saving}>
+            <Button type="button" size="sm" className="h-7.5 text-ui font-medium" onClick={onSave} loading={saving}>
               保存
             </Button>
           </>
@@ -56,7 +56,7 @@ export function BriefHeader({
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-7 text-xs"
+                className="h-7.5 text-ui font-medium"
                 onClick={onDraft}
                 disabled={draftBusy}
               >
@@ -67,7 +67,7 @@ export function BriefHeader({
               type="button"
               size="sm"
               variant={currentVersion == null ? "default" : "outline"}
-              className="h-7 text-xs"
+              className="h-7.5 text-ui font-medium"
               onClick={onEdit}
               disabled={!canEdit}
             >

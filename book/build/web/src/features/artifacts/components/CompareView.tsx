@@ -88,7 +88,7 @@ export function CompareView({
         </label>
       </div>
       {(["text", "json"] as const).map(value => (
-        <TabsContent key={value} value={value} className="border-border max-h-[min(70vh,40rem)] overflow-auto rounded-md border">
+        <TabsContent key={value} value={value} className="border-border rounded-md border">
           {value === mode && content()}
         </TabsContent>
       ))}

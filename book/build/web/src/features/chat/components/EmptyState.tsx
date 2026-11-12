@@ -44,14 +44,14 @@ export function EmptyState({
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center justify-center gap-6 px-4 py-8 text-center">
-      <div className="space-y-2.5">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-xl border border-border/70 bg-card/70 shadow-xs">
-          <Clapperboard className="size-6 text-foreground/80" />
+      <div className="space-y-3">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted/40 text-foreground/80">
+          <Clapperboard className="size-6" />
         </div>
-        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           你想拍一部什么样的短片？
         </h1>
-        <p className="text-muted-foreground text-xs sm:text-sm">
+        <p className="text-muted-foreground text-sm leading-relaxed max-w-lg mx-auto">
           说一句想法，织影按「故事 → 剧本 → 设定集 → 分镜板」逐道交稿，每一步等你确认签字。
         </p>
       </div>
@@ -71,11 +71,11 @@ export function EmptyState({
             className="border-0 bg-transparent p-0 sm:p-0 shadow-none backdrop-blur-none"
           />
           {onOpenBrief && (
-            <p className="pt-2 text-center">
+            <p className="pt-2.5 text-center">
               <button
                 type="button"
                 disabled={sending}
-                className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline disabled:opacity-50"
+                className="text-ui text-muted-foreground hover:text-foreground font-medium underline-offset-4 hover:underline disabled:opacity-50 transition-colors cursor-pointer"
                 onClick={() => { void onOpenBrief(); }}
               >
                 补充项目简报（可选）
@@ -91,11 +91,11 @@ export function EmptyState({
             key={sample.title}
             type="button"
             onClick={() => handleSelectSample(sample.prompt)}
-            className="group text-left focus-visible:outline-none"
+            className="group text-left focus-visible:outline-none cursor-pointer"
           >
-            <Card className="hover:border-border hover:bg-accent/40 border-border/70 bg-card/60 h-full rounded-xl transition-all shadow-xs">
-              <CardContent className="flex flex-col gap-1.5 p-3.5">
-                <span className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+            <Card className="hover:border-border hover:bg-accent/40 border-border/70 bg-card/60 h-full rounded-xl transition-all">
+              <CardContent className="flex flex-col gap-1 p-3">
+                <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
                   {sample.title}
                 </span>
                 <p className="text-muted-foreground line-clamp-3 text-xs leading-relaxed">

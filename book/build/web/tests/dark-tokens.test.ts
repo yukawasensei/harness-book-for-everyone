@@ -9,10 +9,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 test("暗色模式次要文字与背景 Token 符合预期与层级关系", () => {
   const css = readFileSync(join(here, "../src/styles/globals.css"), "utf8");
 
-  // 1. muted-foreground 提升至 0.76，保障暗色次要文字清晰可读
+  // 1. muted-foreground 取 0.66：与正文拉开层级，且对背景对比度仍 ≥ 4.5:1（U 轮实测约 6.05）
   assert.ok(
-    css.includes("--muted-foreground: oklch(0.76 0.01 260);"),
-    "暗色下 muted-foreground 须为 0.76",
+    css.includes("--muted-foreground: oklch(0.66 0.01 260);"),
+    "暗色下 muted-foreground 须为 0.66",
   );
 
   // 2. secondary 与 muted 软化至 0.25，避免灰色按钮与容器底面突兀
@@ -43,7 +43,7 @@ test("暗色模式次要文字与背景 Token 符合预期与层级关系", () =
     "亮色下 muted 保持原值",
   );
 
-  // 4. 层级验证：正文 (0.92) > 次要 (0.76) > 禁用 (~0.50-0.55)
+  // 4. 层级验证：正文 (0.92) > 次要 (0.66) > 禁用 (~0.50-0.55)
   const fgMatch = css.match(/--foreground:\s*oklch\(([\d.]+)/);
   const mutedMatch = css.match(/--muted-foreground:\s*oklch\(([\d.]+)/g);
   assert.ok(fgMatch && mutedMatch);

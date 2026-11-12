@@ -175,3 +175,15 @@ test("ChatPane: 时间线正确展示 DirectionsCard 且折叠后续确认笔记
   assert.ok(html.includes("已选方向：D2"));
   assert.ok(!html.includes("已选择故事方向 D2。"));
 });
+
+test("方向选项是单选语义：radiogroup 内每项为 radio，并用 aria-checked 表示选中", async () => {
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { createElement } = await import("react");
+  const { DirectionOptionItem } = await import("../src/features/chat/components/DirectionOptionItem");
+  const option = { id: "D1", title: "填满时刻表", logline: "一句差异", choice: "", ending: "", brief_fit: "", risk: "" };
+  const on = renderToStaticMarkup(createElement(DirectionOptionItem, { option, selected: true, onSelect: () => {} } as never));
+  const off = renderToStaticMarkup(createElement(DirectionOptionItem, { option, selected: false, onSelect: () => {} } as never));
+  assert.match(on, /role="radio"[^>]*aria-checked="true"/);
+  assert.match(off, /role="radio"[^>]*aria-checked="false"/);
+  assert.ok(!on.includes("aria-pressed"));
+});

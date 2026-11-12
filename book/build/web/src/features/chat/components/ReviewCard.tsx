@@ -71,8 +71,8 @@ export function ReviewCard({
   const showCompare = canCompareRevision(revision) && Boolean(onViewArtifact);
 
   return (
-    <Card className={cn("border-border bg-card max-w-2xl w-full shadow-xs", className)}>
-      <CardContent className="space-y-3 p-4">
+    <Card className={cn("border-border bg-card max-w-2xl w-full", className)}>
+      <CardContent className="space-y-2.5 p-3.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <FileText className="size-4 shrink-0 text-foreground" />
@@ -103,7 +103,7 @@ export function ReviewCard({
                 variant="outline"
                 disabled={disabled}
                 onClick={() => onViewArtifact(stage, version, "compare")}
-                className="h-8 gap-1.5 text-xs font-medium"
+                className="h-8 gap-1.5 text-ui font-medium"
               >
                 <GitCompareArrows className="size-3.5" />
                 查看变更
@@ -115,7 +115,7 @@ export function ReviewCard({
               variant={decision ? "secondary" : "default"}
               disabled={disabled}
               onClick={() => onViewArtifact(stage, version, "preview")}
-              className="h-8 gap-1.5 text-xs font-medium"
+              className="h-8 gap-1.5 text-ui font-medium"
             >
               {decision === "adopted" ? "查看" : "查看并审阅"}
               <ChevronRight className="size-3.5" />

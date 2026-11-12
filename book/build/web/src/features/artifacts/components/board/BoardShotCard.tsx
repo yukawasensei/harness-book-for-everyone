@@ -51,7 +51,7 @@ export function BoardShotCard({
             {formatShotTitle(shot.shot_id)}
           </h4>
           {isRevised && (
-            <Badge variant="secondary" className="text-2xs shrink-0">本版重交</Badge>
+            <Badge variant="secondary" className="text-xs shrink-0">本版重交</Badge>
           )}
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground shrink-0">
@@ -64,26 +64,26 @@ export function BoardShotCard({
         <p className="text-muted-foreground text-xs leading-relaxed">意图：{shot.purpose}</p>
       ) : null}
 
-      <div className="grid gap-2 text-xs">
-        <div className="space-y-0.5">
-          <span className="text-xs font-medium text-muted-foreground">机位与运镜</span>
-          <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words">{shot.camera}</p>
+      <div className="space-y-2 text-sm">
+        <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-baseline gap-2">
+          <span className="text-xs font-medium text-muted-foreground shrink-0">机位与运镜</span>
+          <p className="text-foreground text-sm leading-relaxed whitespace-pre-wrap break-words">{shot.camera}</p>
         </div>
 
-        <div className="space-y-0.5">
-          <span className="text-xs font-medium text-muted-foreground">动作与画面</span>
-          <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words">{shot.action}</p>
+        <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-baseline gap-2">
+          <span className="text-xs font-medium text-muted-foreground shrink-0">动作与画面</span>
+          <p className="text-foreground text-sm leading-relaxed whitespace-pre-wrap break-words">{shot.action}</p>
         </div>
 
-        <div className="space-y-0.5">
-          <span className="text-xs font-medium text-muted-foreground">对白与声音</span>
-          <p className={cn("leading-relaxed whitespace-pre-wrap break-words", shot.dialogue ? "text-foreground" : "text-muted-foreground")}>
+        <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-baseline gap-2">
+          <span className="text-xs font-medium text-muted-foreground shrink-0">对白与声音</span>
+          <p className={cn("text-sm leading-relaxed whitespace-pre-wrap break-words", shot.dialogue ? "text-foreground" : "text-muted-foreground")}>
             {shot.dialogue || "无"}
           </p>
         </div>
 
-        <div className="space-y-0.5">
-          <span className="text-xs font-medium text-muted-foreground">出场角色与场景</span>
+        <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-baseline gap-2">
+          <span className="text-xs font-medium text-muted-foreground shrink-0">出场角色与场景</span>
           <div className="flex flex-wrap items-center gap-y-1 text-xs">
             <span className="text-muted-foreground mr-1">场景：</span>
             {renderRef(shot.location_id)}

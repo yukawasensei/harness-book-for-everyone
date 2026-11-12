@@ -38,12 +38,12 @@ export function BoardSceneSection({
     >
       <header className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="flex items-center gap-2 min-w-0">
-          <h3 className="font-semibold text-sm text-foreground break-words">
+          <h3 className="font-semibold text-base text-foreground break-words">
             {formatSceneNumber(sceneId)} · {headingText}
           </h3>
           <span className="font-mono text-xs text-muted-foreground shrink-0">{sceneId}</span>
           {isRevised && (
-            <Badge variant="secondary" className="text-2xs shrink-0">本场重交</Badge>
+            <Badge variant="secondary" className="text-xs shrink-0">本场重交</Badge>
           )}
         </div>
         <div className="text-xs text-muted-foreground shrink-0">

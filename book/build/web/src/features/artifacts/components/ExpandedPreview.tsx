@@ -32,11 +32,11 @@ export function ExpandedPreview({
       aria-labelledby="expanded-preview-title"
       onCancel={onClose}
     >
-      <header className="border-border flex items-center justify-between border-b px-4 py-3">
-        <h2 id="expanded-preview-title" className="text-sm font-semibold text-foreground">
+      <header className="border-border flex items-center justify-between border-b px-4 py-2.5">
+        <h2 id="expanded-preview-title" className="text-base font-semibold text-foreground">
           {stageNames[stage]} · v{version} · 放大预览
         </h2>
-        <Button type="button" size="sm" variant="outline" onClick={onClose} className="h-8 text-xs">
+        <Button type="button" size="sm" variant="outline" onClick={onClose} className="h-7.5 px-3 text-xs">
           收起预览
         </Button>
       </header>

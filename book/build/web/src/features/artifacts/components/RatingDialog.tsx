@@ -88,8 +88,8 @@ export function RatingDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-base">人工评分 · v{version}</DialogTitle>
-          <DialogDescription className="text-xs">
+          <DialogTitle className="text-lg font-semibold">人工评分 · v{version}</DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
             1 分低、5 分高；不影响采用与结构签收。未填项不计分。
           </DialogDescription>
         </DialogHeader>
@@ -114,7 +114,7 @@ export function RatingDialog({
                       return next;
                     });
                   }}
-                  className="border-input bg-background text-foreground h-8 w-full rounded-md border px-2.5 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="border-input bg-background text-foreground h-8 w-full rounded-md border px-2.5 text-ui focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <option value="">未评分</option>
                   {[1, 2, 3, 4, 5].map(n => (
@@ -137,7 +137,7 @@ export function RatingDialog({
               onChange={e => setNote(e.target.value)}
               placeholder="写下具体场次、镜号或判断依据"
               rows={3}
-              className="resize-none text-xs"
+              className="resize-none text-sm leading-relaxed"
             />
           </div>
 
@@ -160,7 +160,7 @@ export function RatingDialog({
               variant="outline"
               disabled={busy || saving}
               onClick={() => void handleDownload()}
-              className="gap-1 text-xs"
+              className="gap-1 text-ui font-medium h-7.5"
             >
               <Download className="size-3.5" /> 导出评分汇总
             </Button>
@@ -171,7 +171,7 @@ export function RatingDialog({
                 variant="ghost"
                 disabled={busy || saving}
                 onClick={() => onOpenChange(false)}
-                className="text-xs"
+                className="text-ui font-medium h-7.5"
               >
                 取消
               </Button>
@@ -179,7 +179,7 @@ export function RatingDialog({
                 type="submit"
                 size="sm"
                 disabled={busy || saving || !hasScores}
-                className="text-xs"
+                className="text-ui font-medium h-7.5"
               >
                 保存评分
               </Button>

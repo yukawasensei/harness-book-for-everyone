@@ -38,7 +38,7 @@ export function BoardPreview({
   const sceneIds = [...new Set(board.shots.map(shot => shot.scene_id))];
 
   return (
-    <div className="w-full min-w-0 max-w-full space-y-4 overflow-x-hidden text-xs break-words">
+    <div className="w-full min-w-0 max-w-full space-y-4 overflow-x-hidden text-sm break-words">
       {isStale && (
         <BoardStaleBanner
           basedOnLatest={basedOnLatest}

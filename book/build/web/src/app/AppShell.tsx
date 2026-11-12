@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Menu, PanelLeft, PanelLeftClose, PanelRight, PanelRightClose } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup, usePanelRef } from "@/components/ui/resizable";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { ShellLayoutContext, useMediaQuery, type ShellLayoutApi } from "./shell-layout";
 
 function PanelToggle({
   collapsed, expandLabel, collapseLabel, onToggle, ExpandIcon, CollapseIcon,
@@ -37,10 +38,11 @@ export function AppShell({
   const leftRef = usePanelRef();
   const rightRef = usePanelRef();
   const rightContentRef = useRef<HTMLElement>(null);
-  const [desktop, setDesktop] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 64rem)").matches);
+  const desktop = useMediaQuery("(min-width: 64rem)");
+  const isWide = useMediaQuery("(min-width: 80rem)");
   const [sessionsOpen, setSessionsOpen] = useState(false);
   const [uncontrolledArtifactsOpen, setUncontrolledArtifactsOpen] = useState(false);
-  const [leftCollapsed, setLeftCollapsed] = useState(false);
+  const [leftCollapsed, setLeftCollapsed] = useState(() => typeof window !== "undefined" && !window.matchMedia("(min-width: 80rem)").matches);
   const [rightCollapsed, setRightCollapsed] = useState(false);
 
   const isArtifactsOpen = controlledArtifactsOpen !== undefined ? controlledArtifactsOpen : uncontrolledArtifactsOpen;
@@ -48,14 +50,6 @@ export function AppShell({
     setUncontrolledArtifactsOpen(open);
     onArtifactsOpenChange?.(open);
   };
-
-  useEffect(() => {
-    const query = window.matchMedia("(min-width: 64rem)");
-    const update = () => setDesktop(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
 
   useEffect(() => {
     if (!hasProject || !desktop || !isArtifactsOpen) return;
@@ -76,8 +70,12 @@ export function AppShell({
   function toggleLeft() {
     const panel = leftRef.current;
     if (!panel) return;
-    if (panel.isCollapsed()) panel.expand();
-    else panel.collapse();
+    if (panel.isCollapsed()) {
+      panel.expand();
+      if (panel.getSize().inPixels < 180) panel.resize(200);
+    } else {
+      panel.collapse();
+    }
   }
 
   function toggleRight() {
@@ -87,7 +85,13 @@ export function AppShell({
     else panel.collapse();
   }
 
+  const shellLayout = useMemo<ShellLayoutApi>(
+    () => ({ sessionsCollapsed: leftCollapsed, collapseSessions: () => leftRef.current?.collapse() }),
+    [leftCollapsed, leftRef],
+  );
+
   return (
+    <ShellLayoutContext.Provider value={shellLayout}>
     <div className={cn("bg-background flex h-dvh min-h-0 min-w-0 flex-col overflow-x-hidden", className)}>
       <div className="border-border flex h-11 shrink-0 items-center gap-2 border-b px-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">{header}</div>
@@ -137,7 +141,7 @@ export function AppShell({
             panelRef={leftRef}
             collapsible
             collapsedSize={0}
-            defaultSize={260}
+            defaultSize={isWide ? 200 : 0}
             minSize={180}
             className="bg-sidebar text-sidebar-foreground"
             onResize={() => setLeftCollapsed(leftRef.current?.isCollapsed() ?? false)}
@@ -145,7 +149,7 @@ export function AppShell({
             <aside className="h-full min-h-0 overflow-hidden" aria-label="会话列表">{left}</aside>
           </ResizablePanel>
           <ResizableHandle />
-          <ResizablePanel id="chat" minSize={320} className="min-h-0 min-w-0">
+          <ResizablePanel id="chat" defaultSize={isWide ? 400 : 360} minSize={260} className="min-h-0 min-w-0">
             <main className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col overflow-hidden">
               {center}
             </main>
@@ -158,8 +162,8 @@ export function AppShell({
                 panelRef={rightRef}
                 collapsible
                 collapsedSize={0}
-                defaultSize="45%"
-                minSize={360}
+                defaultSize={isWide ? 840 : 664}
+                minSize={500}
                 className="bg-background"
                 onResize={() => setRightCollapsed(rightRef.current?.isCollapsed() ?? false)}
               >
@@ -189,5 +193,6 @@ export function AppShell({
         </Sheet>
       )}
     </div>
+    </ShellLayoutContext.Provider>
   );
 }

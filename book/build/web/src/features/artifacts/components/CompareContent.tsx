@@ -7,16 +7,16 @@ import { readableTextGroups } from "../lib/readable-text";
 import { diffTextGroups, inlineDiffLines, type GroupDiff } from "../lib/readable-diff";
 
 const KIND_CLASS = { equal: "text-foreground", add: "bg-success/10", remove: "bg-destructive/10" };
-const INLINE_CLASS = { equal: "", add: "bg-success/15 text-success", remove: "bg-destructive/15 text-destructive" };
+const INLINE_CLASS = { equal: "", add: "bg-success-subtle text-success-text", remove: "bg-destructive-subtle text-destructive-text" };
 const KIND_MARK = { equal: " ", add: "+", remove: "-" };
 
 function CompareLines({ lines, onlyChanged, json = false }: { lines: DiffLine[]; onlyChanged: boolean; json?: boolean }) {
   const inline = json ? lines.map(line => ({ ...line, parts: [{ text: line.text, changed: true }] })) : inlineDiffLines(lines);
   return (
-    <div className={cn("text-xs leading-relaxed", json ? "font-mono" : "font-sans")}>
+    <div className={cn(json ? "font-mono text-xs leading-relaxed" : "font-sans text-sm leading-relaxed")}>
       {inline.filter(line => !onlyChanged || line.kind !== "equal").map((line, index) => (
-        <div key={index} className={cn("flex px-2 py-0.5", KIND_CLASS[line.kind])}>
-          <span aria-hidden="true" className="text-muted-foreground w-4 shrink-0 select-none font-mono">{KIND_MARK[line.kind]}</span>
+        <div key={index} className={cn("flex px-2 py-1", KIND_CLASS[line.kind])}>
+          <span aria-hidden="true" className="text-muted-foreground w-4 shrink-0 select-none font-mono text-xs">{KIND_MARK[line.kind]}</span>
           <span className={cn("min-w-0 whitespace-pre-wrap break-words", json && "break-all")}>
             {line.parts.map((part, partIndex) => (
               <span key={partIndex} className={part.changed ? INLINE_CLASS[line.kind] : undefined}>{part.text || " "}</span>

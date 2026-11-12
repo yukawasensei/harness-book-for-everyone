@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
@@ -82,19 +81,19 @@ export function DesignPreview() {
 
       <section className="space-y-4">
         <SectionTitle>空状态</SectionTitle>
-        <Card className="p-2">
+        <div className="p-2">
           <EmptyState onSelectPrompt={text => setComposerVal(text)} />
-        </Card>
+        </div>
       </section>
 
       <Separator />
 
       <section className="space-y-4">
         <SectionTitle>对话消息</SectionTitle>
-        <div className="space-y-3 rounded-lg border p-4 bg-muted/10">
+        <div className="space-y-3 max-w-2xl">
           <UserMessage text="想拍一部科幻短片，深空货运站接收到求救信号。" at={new Date().toISOString()} />
           <AssistantText text="收到需求。接下来我们将先进行【故事】构思，完成后交稿给您审阅。" at={new Date().toISOString()} />
-          <AssistantText text="正在构思三组不同的故事切入点…" streaming />
+          <AssistantText text="正在构思三组不同的故事切入点…" streaming showHeader={false} />
         </div>
       </section>
 
@@ -102,7 +101,7 @@ export function DesignPreview() {
 
       <section className="space-y-4">
         <SectionTitle>工具步骤组（轻量化与分组）</SectionTitle>
-        <div className="space-y-2 rounded-lg border p-4 bg-muted/10">
+        <div className="space-y-2 max-w-2xl">
           {MOCK_TOOL_STEP_GROUPS.map((g, idx) => (
             <ToolStepGroup key={g.id} group={g} defaultOpen={idx === 1} />
           ))}
@@ -161,32 +160,30 @@ export function DesignPreview() {
 
       <section className="space-y-4">
         <SectionTitle>输入框</SectionTitle>
-        <Card>
-          <CardHeader><CardTitle className="text-xs">常规状态</CardTitle></CardHeader>
-          <CardContent>
+        <div className="space-y-4 max-w-2xl">
+          <div className="space-y-1.5">
+            <h3 className="text-xs font-semibold text-foreground">常规状态</h3>
             <Composer value={composerVal} onChange={setComposerVal} onSend={() => {}} placeholder="描述你想拍的短片…" />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle className="text-xs">运行中状态与冲突提示</CardTitle></CardHeader>
-          <CardContent>
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-xs font-semibold text-foreground">运行中状态与冲突提示</h3>
             <Composer value="" onChange={() => {}} onSend={() => {}} running placeholder="正在运行…" errorMessage="已有任务正在运行中（冲突）" onAbort={() => {}} />
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </section>
       <Separator />
 
       <section className="space-y-4">
         <SectionTitle>分镜板预览（常规与待更新状态）</SectionTitle>
         <div className="space-y-6">
-          <Card className="p-4 space-y-3">
+          <div className="space-y-3">
             <h3 className="text-xs font-semibold text-foreground">常规采用稿（按场分组、蓝绿提示词、复制与导出）</h3>
             <BoardPreview board={MOCK_BOARD} bible={MOCK_BIBLE} script={MOCK_SCRIPT} version={1} />
-          </Card>
-          <Card className="p-4 space-y-3">
+          </div>
+          <div className="space-y-3">
             <h3 className="text-xs font-semibold text-foreground">待更新状态（黄色横幅与零模型重新拼装）</h3>
             <BoardPreview board={MOCK_BOARD} bible={MOCK_BIBLE} script={MOCK_SCRIPT} version={1} isStale onReassemble={() => {}} />
-          </Card>
+          </div>
         </div>
       </section>
     </div>

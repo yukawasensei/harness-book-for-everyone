@@ -17,14 +17,15 @@ export function BriefFieldRow({
   children: ReactNode;
 }) {
   const muted = source === "suggested";
+  const displaySource = source === "user" ? undefined : source;
   return (
-    <div className={cn("space-y-1.5", muted && "opacity-70")}>
+    <div className={cn("space-y-1 py-1", muted && "opacity-85")}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-ui font-medium">{label}</span>
-        <BriefSourceBadge source={source} />
+        <span className="text-xs font-semibold text-muted-foreground">{label}</span>
+        {displaySource && <BriefSourceBadge source={displaySource} />}
         {action}
       </div>
-      <div className={cn(!entersGeneration(source) && source ? "text-muted-foreground" : undefined)}>
+      <div className={cn("text-sm text-foreground leading-relaxed", !entersGeneration(source) && source ? "text-muted-foreground" : undefined)}>
         {children}
       </div>
     </div>

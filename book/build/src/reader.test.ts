@@ -18,7 +18,9 @@ test("故事预览合并七个字段，导航只保留四道工序", async () =>
   const story = sample("story");
   const { ArtifactPreview } = await import(new URL("../web/src/features/artifacts/components/ArtifactPreview.tsx", import.meta.url).href);
   const html = renderToStaticMarkup(createElement(ArtifactPreview, { stage: "story", value: story }));
-  for (const text of [story.title, story.logline, story.genre, story.audience, story.tone, ...story.beats]) assert.ok(html.includes(text), text);
+  const beatBodies = story.beats.map((beat: string) => beat.replace(/^[起承转合][：:]\s*/, ""));
+  for (const text of [story.title, story.logline, story.genre, story.audience, story.tone, ...beatBodies]) assert.ok(html.includes(text), text);
+  for (const label of ["起", "承", "转", "合"]) assert.ok(html.includes(`aria-label="${label}"`), label);
   assert.match(html, /目标时长：3 分钟/);
   const { OverviewTab } = await import(new URL("../web/src/features/workbench/components/OverviewTab.tsx", import.meta.url).href);
   const nav = renderToStaticMarkup(createElement(OverviewTab, {
@@ -66,15 +68,20 @@ test("通用翻译覆盖真实 schema 的缺字段、类型、数量、格式、
 test("剧本按场可读，角色和动作逐行；故事保持正文预览", async () => {
   const { ArtifactPreview } = await import(new URL("../web/src/features/artifacts/components/ArtifactPreview.tsx", import.meta.url).href);
   const html = renderToStaticMarkup(createElement(ArtifactPreview, { stage: "script", value: sample("script") }));
-  assert.equal((html.match(/class="scene-card"/g) ?? []).length, 3);
+  assert.equal((html.match(/class="scene-card[ "]/g) ?? []).length, 3);
   assert.match(html, /S01/);
   assert.match(html, /外景·旧候船亭·傍晚/);
   assert.match(html, /程禾[：:]/);
-  assert.match(html, /动作/);
+  // 动作行与对白行要能区分：对白带加粗说话人，动作行不带说话人
+  const script = sample("script");
+  const action = script.scenes[0].lines.find((line: { kind: string }) => line.kind === "action");
+  assert.ok(action && html.includes(`>${action.text}</p>`), "动作行单独成段且不带说话人");
+  assert.match(html, /<span class="font-semibold[^"]*">程禾：<\/span>/);
   assert.ok(!html.includes("<details"));
   assert.ok(!html.includes('data-state="open"'));
   const story = renderToStaticMarkup(createElement(ArtifactPreview, { stage: "story", value: sample("story") }));
-  assert.match(story, /^<pre/);
+  assert.match(story, /^<article/);
+  assert.ok(!story.includes("<pre"));
   assert.ok(!story.includes("scene-card"));
 });
 
@@ -205,7 +212,7 @@ test("剧本和分镜场次标题含地点时间，仅重交场高亮且有文�
     assert.equal((html.match(/class="[^"]*scene-revised[^"]*"/g) ?? []).length, stage === "board" ? 3 : 1);
     assert.match(html, /高亮：本版重交的场次；其余场沿用原稿/);
     if (stage === "board") assert.match(html, /aria-label="S02 分镜"[^>]*scene-revised/);
-    else assert.match(html, /class="scene-card scene-revised"><header><h3>S02/);
+    else assert.match(html, /class="scene-card scene-revised[^"]*"><header[^>]*><h3[^>]*>S02/);
     const original = renderToStaticMarkup(createElement(ArtifactPreview, { ...props, revision: undefined }));
     assert.ok(!original.includes("scene-revised"));
     assert.ok(!original.includes("revision-legend"));

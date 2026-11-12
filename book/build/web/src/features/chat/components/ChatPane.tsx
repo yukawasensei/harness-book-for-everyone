@@ -81,10 +81,10 @@ export function ChatPane({
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col" aria-label="对话">
-      <div className="border-border/80 flex items-center justify-between border-b px-4 py-2.5">
-        <h2 className="text-sm font-semibold text-foreground">对话</h2>
+      <div className="border-border/60 flex h-7.5 shrink-0 items-center justify-between border-b px-4 text-xs text-muted-foreground">
+        <span className="font-medium">对话</span>
         {connectionLabel && (
-          <span className="text-muted-foreground text-xs">{connectionLabel}</span>
+          <span>{connectionLabel}</span>
         )}
       </div>
 
@@ -106,7 +106,7 @@ export function ChatPane({
 
         {isEmpty && <EmptyState onSelectPrompt={text => setInputText(text)} />}
 
-        {items.map(item => {
+        {items.map((item, index) => {
           if (item.kind === "user_message") {
             return <UserMessage key={item.id} text={item.text} at={item.at} />;
           }
@@ -134,7 +134,9 @@ export function ChatPane({
               const noticeType = item.notice_kind === "interrupted" ? "error" : item.notice_kind;
               return <SystemNotice key={item.id} type={noticeType} title="系统提示" message={item.text} />;
             }
-            return <AssistantText key={item.id} text={item.text} at={item.at} />;
+            const prevItem = index > 0 ? items[index - 1] : null;
+            const isConsecutiveAssistant = prevItem?.kind === "assistant_note" && !prevItem.direction_set && (!prevItem.notice_kind || prevItem.notice_kind === "info");
+            return <AssistantText key={item.id} text={item.text} at={item.at} showHeader={!isConsecutiveAssistant} />;
           }
           if (item.kind === "run") {
             return (

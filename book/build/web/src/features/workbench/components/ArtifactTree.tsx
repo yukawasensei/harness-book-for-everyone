@@ -33,6 +33,7 @@ export function ArtifactTree({
   project,
   activeTab,
   collapsed,
+  overlayOpen = false,
   onCollapsedChange,
   onOpen,
   onOpenRun,
@@ -42,6 +43,8 @@ export function ArtifactTree({
   project: ProjectDetail | null;
   activeTab: WorkbenchTab;
   collapsed: boolean;
+  /** 面板仍收起、但文件树以抽屉浮出时，收起条显示「收起」并可关闭抽屉。 */
+  overlayOpen?: boolean;
   onCollapsedChange: (collapsed: boolean) => void;
   onOpen: (input: OpenArtifactTabInput) => void;
   onOpenRun: (recordId: string) => void;
@@ -81,11 +84,13 @@ export function ArtifactTree({
           type="button"
           size="icon"
           variant="ghost"
-          aria-label="展开文件树"
-          onClick={() => onCollapsedChange(false)}
+          aria-label={overlayOpen ? "收起文件树" : "展开文件树"}
+          onClick={() => onCollapsedChange(overlayOpen)}
           className="size-7"
         >
-          <PanelLeftOpen className="size-3.5" />
+          {overlayOpen
+            ? <PanelLeftClose className="size-3.5" />
+            : <PanelLeftOpen className="size-3.5" />}
         </Button>
       </div>
     );

@@ -80,11 +80,11 @@ export function DiagnosisResult({
                       <span className="font-medium text-foreground">{issue.issue_id}</span>
                       <Badge
                         variant={severity === "blocker" ? "destructive" : severity === "major" ? "warning" : "secondary"}
-                        className="text-2xs"
+                        className="text-xs"
                       >
                         {SEVERITY_LABELS[severity] ?? issue.severity}
                       </Badge>
-                      <Badge variant="outline" className="text-2xs font-normal">
+                      <Badge variant="outline" className="text-xs font-normal">
                         {dimensionLabel(issue.dimension)}
                       </Badge>
                     </span>
@@ -118,7 +118,7 @@ export function DiagnosisResult({
           <Button
             type="button"
             size="sm"
-            className="h-8 text-xs"
+            className="h-7.5 text-ui font-medium"
             disabled={reworkBlocked}
             title={reworkDisabledReason ?? (selected.length ? DIAGNOSIS_REWORK_LABEL : "请先勾选问题")}
             onClick={() => { void handleRework(); }}

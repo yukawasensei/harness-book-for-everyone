@@ -43,11 +43,12 @@ export function VersionPicker({
   const confirmation = version !== null && project ? project.provenance?.[stage]?.[version]?.validity_confirmation : undefined;
   const isAdopted = state?.adopted_version === version && version !== null;
 
+  const selectLabel = compact ? `v${version}` : `v${version} · ${reviewLabels[currentStatus]}`;
   const select = versions.length > 0 && version !== null ? (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 text-xs font-medium" aria-label="选择产物版本">
-          <span>v{version} · {reviewLabels[currentStatus]}</span>
+        <Button type="button" variant="outline" size="sm" className="h-7.5 gap-1.5 text-xs font-medium" aria-label="选择产物版本">
+          <span>{selectLabel}</span>
           <ChevronDown className="size-3.5 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
@@ -64,7 +65,7 @@ export function VersionPicker({
       </DropdownMenuContent>
     </DropdownMenu>
   ) : (
-    <Button variant="outline" size="sm" disabled className="h-8 text-xs">暂无草稿</Button>
+    <Button variant="outline" size="sm" disabled className="h-7.5 text-xs">暂无草稿</Button>
   );
 
   if (compact) return select;

@@ -12,7 +12,7 @@ export function UserMessage({
 }) {
   return (
     <div className={cn("flex flex-col items-end gap-1 pl-10 sm:pl-16", className)}>
-      <div className="bg-secondary/90 text-foreground border-border/70 max-w-[85%] rounded-2xl rounded-tr-xs border px-4 py-2.5 text-sm shadow-xs whitespace-pre-wrap break-words leading-relaxed">
+      <div className="bg-secondary/80 text-foreground border border-border/40 max-w-[85%] rounded-2xl rounded-tr-xs px-4 py-2.5 text-sm whitespace-pre-wrap break-words leading-relaxed">
         {text}
       </div>
       {at && (

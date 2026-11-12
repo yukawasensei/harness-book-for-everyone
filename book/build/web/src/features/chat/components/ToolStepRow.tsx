@@ -32,12 +32,12 @@ export function ToolStepRow({ step }: { step: ToolStepItem }) {
             <div className="flex min-w-0 items-center gap-2">
               {step.status === "running" && <Loader2 className="size-3 text-foreground animate-spin shrink-0" />}
               {step.status === "success" && <CheckCircle2 className="size-3 text-muted-foreground/60 shrink-0" />}
-              {step.status === "error" && <AlertTriangle className="size-3 text-warning shrink-0" />}
+              {step.status === "error" && <AlertTriangle className="size-3 text-warning-text shrink-0" />}
               {step.status === "unknown" && <Circle className="size-3 text-muted-foreground/40 shrink-0" />}
               <span className="font-mono text-xs text-foreground/90 shrink-0">{step.displayName}</span>
-              {step.shortSummary && <span className="text-muted-foreground text-2xs truncate">{step.shortSummary}</span>}
-              {step.status === "error" && <span className="text-warning text-2xs shrink-0 font-medium">被拒绝</span>}
-              {step.isSelfCorrectionRetry && <span className="text-muted-foreground text-2xs shrink-0">重试通过</span>}
+              {step.shortSummary && <span className="text-muted-foreground text-xs truncate">{step.shortSummary}</span>}
+              {step.status === "error" && <span className="text-warning-text text-xs shrink-0 font-medium">被拒绝</span>}
+              {step.isSelfCorrectionRetry && <span className="text-muted-foreground text-xs shrink-0">重试通过</span>}
             </div>
             {hasDetails && (
               <ChevronDown
@@ -72,7 +72,7 @@ export function ToolStepRow({ step }: { step: ToolStepItem }) {
                   <pre
                     className={cn(
                       "max-h-32 overflow-x-auto rounded border p-2 font-mono text-2xs whitespace-pre-wrap break-all",
-                      step.status === "error" ? "bg-warning/10 border-warning/20 text-warning" : "bg-muted/30 border-border/20 text-foreground",
+                      step.status === "error" ? "bg-warning-subtle/40 border-warning-subtle text-warning-text" : "bg-muted/30 border-border/20 text-foreground",
                     )}
                   >
                     {resultText}

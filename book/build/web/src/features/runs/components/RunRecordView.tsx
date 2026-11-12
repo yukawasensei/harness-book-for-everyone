@@ -23,15 +23,22 @@ export function RunRecordView({ record, summary }: { record: RunRecordResponse; 
   return (
     <ScrollArea className="h-full">
       <div className="space-y-3 p-3" aria-label="运行记录">
-        <Card className="gap-3 py-3">
-          <CardHeader className="px-3 py-0"><CardTitle className="flex flex-wrap items-center gap-2 text-sm">
-            运行记录 <RunStatus reason={model.stopReason} hasErrors={summary?.has_errors || events.some(e => e.rejected || e.kind === "error")} />
-          </CardTitle></CardHeader>
-          <CardContent className="px-3 py-0"><dl className="grid grid-cols-1 gap-2 text-xs @sm:grid-cols-2">
-            {fields.map(([label, value]) => <div key={label}>
-              <dt className="text-muted-foreground">{label}</dt><dd className="break-words">{value}</dd>
-            </div>)}
-          </dl></CardContent>
+        <Card className="gap-2.5 py-3">
+          <CardHeader className="px-3 py-0">
+            <CardTitle className="flex flex-wrap items-center gap-2 text-sm">
+              运行记录 <RunStatus reason={model.stopReason} hasErrors={summary?.has_errors || events.some(e => e.rejected || e.kind === "error")} />
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-3 py-0">
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              {fields.map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-muted-foreground text-xs">{label}</dt>
+                  <dd className="break-words font-medium text-foreground">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </CardContent>
         </Card>
         {model.warnings.map(warning => <Alert key={warning} variant="warning">{warning}</Alert>)}
         <p className="text-muted-foreground text-xs">只读 · 按文件顺序显示，事件标注原始行号</p>

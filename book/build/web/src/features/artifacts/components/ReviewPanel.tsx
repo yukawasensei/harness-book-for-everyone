@@ -33,6 +33,25 @@ type ReviewPanelProps = {
   showActions?: boolean;
 };
 
+/** 是否有值得展示的审阅说明（不含与工具条重复的版本号/状态徽标）。 */
+export function hasReviewPanelCopy(input: {
+  stage: Stage;
+  version: number | null;
+  revision?: SceneChanges;
+  programAssembled?: boolean;
+  demo?: boolean;
+  reviewNote?: string | null;
+  showActions?: boolean;
+}): boolean {
+  if (input.version === null) return true;
+  if (input.showActions) return true;
+  if (revisionDescription(input.revision, input.stage)) return true;
+  if (input.programAssembled) return true;
+  if (input.demo && input.version > 1) return true;
+  if (input.reviewNote?.trim()) return true;
+  return false;
+}
+
 export function ReviewPanel(props: ReviewPanelProps) {
   if (props.flow) return <ReviewPanelView {...props} flow={props.flow} />;
   return <ReviewPanelOwned {...props} />;
@@ -52,20 +71,45 @@ function ReviewPanelView({
     review, status, current, reason, adoptReason, discardReason, changesReason, handleSubmit,
   } = flow;
 
+  // 工具条的「要求修改」「采用」也通过这里的弹窗提交，所以即使说明区不渲染，弹窗也要挂着。
+  const dialog = version === null ? null : (
+    <ReviewDialog
+      stage={stage}
+      open={open} version={version} adoptedVersion={state?.adopted_version}
+      note={note} onNoteChange={setNote} busy={busy} error={error} demo={demo}
+      exampleNote={exampleNote} editedDemoNotice={editedDemoNotice}
+      showDownstreamHint={current}
+      adoptReason={adoptReason} reason={changesReason} discardReason={discardReason}
+      onCancel={() => setOpen(null)} onSubmit={handleSubmit}
+    />
+  );
+
+  if (!hasReviewPanelCopy({
+    stage,
+    version,
+    revision,
+    programAssembled,
+    demo,
+    reviewNote: review?.note,
+    showActions,
+  })) {
+    return dialog;
+  }
+
   if (version === null) {
     return (
-      <div className="space-y-2 rounded-lg border border-border/80 bg-card p-3 text-xs" aria-label="版本审阅">
-        <p className="text-muted-foreground">{reason ?? "尚无版本，请先运行阶段。"}</p>
+      <div className="space-y-1.5 border-t border-border/60 pt-3 text-xs text-muted-foreground" aria-label="版本审阅">
+        <p>{reason ?? "尚无版本，请先运行阶段。"}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-2 rounded-lg border border-border/80 bg-card p-3 text-xs" aria-label="版本审阅">
+    <div className="space-y-2 border-t border-border/60 pt-3 text-xs" aria-label="版本审阅">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 font-medium">
-          <span>v{version}</span>
-          <Badge variant={status === "adopted" ? "default" : "secondary"} className="text-2xs">
+          <span className="text-foreground">v{version}</span>
+          <Badge variant={status === "adopted" ? "default" : "secondary"} className="text-xs">
             {reviewLabels[status]}
           </Badge>
         </div>
@@ -99,15 +143,7 @@ function ReviewPanelView({
         </p>
       )}
 
-      <ReviewDialog
-        stage={stage}
-        open={open} version={version} adoptedVersion={state?.adopted_version}
-        note={note} onNoteChange={setNote} busy={busy} error={error} demo={demo}
-        exampleNote={exampleNote} editedDemoNotice={editedDemoNotice}
-        showDownstreamHint={current}
-        adoptReason={adoptReason} reason={changesReason} discardReason={discardReason}
-        onCancel={() => setOpen(null)} onSubmit={handleSubmit}
-      />
+      {dialog}
     </div>
   );
 }

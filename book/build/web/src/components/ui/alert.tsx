@@ -7,10 +7,10 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        info: "bg-info/15 text-info",
-        warning: "bg-warning/15 text-warning",
-        destructive: "bg-destructive/15 text-destructive",
-        success: "bg-success/10 text-success",
+        info: "bg-info-subtle text-info-text",
+        warning: "bg-warning-subtle text-warning-text",
+        destructive: "bg-destructive-subtle text-destructive-text",
+        success: "bg-success-subtle text-success-text",
       },
     },
     defaultVariants: { variant: "info" },

@@ -27,7 +27,7 @@ export function RunStatus({
       </span>}
       <Badge
         variant={variant}
-        className={cn("text-2xs px-1.5 py-0", compact ? "min-w-0 max-w-full truncate" : "shrink-0")}
+        className={cn("text-xs px-1.5 py-0", compact ? "min-w-0 max-w-full truncate" : "shrink-0")}
       >
         {label}
       </Badge>

@@ -52,9 +52,9 @@ export function BriefQuestions({
         return (
           <div
             key={item.question}
-            className="bg-muted/25 space-y-2.5 rounded-lg p-3"
+            className="bg-muted/15 border border-border/60 space-y-2 rounded-lg p-3"
           >
-            <p className="text-ui font-medium">{item.question}</p>
+            <p className="text-ui font-semibold text-foreground">{item.question}</p>
             <div className="space-y-1.5" role="radiogroup" aria-label={item.question}>
               {item.options.map((option, optionIndex) => {
                 const selected = pick === optionIndex;
@@ -68,14 +68,14 @@ export function BriefQuestions({
                     disabled={disabled || adopting}
                     onClick={() => setPicks(curr => ({ ...curr, [index]: optionIndex }))}
                     className={cn(
-                      "border-border/70 flex w-full items-start gap-2 rounded-md border px-2.5 py-2 text-left text-sm transition-colors duration-fast ease-fluid",
-                      selected ? "border-ring/70 bg-accent/60" : "hover:bg-muted/40",
-                      (disabled || adopting) && "opacity-60",
+                      "border-border/70 flex w-full items-start gap-2 rounded-md border px-2.5 py-1.5 text-left text-sm transition-colors duration-fast ease-fluid cursor-pointer",
+                      selected ? "border-primary/50 bg-accent/40 ring-1 ring-primary/40" : "hover:bg-muted/40",
+                      (disabled || adopting) && "opacity-60 cursor-not-allowed",
                     )}
                   >
                     <span className="min-w-0 flex-1">{option}</span>
                     {recommended && (
-                      <Badge variant="secondary" className="text-2xs shrink-0">推荐</Badge>
+                      <Badge variant="secondary" className="text-xs shrink-0 font-normal">推荐</Badge>
                     )}
                   </button>
                 );
@@ -85,7 +85,8 @@ export function BriefQuestions({
               <Button
                 type="button"
                 size="sm"
-                className="h-7 text-xs"
+                variant="secondary"
+                className="h-7.5 text-ui font-medium"
                 disabled={disabled || adopting || pick < 0 || pick >= item.options.length}
                 loading={adopting}
                 onClick={() => onAdopt(item.question, item.options[pick]!)}

@@ -114,7 +114,7 @@ export function MotionPrimitivesDemos() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <div className="text-xs font-medium text-foreground">弹窗内操作行</div>
-                    <div className="text-2xs text-muted-foreground">测试菜单浮层（z-popover: 60）在弹窗表面之上</div>
+                    <div className="text-xs text-muted-foreground">测试菜单浮层（z-popover: 60）在弹窗表面之上</div>
                   </div>
 
                   <DropdownMenu>

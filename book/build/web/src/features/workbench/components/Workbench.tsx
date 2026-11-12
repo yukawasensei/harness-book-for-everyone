@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { ServerConfig } from "../../../../../src/server/protocol.js";
 import { BriefTab } from "@/features/brief";
 import { RunRecordTab } from "@/features/runs";
@@ -7,9 +7,10 @@ import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-  usePanelRef,
 } from "@/components/ui/resizable";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useWorkbenchTabs } from "../hooks/use-workbench-tabs";
+import { useArtifactTreePanel } from "../hooks/use-artifact-tree-panel";
 import type { OpenArtifactTabInput } from "../lib/tabs";
 import { viewingVersion } from "../lib/build-tree";
 import { ArtifactTree } from "./ArtifactTree";
@@ -36,9 +37,8 @@ export function Workbench({
   const version = activeTab.kind === "artifact"
     ? activeTab.version ?? viewingVersion(a.project?.stages[stage])
     : null;
-  const treeRef = usePanelRef();
-  /** 首次默认收起；用户展开后由面板状态记住，不另加持久化。 */
-  const [treeCollapsed, setTreeCollapsed] = useState(true);
+  const { contentRef, treeRef, treeCollapsed, setTreeCollapsed, treeSheetOpen, setTreeSheetOpen, setTreeOpen } =
+    useArtifactTreePanel();
 
   useEffect(() => {
     if (!openRequest) return;
@@ -50,20 +50,14 @@ export function Workbench({
     openBriefTab(null);
   }, [briefOpenRequest, openBriefTab]);
 
-  function setTreeOpen(open: boolean) {
-    const panel = treeRef.current;
-    if (!panel) {
-      setTreeCollapsed(!open);
-      return;
-    }
-    if (open) {
-      panel.expand();
-      // 首次从收起展开时还没有「上次宽度」，补到可读默认宽
-      if (panel.getSize().inPixels < 240) panel.resize(240);
-    } else {
-      panel.collapse();
-    }
-  }
+  const treeProps = {
+    projectId: id,
+    project: a.project,
+    activeTab,
+    onOpen: openArtifactTab,
+    onOpenRun: tabs.openRunRecordTab,
+    onOpenBrief: () => openBriefTab(null),
+  };
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" aria-label="工作台">
@@ -78,7 +72,7 @@ export function Workbench({
         orientation="horizontal"
         className="min-h-0 flex-1"
       >
-        <ResizablePanel id="workbench-content" minSize={240} className="min-h-0">
+        <ResizablePanel id="workbench-content" panelRef={contentRef} minSize={460} className="min-h-0">
           {activeTab.kind === "overview" ? (
             <OverviewTab
               project={a.project}
@@ -131,17 +125,32 @@ export function Workbench({
           onResize={() => setTreeCollapsed(treeRef.current?.isCollapsed() ?? false)}
         >
           <ArtifactTree
-            projectId={id}
-            project={a.project}
-            activeTab={activeTab}
+            {...treeProps}
             collapsed={treeCollapsed}
+            overlayOpen={treeSheetOpen}
             onCollapsedChange={collapsed => setTreeOpen(!collapsed)}
-            onOpen={openArtifactTab}
-            onOpenRun={tabs.openRunRecordTab}
-            onOpenBrief={() => openBriefTab(null)}
           />
         </ResizablePanel>
       </ResizablePanelGroup>
+
+      <Sheet open={treeSheetOpen} onOpenChange={open => {
+        if (!open) setTreeSheetOpen(false);
+      }}>
+        <SheetContent side="right" className="flex w-[min(20rem,90vw)] flex-col p-0">
+          <SheetHeader className="border-b px-4 py-3">
+            <SheetTitle className="text-sm">产物文件树</SheetTitle>
+          </SheetHeader>
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <ArtifactTree
+              {...treeProps}
+              collapsed={false}
+              onCollapsedChange={collapsed => {
+                if (collapsed) setTreeSheetOpen(false);
+              }}
+            />
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

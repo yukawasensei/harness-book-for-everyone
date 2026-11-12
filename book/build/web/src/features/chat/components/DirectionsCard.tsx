@@ -111,13 +111,13 @@ export function DirectionsCard({
 
   if (hasDecision && selection) {
     return (
-      <Card className={cn("border-border bg-card max-w-2xl w-full shadow-xs", className)}>
+      <Card className={cn("border-border bg-card max-w-2xl w-full", className)}>
         <Collapsible open={summaryOpen} onOpenChange={setSummaryOpen}>
           <CardContent className="p-0">
             <CollapsibleTrigger asChild>
               <button
                 type="button"
-                className="flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-muted/30 transition-colors"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left hover:bg-muted/30 transition-colors cursor-pointer select-none"
               >
                 <Compass className="size-4 shrink-0 text-foreground" />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
@@ -130,7 +130,7 @@ export function DirectionsCard({
               </button>
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <div className="space-y-3 border-t border-border/60 px-4 py-3">
+              <div className="space-y-2.5 border-t border-border/60 px-3.5 py-3">
                 <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                 {selection.note && (
                   <div className="text-muted-foreground bg-muted/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">
@@ -147,8 +147,8 @@ export function DirectionsCard({
   }
 
   return (
-    <Card className={cn("border-border bg-card max-w-2xl w-full shadow-xs", className)}>
-      <CardContent className="space-y-3.5 p-4">
+    <Card className={cn("border-border bg-card max-w-2xl w-full", className)}>
+      <CardContent className="space-y-3 p-3.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Compass className="size-4 shrink-0 text-foreground" />
@@ -161,7 +161,7 @@ export function DirectionsCard({
         {optionsList}
         {error && <p className="text-destructive text-xs" role="alert">{error}</p>}
         {!isReadOnly && (
-          <div className="space-y-3 pt-1">
+          <div className="space-y-2.5 pt-1">
             <Input
               value={note}
               onChange={e => setNote(e.target.value)}
@@ -173,11 +173,11 @@ export function DirectionsCard({
             />
             <div className="flex flex-wrap items-center justify-end gap-2">
               <Button type="button" size="sm" variant="outline" disabled={disabled || submitting}
-                onClick={() => submit(true)} className="h-8 text-xs font-medium">
+                onClick={() => submit(true)} className="h-8 text-ui font-medium">
                 跳过，直接写故事
               </Button>
               <Button type="button" size="sm" variant="default" disabled={!selectedId || disabled || submitting}
-                loading={submitting} onClick={() => submit(false)} className="h-8 text-xs font-medium">
+                loading={submitting} onClick={() => submit(false)} className="h-8 text-ui font-medium">
                 按此方向写故事
               </Button>
             </div>

@@ -6,7 +6,7 @@ import type { ProjectDetail } from "../../../../../src/server/protocol.js";
 import { StatusIndicator } from "@/components/common/StatusIndicator";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { stageNames } from "../lib/presentation.js";
+import { cn } from "@/lib/utils";
 import type { ReviewFlow } from "../hooks/use-review-flow";
 import { ReviewActions } from "./ReviewActions";
 import { MoreActionsMenu } from "./MoreActionsMenu";
@@ -20,7 +20,7 @@ const VIEW_LABELS: Record<ArtifactViewMode, string> = {
   compare: "对比",
 };
 
-/** 工序标签内容头：面包屑、状态、视图、版本、审阅入口。 */
+/** 工序标签内容头：单行工具条（版本、状态、视图、放大、主操作、修改、更多）。 */
 export function ArtifactTabHeader({
   project, stage, versions, version, state, anchor, view, onViewChange, onVersionChange,
   initialView, viewEpoch, canCompare, canExpand, onExpand, flow, more,
@@ -59,9 +59,6 @@ export function ArtifactTabHeader({
   const [narrow, setNarrow] = useState(false);
   const currentStatus = version !== null ? (state?.reviews?.[version]?.status ?? "pending") : "pending";
   const showReviewActions = version !== null && (currentStatus === "pending" || currentStatus === "adopted");
-  const crumbs = [stageNames[stage], version !== null ? `v${version}` : null, anchor || null]
-    .filter(Boolean)
-    .join(" / ");
 
   useEffect(() => {
     if (viewEpoch == null || !initialView) return;
@@ -79,67 +76,81 @@ export function ArtifactTabHeader({
   }, []);
 
   return (
-    <div ref={rootRef} className="border-b border-border/70 bg-card/30 space-y-2 px-3 py-2" aria-label="标签内容头">
+    <div
+      ref={rootRef}
+      className={cn(
+        "border-b border-border/70 bg-card/30 px-3 py-1.5",
+        narrow ? "space-y-1.5" : "flex min-w-0 items-center justify-between gap-2",
+      )}
+      aria-label="标签内容头"
+    >
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <nav className="text-foreground min-w-0 flex-1 truncate text-ui font-medium" title={crumbs} aria-label="面包屑">
-          {crumbs || stageNames[stage]}
-        </nav>
-        {version !== null ? (
-          <StatusIndicator value={{ kind: "review", status: currentStatus }} className="shrink-0" />
-        ) : state ? (
-          <StatusIndicator value={{ kind: "process", status: state.status }} className="shrink-0" />
-        ) : null}
-        {!narrow ? (
-          <Tabs value={view} onValueChange={v => onViewChange(v as ArtifactViewMode)} className="gap-0">
-            <TabsList className="h-7.5 p-0.5 bg-muted/40">
-              {(Object.keys(VIEW_LABELS) as ArtifactViewMode[]).filter(key => key !== "compare" || canCompare).map(key => (
-                <TabsTrigger key={key} value={key} className="h-6.5 px-2.5 text-xs">
-                  {VIEW_LABELS[key]}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        ) : null}
-      </div>
-
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-2">
           <VersionPicker
             project={project} stage={stage} versions={versions} version={version}
             state={state} onVersionChange={onVersionChange} compact
           />
-          {!narrow ? (
-            <Button type="button" size="sm" variant="outline" disabled={!canExpand} onClick={onExpand}
-              className="h-7.5 gap-1 px-2.5 text-xs" aria-label="放大预览">
-              <Maximize2 className="size-3.5" />
-              <span className="hidden sm:inline">放大</span>
-            </Button>
+          {version !== null ? (
+            <StatusIndicator value={{ kind: "review", status: currentStatus }} className="shrink-0" />
+          ) : state ? (
+            <StatusIndicator value={{ kind: "process", status: state.status }} className="shrink-0" />
+          ) : null}
+          {anchor ? (
+            <span className="text-muted-foreground text-xs truncate max-w-36 font-mono" title={anchor}>
+              #{anchor}
+            </span>
           ) : null}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {showReviewActions ? <ReviewActions flow={flow} showDiscard={false} /> : null}
-          <MoreActionsMenu
-            busy={more.busy}
-            hasVersion={version !== null}
-            isStale={more.isStale}
-            stage={stage}
-            runReason={more.runReason}
-            reassembleReason={more.reassembleReason}
-            hasRating={more.hasRating}
-            onOpenRating={more.onOpenRating}
-            onRun={more.onRun}
-            onConfirmValid={more.onConfirmValid}
-            onReassemble={more.onReassemble}
-            onExport={more.onExport}
-            review={{
-              discardDisabled: Boolean(flow.discardReason),
-              discardTitle: flow.discardReason ?? undefined,
-              onDiscard: version !== null ? () => flow.setOpen("discard") : undefined,
-            }}
-            views={narrow ? { view, onViewChange, canCompare, canExpand, onExpand } : undefined}
-          />
-        </div>
+        {!narrow ? (
+          <>
+            <Tabs value={view} onValueChange={v => onViewChange(v as ArtifactViewMode)} className="gap-0">
+              <TabsList className="h-7.5 p-0.5 bg-muted/40">
+                {(Object.keys(VIEW_LABELS) as ArtifactViewMode[]).filter(key => key !== "compare" || canCompare).map(key => (
+                  <TabsTrigger key={key} value={key} className="h-6.5 px-2.5 text-xs">
+                    {VIEW_LABELS[key]}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!canExpand}
+              onClick={onExpand}
+              className="h-7.5 gap-1 px-2.5 text-xs"
+              aria-label="放大预览"
+            >
+              <Maximize2 className="size-3.5" />
+              <span className="hidden sm:inline">放大</span>
+            </Button>
+          </>
+        ) : null}
+      </div>
+
+      <div className={cn("flex items-center gap-1.5", narrow ? "justify-between w-full" : "shrink-0")}>
+        {showReviewActions ? <ReviewActions flow={flow} showDiscard={false} /> : null}
+        <MoreActionsMenu
+          busy={more.busy}
+          hasVersion={version !== null}
+          isStale={more.isStale}
+          stage={stage}
+          runReason={more.runReason}
+          reassembleReason={more.reassembleReason}
+          hasRating={more.hasRating}
+          onOpenRating={more.onOpenRating}
+          onRun={more.onRun}
+          onConfirmValid={more.onConfirmValid}
+          onReassemble={more.onReassemble}
+          onExport={more.onExport}
+          review={{
+            discardDisabled: Boolean(flow.discardReason),
+            discardTitle: flow.discardReason ?? undefined,
+            onDiscard: version !== null ? () => flow.setOpen("discard") : undefined,
+          }}
+          views={narrow ? { view, onViewChange, canCompare, canExpand, onExpand } : undefined}
+        />
       </div>
     </div>
   );

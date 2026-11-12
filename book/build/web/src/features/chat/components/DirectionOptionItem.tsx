@@ -24,7 +24,7 @@ export function DirectionOptionItem({
   return (
     <div
       className={cn(
-        "rounded-lg p-3.5 transition-colors duration-fast text-left",
+        "rounded-lg p-3 transition-colors duration-fast text-left",
         readOnly
           ? isChosen
             ? "bg-accent/40 ring-1 ring-primary/40"
@@ -35,7 +35,7 @@ export function DirectionOptionItem({
       )}
     >
       <div
-        role={readOnly ? undefined : "button"}
+        role={readOnly ? undefined : "radio"}
         tabIndex={readOnly ? undefined : 0}
         onClick={readOnly ? undefined : onSelect}
         onKeyDown={readOnly ? undefined : (e) => {
@@ -44,7 +44,7 @@ export function DirectionOptionItem({
             onSelect?.();
           }
         }}
-        aria-pressed={readOnly ? undefined : selected}
+        aria-checked={readOnly ? undefined : Boolean(selected)}
         className={cn(!readOnly && "cursor-pointer")}
       >
         <div className="flex items-center justify-between gap-2">
@@ -56,13 +56,15 @@ export function DirectionOptionItem({
               {option.title}
             </span>
           </div>
-          {(selected || isChosen) && (
+          {selected || isChosen ? (
             <span className="inline-flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground shrink-0">
               <Check className="size-2.5" />
             </span>
+          ) : (
+            <span className="inline-flex size-4 items-center justify-center rounded-full border border-border/80 shrink-0" aria-hidden="true" />
           )}
         </div>
-        <p className="text-sm text-foreground/90 font-medium mt-1.5 leading-relaxed">
+        <p className="text-sm text-foreground/90 font-normal mt-1 leading-relaxed">
           {option.logline}
         </p>
       </div>

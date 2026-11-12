@@ -21,9 +21,9 @@ test("正文默认折叠未变场次；只看变化时隐藏汇总和相同行�
   const changes = render(true);
   assert.ok(!changes.includes("未变化"));
   assert.ok(!changes.includes("概要："));
-  assert.ok(changes.includes("bg-success/15 text-success"));
+  assert.ok(changes.includes("bg-success-subtle text-success-text"));
   const removed = renderToStaticMarkup(<CompareContent stage="script" before={after} after={before} mode="text" onlyChanged />);
-  assert.ok(removed.includes("bg-destructive/15 text-destructive"));
+  assert.ok(removed.includes("bg-destructive-subtle text-destructive-text"));
 });
 
 test("JSON 模式仍显示字段名并保留只看变化行为；两版相同时说明没有差异", () => {

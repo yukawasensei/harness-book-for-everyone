@@ -47,22 +47,22 @@ export function ToolCallCard({
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               {status === "running" && (
-                <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-2xs">
+                <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-xs">
                   <Loader2 className="size-2.5 animate-spin" /> 执行中
                 </Badge>
               )}
               {status === "success" && (
-                <Badge variant="success" className="gap-1 px-1.5 py-0 text-2xs">
+                <Badge variant="success" className="gap-1 px-1.5 py-0 text-xs">
                   <CheckCircle2 className="size-2.5" /> 成功
                 </Badge>
               )}
               {status === "error" && (
-                <Badge variant="destructive" className="gap-1 px-1.5 py-0 text-2xs">
+                <Badge variant="destructive" className="gap-1 px-1.5 py-0 text-xs">
                   <AlertCircle className="size-2.5" /> 失败
                 </Badge>
               )}
               {status === "unknown" && (
-                <Badge variant="outline" className="px-1.5 py-0 text-2xs">
+                <Badge variant="outline" className="px-1.5 py-0 text-xs">
                   未知
                 </Badge>
               )}
@@ -75,7 +75,7 @@ export function ToolCallCard({
             <div className="border-t border-border/40 px-2.5 py-2 text-xs space-y-2 bg-background/50">
               {(formatted.lines.length > 0 || formatted.technical) && (
                 <div>
-                  <span className="text-2xs text-muted-foreground font-medium">参数摘要</span>
+                  <span className="text-xs text-muted-foreground font-medium">参数摘要</span>
                   {formatted.lines.length > 0 && (
                     <div className="mt-1 space-y-1 rounded bg-muted/50 border border-border/30 p-2 text-xs text-foreground">
                       {formatted.lines.map(line => (
@@ -91,7 +91,7 @@ export function ToolCallCard({
                       <CollapsibleTrigger asChild>
                         <button
                           type="button"
-                          className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-2xs transition-colors"
+                          className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs transition-colors"
                         >
                           技术详情
                           {techOpen ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
@@ -108,7 +108,7 @@ export function ToolCallCard({
               )}
               {resultText && (
                 <div>
-                  <span className="text-2xs text-muted-foreground font-medium">
+                  <span className="text-xs text-muted-foreground font-medium">
                     {status === "error" ? "失败原因" : "执行结果"}
                   </span>
                   <pre className={cn(
