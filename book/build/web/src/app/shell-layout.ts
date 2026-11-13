@@ -19,6 +19,7 @@ export function useShellLayout(): ShellLayoutApi | null {
 }
 
 export const LEFT_RAIL_STORAGE_KEY = "reelloom.shell.left-collapsed";
+export const LEFT_RAIL_DEFAULT_WIDTH = 200;
 
 /** 读取左栏收起偏好；未记录时默认收起（56px 窄栏），不随视口宽度自动展开。 */
 export function readLeftCollapsedPreference(): boolean {

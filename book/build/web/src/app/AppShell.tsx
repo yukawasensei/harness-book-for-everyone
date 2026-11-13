@@ -5,7 +5,13 @@ import { cn } from "@/lib/utils";
 import { CenterRailColumn } from "./CenterRail";
 import { LeftRailColumn } from "./LeftRail";
 import { buildShellLayoutApi } from "./shell-panel-api";
-import { ShellLayoutContext, readLeftCollapsedPreference, useMediaQuery, writeLeftCollapsedPreference } from "./shell-layout";
+import {
+  LEFT_RAIL_DEFAULT_WIDTH,
+  ShellLayoutContext,
+  readLeftCollapsedPreference,
+  useMediaQuery,
+  writeLeftCollapsedPreference,
+} from "./shell-layout";
 import { ShellSheets } from "./ShellSheets";
 
 export function AppShell({
@@ -71,7 +77,14 @@ export function AppShell({
     } else {
       const pref = readLeftCollapsedPreference();
       commitLeftCollapsed(pref, false);
-      if (pref) leftRef.current?.collapse();
+      const panel = leftRef.current;
+      if (panel) {
+        if (pref) panel.collapse();
+        else {
+          panel.expand();
+          panel.resize(LEFT_RAIL_DEFAULT_WIDTH);
+        }
+      }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅在项目切换时同步左栏偏好
   }, [hasProject, onArtifactsOpenChange]);
@@ -96,7 +109,7 @@ export function AppShell({
     commitLeftCollapsed(!expanding);
     if (expanding) {
       panel.expand();
-      if (panel.getSize().inPixels < 180) panel.resize(200);
+      panel.resize(LEFT_RAIL_DEFAULT_WIDTH);
     } else {
       panel.collapse();
     }
@@ -124,7 +137,7 @@ export function AppShell({
       prepareLeftMotion(false, false);
       commitLeftCollapsed(false);
       panel.expand();
-      if (panel.getSize().inPixels < 180) panel.resize(200);
+      panel.resize(LEFT_RAIL_DEFAULT_WIDTH);
     }
     onSearchProjects?.();
   }
@@ -152,11 +165,19 @@ export function AppShell({
           <ResizablePanelGroup key={hasProject ? "with-workbench" : "chat-only"} id="studio-shell"
             className="h-full w-full" orientation="horizontal">
             <ResizablePanel id="sessions" panelRef={leftRef} collapsible collapsedSize={56}
-              defaultSize={leftCollapsed ? 56 : 200} minSize={180} className="bg-sidebar text-sidebar-foreground"
+              defaultSize={(hasProject ? readLeftCollapsedPreference() : leftCollapsed) ? 56 : LEFT_RAIL_DEFAULT_WIDTH}
+              minSize={180} className="bg-sidebar text-sidebar-foreground"
               onResize={() => {
-                const collapsed = leftRef.current?.isCollapsed() ?? false;
-                if (draggingLeftRef.current) commitLeftCollapsed(collapsed);
-                else if (userLeftCollapsedRef.current && !collapsed) leftRef.current?.collapse();
+                const panel = leftRef.current;
+                if (!panel) return;
+                const actualCollapsed = panel.isCollapsed();
+                if (draggingLeftRef.current) {
+                  commitLeftCollapsed(actualCollapsed);
+                } else if (userLeftCollapsedRef.current && !actualCollapsed) {
+                  panel.collapse();
+                } else {
+                  setLeftCollapsed(actualCollapsed);
+                }
               }}>
               <aside className="h-full min-h-0 overflow-hidden" aria-label="会话列表">
                 {renderLeftColumn(leftCollapsed)}

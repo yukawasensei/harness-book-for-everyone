@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppShell } from "../src/app/AppShell.js";
 import {
+  LEFT_RAIL_DEFAULT_WIDTH,
   LEFT_RAIL_STORAGE_KEY,
   readLeftCollapsedPreference,
   writeLeftCollapsedPreference,
@@ -83,6 +84,39 @@ test("VR-V-01：首次打开、刷新记忆、跨宽度切换均保持左栏收�
   const { readFileSync } = await import("node:fs");
   const src = readFileSync(new URL("../src/app/AppShell.tsx", import.meta.url), "utf8");
   assert.match(src, /new ResizeObserver/);
-  assert.match(src, /userLeftCollapsedRef\.current && !collapsed/);
+  assert.match(src, /userLeftCollapsedRef\.current && !actualCollapsed/);
   assert.match(src, /defaultSize="100%"/);
+});
+
+test("VR-V2-01：展开 → 刷新，面板固定展开为 200px 且不记忆拖拽宽度", async () => {
+  const store = new Map<string, string>();
+  const prevWindow = (globalThis as { window?: unknown }).window;
+  (globalThis as { window: unknown }).window = {
+    localStorage: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, val: string) => { store.set(key, val); },
+    },
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+  };
+  try {
+    // 模拟用户在 2270px 下手动展开后刷新（仅记录展开/收起，不记录宽度）
+    writeLeftCollapsedPreference(false);
+    assert.equal(store.get(LEFT_RAIL_STORAGE_KEY), "false");
+    assert.equal(readLeftCollapsedPreference(), false);
+    assert.equal(LEFT_RAIL_DEFAULT_WIDTH, 200);
+
+    // 刷新后首次渲染即展开，按钮显示「收起项目栏」，不是窄栏的「展开项目栏」
+    const html = renderShell("钟表店");
+    assert.match(html, /aria-label="收起项目栏"/);
+    assert.doesNotMatch(html, /aria-label="展开项目栏"/);
+  } finally {
+    if (prevWindow === undefined) delete (globalThis as { window?: unknown }).window;
+    else (globalThis as { window?: unknown }).window = prevWindow;
+  }
+
+  // 验证展开时无条件 resize 到 200px（不再受 < 180 误判导致停在 minSize 180px）
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../src/app/AppShell.tsx", import.meta.url), "utf8");
+  assert.match(src, /panel\.expand\(\);\s*panel\.resize\(LEFT_RAIL_DEFAULT_WIDTH\)/);
+  assert.doesNotMatch(src, /left-width|WidthPreference/);
 });

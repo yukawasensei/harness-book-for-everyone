@@ -6,7 +6,7 @@ type PanelRef = ReturnType<typeof usePanelRef>;
 function expandPanel(panel: PanelRef["current"]) {
   if (!panel) return;
   panel.expand();
-  if (panel.getSize().inPixels < 180) panel.resize(200);
+  if (panel.getSize().inPixels < 199) panel.resize(200);
 }
 
 /** 由 AppShell 的 panel ref / 折叠态派生 ShellLayoutApi。 */
