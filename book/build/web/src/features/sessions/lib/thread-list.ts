@@ -35,6 +35,15 @@ export function filterProjects(projects: ProjectDetail[], search: string) {
     .filter(project => !query || (project.title || "未命名项目").toLocaleLowerCase().includes(query));
 }
 
+/** 窄栏仅展示当前项目 + 最近 N 个项目，避免长列表杂乱。 */
+export function collapsedRailProjects(projects: ProjectDetail[], selectedId: string, limit = 5): ProjectDetail[] {
+  const recent = projects.slice(0, limit);
+  if (!selectedId) return recent;
+  const selected = projects.find(p => p.id === selectedId);
+  if (!selected || recent.some(p => p.id === selected.id)) return recent;
+  return [selected, ...recent];
+}
+
 export type ProjectTimeGroupLabel = "今天" | "本周" | "更早";
 
 export function groupProjectsByTime(

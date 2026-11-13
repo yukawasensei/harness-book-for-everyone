@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { displayProjectTitle } from "../lib/display-project-title";
-import { filterProjects } from "../lib/thread-list";
+import { collapsedRailProjects, filterProjects } from "../lib/thread-list";
 import { ProjectList } from "./ProjectList";
 
 /**
@@ -90,10 +90,11 @@ export function SessionList({
   const filtered = filterProjects(projects, search);
 
   if (shell?.sessionsCollapsed) {
+    const visibleProjects = collapsedRailProjects(filtered, selectedId, 5);
     return (
       <ScrollArea className="h-full min-h-0 w-full">
         <ul className="flex flex-col items-center gap-1.5 py-2" aria-label="项目列表">
-          {filtered.map(project => {
+          {visibleProjects.map(project => {
             const title = displayProjectTitle(project.title || "未命名项目");
             const selected = selectedId === project.id;
             const initial = Array.from(title)[0] ?? "项";
@@ -108,14 +109,14 @@ export function SessionList({
                       aria-current={selected ? "page" : undefined}
                       aria-label={title}
                       className={cn(
-                        "flex size-9 cursor-pointer items-center justify-center rounded-lg text-ui transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                        "flex size-9 cursor-pointer items-center justify-center rounded-lg border text-ui transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring",
                         selected
-                          ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                          : "text-sidebar-foreground/80 hover:bg-accent hover:text-foreground",
+                          ? "border-primary/35 bg-primary/12 text-primary font-semibold"
+                          : "border-transparent text-sidebar-foreground/80 hover:bg-accent hover:text-foreground",
                       )}
                     >
                       {project.running ? (
-                        <AgentOrb size={14} aria-label="运行中" className={selected ? "[&_svg]:text-primary-foreground" : undefined} />
+                        <AgentOrb size={14} aria-label="运行中" />
                       ) : (
                         <span>{initial}</span>
                       )}

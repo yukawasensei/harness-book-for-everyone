@@ -3,8 +3,10 @@ import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TooltipProvider } from "../src/components/ui/tooltip.js";
 import { LeftRailHeader, LeftRailSettings } from "../src/app/LeftRail.js";
+import { ShellLayoutContext, type ShellLayoutApi } from "../src/app/shell-layout.js";
 import { ProjectThreadGroup } from "../src/features/sessions/components/ProjectThreadGroup.js";
 import { SessionList } from "../src/features/sessions/components/SessionList.js";
+import { collapsedRailProjects } from "../src/features/sessions/lib/thread-list.js";
 import { initialWorkflow } from "../../src/workflow/index.js";
 import type { ProjectDetail } from "../../src/server/protocol.js";
 
@@ -95,4 +97,37 @@ test("R3：展开后按 今天 / 本周 / 更早 分组，当前项目重点色�
   assert.match(html, /bg-primary\/12/);
   assert.match(html, /text-primary/);
   assert.match(html, /待审阅/);
+});
+
+test("VR-V-03：窄栏当前项目用浅重点色底+细描边，且仅显示当前项目与最近 5 个项目", () => {
+  const now = Date.now();
+  const projects = Array.from({ length: 8 }, (_, idx) => ({
+    ...project(`p${idx + 1}`),
+    title: `项目${idx + 1}`,
+    updated_at: new Date(now - idx * 60000).toISOString(),
+  }));
+  // 当前选中第 8 个（较旧），窄栏应包含 p8 + 最近 5 个 (p1..p5)，共 6 个
+  const sliced = collapsedRailProjects(projects, "p8", 5);
+  assert.deepEqual(sliced.map(p => p.id), ["p8", "p1", "p2", "p3", "p4", "p5"]);
+
+  const shellApi: ShellLayoutApi = {
+    sessionsCollapsed: true,
+    workbenchCollapsed: false,
+    collapseSessions() {},
+    expandSessions() {},
+    toggleSessions() {},
+    collapseWorkbench() {},
+    expandWorkbench() {},
+    toggleWorkbench() {},
+  };
+  const html = renderToStaticMarkup(
+    <TooltipProvider>
+      <ShellLayoutContext.Provider value={shellApi}>
+        <SessionList projects={projects} selectedId="p8" onSelect={() => {}} onCreate={() => {}} />
+      </ShellLayoutContext.Provider>
+    </TooltipProvider>,
+  );
+  assert.equal((html.match(/data-project-item="true"/g) ?? []).length, 6);
+  assert.match(html, /border-primary\/35 bg-primary\/12 text-primary/);
+  assert.doesNotMatch(html, /bg-primary text-primary-foreground/);
 });
