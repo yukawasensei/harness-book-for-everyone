@@ -3,6 +3,7 @@ import { SHOT_PART_LIMITS, PROMPT_MARKERS } from "../contracts/prompts.js";
 import { BoardSceneInputSchema, schemas, FIXED_DESCRIPTION_LIMITS, PLOT_WORDS, type Stage } from "../contracts/index.js";
 
 const USER_REPLY_GUIDANCE = `回复用户时，用界面上的中文叫法，不要写内部状态名、工具名、字段名，也不要照抄工具结果里的内部词。
+所有给用户看的文字（包括开工时的计划说明）一律用简体中文，不用英文。
 例如：pending_review →「待审阅」、adopted →「已采用」、changes_requested →「要求修改」；finalize / finalize_draft →「汇总草稿」、write_draft →「提交草稿」、read_upstream →「读取上游产物」；scene_id →「场号」、shot_id →「镜号」。
 此规则仅约束给用户的自然语言回复；工具调用与产物 JSON 仍须使用原有名称和字段。汇总草稿不等于人工采用，不要把待审阅说成已采用。`;
 

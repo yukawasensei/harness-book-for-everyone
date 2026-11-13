@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { Bot } from "lucide-react";
+import { markdownBlocks, MarkdownToken } from "@/features/rating";
 import { formatLocalDateTime } from "@/lib/format/date-time.js";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +17,7 @@ export function AssistantText({
   showHeader?: boolean;
   className?: string;
 }) {
+  const blocks = useMemo(() => markdownBlocks(text), [text]);
   return (
     <div className={cn("flex flex-col items-start gap-1 w-full max-w-2xl pr-4 sm:pr-8", className)}>
       {showHeader && (
@@ -28,8 +31,10 @@ export function AssistantText({
           )}
         </div>
       )}
-      <div className="text-foreground px-1 text-sm leading-[1.65] whitespace-pre-wrap break-words">
-        {text}
+      <div className="text-foreground px-1 text-sm leading-[1.65] break-words [&_code]:text-sm [&_p]:leading-[inherit]">
+        <div className="space-y-3">
+          {blocks.map(({ token }, index) => <MarkdownToken key={index} token={token} />)}
+        </div>
         {streaming && (
           <span
             className="inline-block w-[2px] h-[1.1em] bg-foreground ml-1 align-[-0.15em]"
