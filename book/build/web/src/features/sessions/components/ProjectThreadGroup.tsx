@@ -1,14 +1,17 @@
-import { Loader2 } from "lucide-react";
+import type { ReactNode } from "react";
 import type { ProjectDetail } from "../../../../../src/server/protocol.js";
-import { TreeRow } from "@/components/common/TreeRow";
-import { Button } from "@/components/ui/button";
+import { AgentOrb } from "@/components/common/AgentOrb";
+import { StatusIndicator } from "@/components/common/StatusIndicator";
 import { cn } from "@/lib/utils";
 import { displayProjectTitle } from "../lib/display-project-title";
 import { isAwaitingDirection, projectAttention, threadTime } from "../lib/thread-list";
 
 /** 左栏项目行：标题 + 相对时间；仅等人时强调点，运行中转圈。 */
-export function ProjectThreadGroup({ project, selected, onSelect }: {
+export function ProjectThreadGroup({ project, selected, onSelect, highlight, runningIndicator }: {
   project: ProjectDetail; selected: boolean; onSelect: () => void;
+  highlight?: ReactNode;
+  /** Replace the visual only; this row owns the position and accessible running label. */
+  runningIndicator?: ReactNode;
 }) {
   const attention = projectAttention(project);
   const waitingLabel = Object.values(project.stages).some(stage => stage.status === "pending_review")
@@ -18,32 +21,33 @@ export function ProjectThreadGroup({ project, selected, onSelect }: {
       : null;
 
   return (
-    <li>
-      <TreeRow asChild active={selected} data-project-item="true" className="w-full">
-        <Button variant="ghost" className="h-auto w-full min-w-0 justify-start gap-1.5" onClick={onSelect}
-          aria-current={selected ? "page" : undefined}>
-          <span
-            className={cn(
-              "min-w-0 flex-1 truncate text-ui",
-              selected ? "font-semibold text-foreground" : "font-normal text-sidebar-foreground/80",
-            )}
-          >
-            {displayProjectTitle(project.title || "未命名项目")}
-          </span>
-          <span className="text-muted-foreground/80 flex shrink-0 items-center gap-1.5 font-mono text-2xs">
-            <span>{threadTime(project.updated_at)}</span>
-            {attention === "running" ? (
-              <Loader2 className="text-primary size-3 animate-spin" aria-label="运行中" />
-            ) : attention === "waiting" && waitingLabel ? (
-              <span
-                className="bg-primary size-1.5 shrink-0 rounded-full"
-                title={waitingLabel}
-                aria-label={waitingLabel}
-              />
-            ) : null}
-          </span>
-        </Button>
-      </TreeRow>
+    <li className="relative" data-project-id={project.id}>
+      <button type="button" data-project-item="true"
+        className="relative flex min-h-list-row w-full min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-left outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        onClick={onSelect}
+        aria-current={selected ? "page" : undefined}>
+        {highlight}
+        <span
+          className={cn(
+            "relative min-w-0 flex-1 truncate text-ui",
+            selected ? "font-semibold text-foreground" : "font-normal text-sidebar-foreground/80",
+          )}
+        >
+          {displayProjectTitle(project.title || "未命名项目")}
+        </span>
+        <span className="text-muted-foreground/80 relative flex shrink-0 items-center gap-1.5 font-mono text-2xs">
+          <span>{threadTime(project.updated_at)}</span>
+          {attention === "running" ? (
+            <span role="img" aria-label="运行中" className="inline-flex size-3 shrink-0 items-center justify-center">
+              {runningIndicator ?? <AgentOrb size={12} aria-label="" role="presentation" />}
+            </span>
+          ) : attention === "waiting" && waitingLabel ? (
+            <span role="img" aria-label={waitingLabel} title={waitingLabel}>
+              <span aria-hidden className="pointer-events-none inline-flex"><StatusIndicator value={{ kind: "process", status: "pending_review" }} showLabel={false} /></span>
+            </span>
+          ) : null}
+        </span>
+      </button>
     </li>
   );
 }

@@ -15,15 +15,17 @@ export function buildShellLayoutApi(
   rightRef: PanelRef,
   leftCollapsed: boolean,
   rightCollapsed: boolean,
+  beforeLeftChange?: (closing: boolean) => void,
 ): ShellLayoutApi {
   return {
     sessionsCollapsed: leftCollapsed,
     workbenchCollapsed: rightCollapsed,
-    collapseSessions: () => leftRef.current?.collapse(),
-    expandSessions: () => expandPanel(leftRef.current),
+    collapseSessions: () => { beforeLeftChange?.(true); leftRef.current?.collapse(); },
+    expandSessions: () => { beforeLeftChange?.(false); expandPanel(leftRef.current); },
     toggleSessions: () => {
       const panel = leftRef.current;
       if (!panel) return;
+      beforeLeftChange?.(!panel.isCollapsed());
       if (panel.isCollapsed()) expandPanel(panel);
       else panel.collapse();
     },

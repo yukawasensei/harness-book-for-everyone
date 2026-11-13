@@ -58,7 +58,7 @@ export function RunChecksContent({
 
   return (
     <>
-      <SheetHeader className="p-4 border-b border-border/60">
+      <SheetHeader className="p-panel border-b border-border/60">
         <SheetTitle className="text-sm font-semibold text-foreground">
           运行与检查
         </SheetTitle>
@@ -67,10 +67,10 @@ export function RunChecksContent({
         </SheetDescription>
       </SheetHeader>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-6">
+      <div className="flex-1 overflow-y-auto p-panel space-y-6">
         <section className="space-y-3" aria-label="本版检查">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider">
+            <h3 className="text-ui font-semibold text-foreground">
               本版检查
             </h3>
             {target.version !== null ? (
@@ -101,7 +101,7 @@ export function RunChecksContent({
         <div className="border-t border-border/60" role="separator" />
 
         <section className="space-y-3" aria-label="运行记录">
-          <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider">
+          <h3 className="text-ui font-semibold text-foreground">
             运行记录
           </h3>
 
@@ -125,7 +125,7 @@ export function RunChecksContent({
               />
 
               <div className="space-y-2">
-                <span className="text-2xs font-medium text-muted-foreground uppercase tracking-wider block">
+                <span className="text-ui font-medium text-muted-foreground uppercase tracking-wider block">
                   全部运行
                 </span>
 
@@ -140,7 +140,7 @@ export function RunChecksContent({
                 ) : null}
 
                 {runsQuery.data?.truncated ? (
-                  <p className="text-2xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     运行记录已截断，仅显示最近记录
                   </p>
                 ) : null}

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import { Menu, PanelLeft, PanelLeftClose, PanelRight, PanelRightClose } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -20,7 +20,7 @@ export function CenterRailHeader({
 }: {
   projectTitle?: string;
   leftCollapsed?: boolean;
-  onToggleLeft?: () => void;
+  onToggleLeft?: MouseEventHandler<HTMLButtonElement>;
   rightCollapsed?: boolean;
   onToggleRight?: () => void;
   hasProject?: boolean;
@@ -34,8 +34,8 @@ export function CenterRailHeader({
 }) {
   const title = projectTitle ? displayProjectTitle(projectTitle) : undefined;
   return (
-    <div className={cn("border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3", className)}>
-      <div className="flex min-w-0 items-center gap-1.5">
+    <div className={cn("border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-panel", className)}>
+      <div className="flex min-w-0 items-center gap-1">
         {narrowSessionsSlot}
         {onToggleLeft ? (
           <Tooltip>
@@ -48,7 +48,7 @@ export function CenterRailHeader({
                 aria-label={leftCollapsed ? "展开项目栏" : "收起项目栏"}
                 onClick={onToggleLeft}
               >
-                {leftCollapsed ? <PanelLeft className="size-3.5" /> : <PanelLeftClose className="size-3.5" />}
+                {leftCollapsed ? <PanelLeft className="size-4" /> : <PanelLeftClose className="size-4" />}
               </Button>
             </TooltipTrigger>
             <TooltipContent>{leftCollapsed ? "展开项目栏" : "收起项目栏"}</TooltipContent>
@@ -78,7 +78,7 @@ export function CenterRailHeader({
                 aria-label={rightCollapsed ? "展开工作台" : "收起工作台"}
                 onClick={onToggleRight}
               >
-                {rightCollapsed ? <PanelRight className="size-3.5" /> : <PanelRightClose className="size-3.5" />}
+                {rightCollapsed ? <PanelRight className="size-4" /> : <PanelRightClose className="size-4" />}
               </Button>
             </TooltipTrigger>
             <TooltipContent>{rightCollapsed ? "展开工作台" : "收起工作台"}</TooltipContent>
@@ -105,7 +105,7 @@ export function CenterRailColumn({
   children: ReactNode;
   projectTitle?: string;
   leftCollapsed?: boolean;
-  onToggleLeft?: () => void;
+  onToggleLeft?: MouseEventHandler<HTMLButtonElement>;
   rightCollapsed?: boolean;
   onToggleRight?: () => void;
   hasProject?: boolean;
@@ -129,9 +129,9 @@ export function CenterRailColumn({
             size="sm"
             variant="outline"
             onClick={onOpenSessions}
-            className="h-7 gap-1.5 text-xs lg:hidden"
+            className="h-8 gap-1.5 text-ui lg:hidden"
           >
-            <Menu className="size-3.5" /> 会话
+            <Menu className="size-4" /> 会话
           </Button>
         }
         narrowArtifactsSlot={
@@ -141,9 +141,9 @@ export function CenterRailColumn({
               size="sm"
               variant="outline"
               onClick={onOpenArtifacts}
-              className="h-7 gap-1.5 text-xs lg:hidden"
+              className="h-8 gap-1.5 text-ui lg:hidden"
             >
-              <PanelRight className="size-3.5" /> 产物
+              <PanelRight className="size-4" /> 产物
             </Button>
           ) : null
         }

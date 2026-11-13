@@ -30,7 +30,7 @@ export function RunRecordList({
             <button
               type="button"
               onClick={() => onSelect(record.id)}
-              className="w-full text-left rounded px-2.5 py-1.5 hover:bg-muted/50 transition-colors flex items-center justify-between gap-2 text-xs border border-border/40 cursor-pointer"
+              className="min-h-list-row w-full text-left rounded px-2.5 py-1.5 hover:bg-muted/50 transition-colors flex items-center justify-between gap-2 text-ui border border-border/40 cursor-pointer"
             >
               <div className="min-w-0 flex-1 space-y-0.5">
                 <div className="flex items-center gap-1.5 font-medium text-foreground">
@@ -40,12 +40,12 @@ export function RunRecordList({
                       v{record.target_version}
                     </span>
                   ) : null}
-                  <span className="text-muted-foreground font-normal">
+                  <span className="text-muted-foreground font-normal text-2xs">
                     · {timeStr}
                   </span>
                 </div>
                 {record.duration_ms !== null ? (
-                  <div className="text-2xs text-muted-foreground">
+                  <div className="text-xs text-muted-foreground">
                     耗时 {(record.duration_ms / 1000).toFixed(1)} 秒
                     {record.scan_truncated ? " · 扫描截断" : ""}
                   </div>

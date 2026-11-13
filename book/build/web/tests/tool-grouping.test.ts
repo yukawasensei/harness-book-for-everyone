@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   extractShortSummary,
   formatToolsSummary,
+  formatStepDuration,
   buildStepGroupTitle,
   TOOL_NAMES,
 } from "../src/features/chat/lib/tool-step-models.js";
@@ -213,10 +214,166 @@ test("groupLiveRows：实时流式状态聚合运行中步骤组", () => {
     assert.equal(group.title, "正在执行第 2 步 · 提交单场剧本");
     assert.equal(group.steps[0].shortSummary, "故事");
     assert.equal(group.steps[1].shortSummary, "S01");
+    assert.equal(group.duration, undefined);
   }
 });
 
-test("ToolStepGroup：折叠时一行中性灰字，自动修正不用警告色，真实失败才用 destructive", async () => {
+test("formatStepDuration：正耗时格式化为 Xs，零/无效不输出", () => {
+  assert.equal(formatStepDuration(2832), "2.8s");
+  assert.equal(formatStepDuration(100), "0.1s");
+  assert.equal(formatStepDuration(0), undefined);
+  assert.equal(formatStepDuration(-1), undefined);
+  assert.equal(formatStepDuration(null), undefined);
+  assert.equal(formatStepDuration(undefined), undefined);
+});
+
+test("groupTranscriptItems：单步完成组用 started_at→ended_at 算用时；无起止不显示、不用整轮 run 耗时凑数", () => {
+  const singleTimed = groupTranscriptItems("run-single", [
+    {
+      type: "tool",
+      name: "propose_directions",
+      label: "提出故事方向",
+      args_summary: "{}",
+      ok: true,
+      started_at: "2026-11-12T11:00:00.000Z",
+      ended_at: "2026-11-12T11:00:00.719Z",
+    },
+  ], { durationMs: 9999 });
+  assert.equal(singleTimed.length, 1);
+  assert.equal(singleTimed[0]?.kind, "tool_group");
+  if (singleTimed[0]?.kind === "tool_group") {
+    assert.equal(singleTimed[0].group.duration, "0.7s");
+    assert.equal(singleTimed[0].group.steps[0]?.startedAt, "2026-11-12T11:00:00.000Z");
+    assert.equal(singleTimed[0].group.steps[0]?.endedAt, "2026-11-12T11:00:00.719Z");
+  }
+
+  const tools = [
+    { type: "tool" as const, name: "read_upstream", label: "读取上游产物", args_summary: "{}", ok: true },
+    { type: "tool" as const, name: "write_draft", label: "提交草稿", args_summary: "{}", ok: true },
+  ];
+  const withRunOnly = groupTranscriptItems("run-dur", tools, { durationMs: 2832 });
+  assert.equal(withRunOnly[0]?.kind, "tool_group");
+  if (withRunOnly[0]?.kind === "tool_group") assert.equal(withRunOnly[0].group.duration, undefined);
+
+  const without = groupTranscriptItems("run-no", tools);
+  assert.equal(without[0]?.kind, "tool_group");
+  if (without[0]?.kind === "tool_group") assert.equal(without[0].group.duration, undefined);
+});
+
+test("groupTranscriptItems：多工具组各自用组内 min(start)→max(end)，不把整轮 run 耗时填到每一组", () => {
+  const segments = groupTranscriptItems("run-multi", [
+    {
+      type: "tool",
+      name: "propose_directions",
+      label: "提出故事方向",
+      args_summary: "{}",
+      ok: true,
+      started_at: "2026-11-12T11:00:00.000Z",
+      ended_at: "2026-11-12T11:00:00.500Z",
+    },
+    { type: "text", text: "请选择方向" },
+    {
+      type: "tool",
+      name: "write_draft",
+      label: "提交草稿",
+      args_summary: "{}",
+      ok: true,
+      started_at: "2026-11-12T11:00:01.000Z",
+      ended_at: "2026-11-12T11:00:02.000Z",
+    },
+    {
+      type: "tool",
+      name: "write_draft",
+      label: "提交草稿",
+      args_summary: "{}",
+      ok: true,
+      started_at: "2026-11-12T11:00:02.200Z",
+      ended_at: "2026-11-12T11:00:03.500Z",
+    },
+  ], { durationMs: 9999 });
+  assert.equal(segments.filter(s => s.kind === "tool_group").length, 2);
+  const first = segments.find(s => s.kind === "tool_group");
+  const second = segments.filter(s => s.kind === "tool_group")[1];
+  assert.ok(first && first.kind === "tool_group");
+  assert.ok(second && second.kind === "tool_group");
+  assert.equal(first.group.duration, "0.5s");
+  assert.equal(second.group.duration, "2.5s");
+});
+
+test("groupLiveRows：完成组用 min(startedAt)→max(endedAt)；缺时间戳不显示用时", () => {
+  const timed = groupLiveRows([
+    {
+      kind: "tool",
+      id: "a",
+      name: "read_upstream",
+      args: {},
+      status: "success",
+      startedAt: "2026-11-12T11:00:00.000Z",
+      endedAt: "2026-11-12T11:00:00.800Z",
+    },
+    {
+      kind: "tool",
+      id: "b",
+      name: "write_draft",
+      args: {},
+      status: "success",
+      startedAt: "2026-11-12T11:00:01.000Z",
+      endedAt: "2026-11-12T11:00:01.400Z",
+    },
+  ]);
+  assert.equal(timed[0]?.kind, "tool_group");
+  if (timed[0]?.kind === "tool_group") assert.equal(timed[0].group.duration, "1.4s");
+
+  const singleLive = groupLiveRows([
+    {
+      kind: "tool",
+      id: "solo",
+      name: "propose_directions",
+      args: {},
+      status: "success",
+      startedAt: "2026-11-12T11:00:00.000Z",
+      endedAt: "2026-11-12T11:00:00.719Z",
+    },
+  ]);
+  if (singleLive[0]?.kind === "tool_group") assert.equal(singleLive[0].group.duration, "0.7s");
+
+  const untimed = groupLiveRows([
+    { kind: "tool", id: "a", name: "read_upstream", args: {}, status: "success" },
+    { kind: "tool", id: "b", name: "write_draft", args: {}, status: "success" },
+  ]);
+  if (untimed[0]?.kind === "tool_group") assert.equal(untimed[0].group.duration, undefined);
+});
+
+test("appendEvent：tool_execution_end 保留 startedAt，写入 endedAt", async () => {
+  const { appendEvent } = await import("../src/features/chat/lib/append-event.js");
+  const started = appendEvent([], {
+    type: "tool_execution_start",
+    stage: "story",
+    run_id: "r1",
+    toolCallId: "c1",
+    toolName: "read_upstream",
+    args: {},
+  });
+  assert.equal(started[0]?.kind, "tool");
+  if (started[0]?.kind !== "tool") return;
+  assert.ok(started[0].startedAt);
+  assert.equal(started[0].endedAt, undefined);
+
+  const ended = appendEvent(started, {
+    type: "tool_execution_end",
+    stage: "story",
+    run_id: "r1",
+    toolCallId: "c1",
+    toolName: "read_upstream",
+    isError: false,
+    result: { ok: true },
+  });
+  assert.equal(ended[0]?.kind, "tool");
+  if (ended[0]?.kind !== "tool") return;
+  assert.equal(ended[0].startedAt, started[0].startedAt);
+  assert.ok(ended[0].endedAt);
+  assert.ok(ended[0].status === "success");
+});test("ToolStepGroup：折叠时一行中性灰字，自动修正不用警告色，真实失败才用 destructive", async () => {
   const { renderToStaticMarkup } = await import("react-dom/server");
   const { createElement } = await import("react");
   const { ToolStepGroup } = await import("../src/features/chat/components/ToolStepGroup.js");

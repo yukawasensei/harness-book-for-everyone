@@ -4,7 +4,18 @@ import { runSummary, stageNames } from "../../artifacts/lib/presentation.js";
 
 export type TimelineRow =
   | { kind: "text" | "user" | "note"; id: string; text: string; at?: string; details?: string[] }
-  | { kind: "tool"; id: string; name: string; args: unknown; status: "running" | "success" | "error" | "unknown"; result?: unknown };
+  | {
+      kind: "tool";
+      id: string;
+      name: string;
+      args: unknown;
+      status: "running" | "success" | "error" | "unknown";
+      result?: unknown;
+      /** @deprecated 旧单一时间戳；新路径用 startedAt / endedAt */
+      at?: string;
+      startedAt?: string;
+      endedAt?: string;
+    };
 
 export function appendEvent(rows: TimelineRow[], event: ProjectEvent): TimelineRow[] {
   // 页面只保留最近 300 个块；完整会话由服务端 sessions 保存。
@@ -25,15 +36,24 @@ export function appendEvent(rows: TimelineRow[], event: ProjectEvent): TimelineR
       }
       return [...rows, { kind: "text", id: `${event.run_id}:text:${rows.length}`, text: event.assistantMessageEvent.delta }];
     }
-    case "tool_execution_start": return [...rows, {
-      kind: "tool", id: `${event.run_id}:${event.toolCallId}`, name: event.toolName, args: event.args, status: "running",
-    }];
+    case "tool_execution_start": {
+      const startedAt = new Date().toISOString();
+      return [...rows, {
+        kind: "tool", id: `${event.run_id}:${event.toolCallId}`, name: event.toolName, args: event.args, status: "running",
+        startedAt, at: startedAt,
+      }];
+    }
     case "tool_execution_end": {
       const id = `${event.run_id}:${event.toolCallId}`;
       const existing = rows.find(row => row.id === id);
+      const endedAt = new Date().toISOString();
+      const startedAt = existing?.kind === "tool" ? existing.startedAt ?? existing.at : undefined;
       const tool: TimelineRow = {
         kind: "tool", id, name: event.toolName, args: existing?.kind === "tool" ? existing.args : "连接中断，参数未收到",
         status: event.isError ? "error" : "success", result: event.result,
+        ...(startedAt ? { startedAt } : {}),
+        endedAt,
+        at: endedAt,
       };
       return existing ? rows.map(row => row.id === id ? tool : row) : [...rows, tool];
     }

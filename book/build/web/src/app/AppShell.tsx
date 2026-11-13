@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup, usePanelRef } from "@/components/ui/resizable";
+import { usePanelMotion } from "@/features/workbench";
 import { cn } from "@/lib/utils";
 import { CenterRailColumn } from "./CenterRail";
 import { LeftRailColumn } from "./LeftRail";
@@ -45,6 +46,8 @@ export function AppShell({
   onCreateProject?: () => void;
   header?: ReactNode;
 }) {
+  const panelsContainerRef = useRef<HTMLDivElement>(null);
+  const { prepare: prepareLeftMotion, stop: stopPanelMotion } = usePanelMotion(panelsContainerRef);
   const leftRef = usePanelRef();
   const rightRef = usePanelRef();
   const rightContentRef = useRef<HTMLElement>(null);
@@ -77,9 +80,10 @@ export function AppShell({
     }
   }, [hasProject, onArtifactsOpenChange]);
 
-  function toggleLeft() {
+  function toggleLeft(event: MouseEvent<HTMLButtonElement>) {
     const panel = leftRef.current;
     if (!panel) return;
+    prepareLeftMotion(!panel.isCollapsed(), event.detail !== 0);
     if (panel.isCollapsed()) {
       panel.expand();
       if (panel.getSize().inPixels < 180) panel.resize(200);
@@ -96,8 +100,8 @@ export function AppShell({
   }
 
   const shellLayout = useMemo(
-    () => buildShellLayoutApi(leftRef, rightRef, leftCollapsed, rightCollapsed),
-    [leftCollapsed, rightCollapsed, leftRef, rightRef],
+    () => buildShellLayoutApi(leftRef, rightRef, leftCollapsed, rightCollapsed, prepareLeftMotion),
+    [leftCollapsed, rightCollapsed, leftRef, rightRef, prepareLeftMotion],
   );
 
   const leftColumn = (
@@ -130,7 +134,8 @@ export function AppShell({
   return (
     <ShellLayoutContext.Provider value={shellLayout}>
       <div className={cn("bg-background flex h-dvh min-h-0 min-w-0 flex-col overflow-x-hidden", className)}>
-        <div className="hidden min-h-0 min-w-0 flex-1 lg:flex">
+        <div ref={panelsContainerRef} onPointerDownCapture={stopPanelMotion} onKeyDownCapture={stopPanelMotion}
+          className="hidden min-h-0 min-w-0 flex-1 lg:flex">
           <ResizablePanelGroup
             key={hasProject ? "with-workbench" : "chat-only"}
             id="studio-shell"

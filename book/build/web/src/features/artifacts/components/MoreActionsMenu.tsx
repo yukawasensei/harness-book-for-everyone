@@ -59,7 +59,7 @@ export function MoreActionsMenu({
           <span className="inline-flex">
             <DropdownMenuTrigger asChild>
               <Button type="button" size="icon" variant="ghost" className="size-7 text-muted-foreground" aria-label="更多操作">
-                <MoreHorizontal className="size-3.5" />
+                <MoreHorizontal className="size-4" />
               </Button>
             </DropdownMenuTrigger>
           </span>
@@ -67,24 +67,24 @@ export function MoreActionsMenu({
         <TooltipContent>更多操作</TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem disabled={!onOpenRunChecks} onClick={onOpenRunChecks} className="gap-2 text-xs">
+        <DropdownMenuItem disabled={!onOpenRunChecks} onClick={onOpenRunChecks} className="gap-2 text-ui">
           <ListChecks className="size-3.5 shrink-0" /><span>运行与检查</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuLabel className="text-xs">操作</DropdownMenuLabel>
         {review?.onDiscard && (
-          <DropdownMenuItem disabled={review.discardDisabled || !hasVersion} title={review.discardTitle} onClick={review.onDiscard} className="gap-2 text-xs">
+          <DropdownMenuItem disabled={review.discardDisabled || !hasVersion} title={review.discardTitle} onClick={review.onDiscard} className="gap-2 text-ui">
             <Trash2 className="size-3.5 shrink-0" />
             <span>丢弃此版本</span>
           </DropdownMenuItem>
         )}
         {stage === "board" && (
-          <DropdownMenuItem disabled={!hasVersion || busy} onClick={onExport} className="gap-2 text-xs">
+          <DropdownMenuItem disabled={!hasVersion || busy} onClick={onExport} className="gap-2 text-ui">
             <Download className="size-3.5 shrink-0" />
             <span>导出分镜板</span>
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem disabled={!hasVersion || busy} onClick={onOpenRating} className="gap-2 text-xs">
+        <DropdownMenuItem disabled={!hasVersion || busy} onClick={onOpenRating} className="gap-2 text-ui">
           <Star className="size-3.5 shrink-0" />
           <span>{hasRating ? "修改评分" : "产物评分"}</span>
         </DropdownMenuItem>
@@ -93,16 +93,16 @@ export function MoreActionsMenu({
           <>
             <DropdownMenuSeparator />
             <DropdownMenuLabel className="text-xs text-warning-text">待更新处理</DropdownMenuLabel>
-            <DropdownMenuItem disabled={runDisabled} onClick={onRun} title={busyReason ?? runReason ?? "使用当前上游重新创作，生成新版本"} className="gap-2 text-xs">
+            <DropdownMenuItem disabled={runDisabled} onClick={onRun} title={busyReason ?? runReason ?? "使用当前上游重新创作，生成新版本"} className="gap-2 text-ui">
               <RefreshCw className="size-3.5 shrink-0" />
               <span>返工运行</span>
             </DropdownMenuItem>
-            <DropdownMenuItem disabled={Boolean(busyReason)} onClick={onConfirmValid} title={busyReason ?? runReason ?? "填写理由，保留内容并更新来源"} className="gap-2 text-xs">
+            <DropdownMenuItem disabled={Boolean(busyReason)} onClick={onConfirmValid} title={busyReason ?? runReason ?? "填写理由，保留内容并更新来源"} className="gap-2 text-ui">
               <CheckCircle className="size-3.5 shrink-0" />
               <span>确认仍然有效</span>
             </DropdownMenuItem>
             {stage === "board" && (
-              <DropdownMenuItem disabled={reassembleDisabled} onClick={onReassemble} title={busyReason ?? reassembleReason ?? "沿用镜头部分、更新固定设定，不调用模型"} className="gap-2 text-xs">
+              <DropdownMenuItem disabled={reassembleDisabled} onClick={onReassemble} title={busyReason ?? reassembleReason ?? "沿用镜头部分、更新固定设定，不调用模型"} className="gap-2 text-ui">
                 <Layers className="size-3.5 shrink-0" />
                 <span>重新拼装</span>
               </DropdownMenuItem>

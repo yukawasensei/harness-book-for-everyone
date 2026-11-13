@@ -46,7 +46,7 @@ export function EmptyState({
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center justify-center gap-6 px-4 py-8 text-center">
       <div className="space-y-2">
         <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted/40 text-foreground/80">
-          <Clapperboard className="size-6" />
+          <Clapperboard className="size-4" />
         </div>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           你想拍一部什么样的短片？

@@ -23,7 +23,7 @@ export function ReviewDialog({ open, version, adoptedVersion, busy, error, stage
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-base">{title} · v{version}</DialogTitle>
-          <DialogDescription className="text-xs">
+          <DialogDescription className="text-sm">
             {open === "adopt" ? switchAdoptDescription(adoptedVersion, version, stage) : DISCARD_ACTION_HINT}
           </DialogDescription>
         </DialogHeader>

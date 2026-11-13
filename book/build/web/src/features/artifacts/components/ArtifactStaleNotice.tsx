@@ -1,11 +1,11 @@
-import { AlertTriangle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export function ArtifactStaleNotice({ isStale }: { isStale?: boolean }) {
   if (!isStale) return null;
   return (
     <Alert variant="warning" className="flex items-start gap-2 [&>svg]:static [&>svg]:left-auto [&>svg]:top-auto [&>svg+div]:translate-y-0">
-      <AlertTriangle className="size-4 shrink-0" />
+      <AlertCircle className="size-4 shrink-0" />
       <div className="space-y-0.5">
         <AlertTitle>当前阶段待更新</AlertTitle>
         <AlertDescription className="text-muted-foreground text-xs">

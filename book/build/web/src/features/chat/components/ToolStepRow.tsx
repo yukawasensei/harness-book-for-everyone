@@ -1,13 +1,16 @@
 import { useState } from "react";
-import { CheckCircle2, AlertTriangle, Loader2, Circle, ChevronDown } from "lucide-react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { CheckCircle2, AlertCircle, Circle, ChevronDown } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useMotionPresets } from "@/hooks/use-motion-presets";
 import { TechnicalDetails } from "@/components/common/TechnicalDetails";
+import { AgentOrb } from "@/components/common/AgentOrb";
 import { cn } from "@/lib/utils";
 import { formatToolArgs } from "../lib/format-tool-args.js";
 import type { ToolStepItem } from "../lib/tool-step-models.js";
 
 export function ToolStepRow({ step }: { step: ToolStepItem }) {
   const [open, setOpen] = useState(false);
+  const { expandHeight } = useMotionPresets();
   const formatted = formatToolArgs(step.args ?? step.args_summary);
   const resultText =
     step.error ||
@@ -19,35 +22,41 @@ export function ToolStepRow({ step }: { step: ToolStepItem }) {
   const hasDetails = formatted.lines.length > 0 || Boolean(formatted.technical) || Boolean(resultText);
 
   return (
-    <div className="w-full text-xs">
-      <Collapsible open={open} onOpenChange={setOpen}>
-        <CollapsibleTrigger asChild disabled={!hasDetails}>
-          <button
-            type="button"
-            className={cn(
-              "flex w-full items-center justify-between gap-2 py-1 px-1.5 rounded text-left transition-colors",
-              hasDetails ? "hover:bg-muted/35 cursor-pointer" : "cursor-default",
-            )}
-          >
-            <div className="flex min-w-0 items-center gap-2">
-              {step.status === "running" && <Loader2 className="size-3 text-foreground animate-spin shrink-0" />}
-              {step.status === "success" && <CheckCircle2 className="size-3 text-muted-foreground/60 shrink-0" />}
-              {step.status === "error" && <AlertTriangle className="size-3 text-warning-text shrink-0" />}
-              {step.status === "unknown" && <Circle className="size-3 text-muted-foreground/40 shrink-0" />}
-              <span className="font-mono text-xs text-foreground/90 shrink-0">{step.displayName}</span>
-              {step.shortSummary && <span className="text-muted-foreground text-xs truncate">{step.shortSummary}</span>}
-              {step.status === "error" && <span className="text-warning-text text-xs shrink-0 font-medium">被拒绝</span>}
-              {step.isSelfCorrectionRetry && <span className="text-muted-foreground text-xs shrink-0">重试通过</span>}
-            </div>
-            {hasDetails && (
-              <ChevronDown
-                className={cn("size-3 text-muted-foreground/50 shrink-0 transition-transform duration-moderate ease-fluid", open && "rotate-180")}
-              />
-            )}
-          </button>
-        </CollapsibleTrigger>
+    <div className="w-full text-ui">
+      <button
+        type="button"
+        disabled={!hasDetails}
+        onClick={() => {
+          if (hasDetails) setOpen(prev => !prev);
+        }}
+        className={cn(
+          "flex w-full items-center justify-between gap-2 py-1.5 px-2 rounded-md text-left transition-colors min-h-[32px]",
+          hasDetails ? "hover:bg-muted/35 cursor-pointer" : "cursor-default",
+        )}
+        aria-expanded={hasDetails ? open : undefined}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          {step.status === "running" && <AgentOrb size="sm" aria-label="正在执行" className="shrink-0" />}
+          {step.status === "success" && <CheckCircle2 className="size-3 text-muted-foreground/60 shrink-0" />}
+          {step.status === "error" && <AlertCircle className="size-3 text-warning-text shrink-0" />}
+          {step.status === "unknown" && <Circle className="size-3 text-muted-foreground/40 shrink-0" />}
+          <span className="font-mono text-ui text-foreground/90 shrink-0">{step.displayName}</span>
+          {step.shortSummary && <span className="text-muted-foreground text-xs truncate">{step.shortSummary}</span>}
+          {step.status === "error" && <span className="text-warning-text text-xs shrink-0 font-medium">被拒绝</span>}
+          {step.isSelfCorrectionRetry && <span className="text-muted-foreground text-xs shrink-0">重试通过</span>}
+        </div>
         {hasDetails && (
-          <CollapsibleContent>
+          <ChevronDown
+            className={cn("size-3 text-muted-foreground/50 shrink-0 transition-transform duration-moderate ease-fluid", open && "rotate-180")}
+          />
+        )}
+      </button>
+      <AnimatePresence initial={false}>
+        {hasDetails && open && (
+          <motion.div
+            {...expandHeight}
+            className="overflow-hidden"
+          >
             <div className="ml-3.5 pl-4 pr-1 py-1.5 space-y-2 border-l border-border/30 text-2xs text-muted-foreground">
               {formatted.lines.length > 0 && (
                 <div className="space-y-1 rounded bg-muted/30 border border-border/20 p-2 text-foreground">
@@ -80,9 +89,9 @@ export function ToolStepRow({ step }: { step: ToolStepItem }) {
                 </div>
               )}
             </div>
-          </CollapsibleContent>
+          </motion.div>
         )}
-      </Collapsible>
+      </AnimatePresence>
     </div>
   );
 }

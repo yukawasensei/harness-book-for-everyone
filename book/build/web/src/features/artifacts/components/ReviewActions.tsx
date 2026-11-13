@@ -24,7 +24,7 @@ export function ReviewActions({
         disabled={Boolean(adoptReason)}
         title={adoptReason ?? ADOPT_ACTION_HINT}
         onClick={requestAdopt}
-        className="h-7.5 text-xs"
+        className="h-8 text-ui"
       >
         {adoptLabel}
       </Button>
@@ -35,7 +35,7 @@ export function ReviewActions({
           disabled={Boolean(discardReason)}
           title={discardReason ?? DISCARD_ACTION_HINT}
           onClick={() => setOpen("discard")}
-          className="h-7.5 text-xs text-muted-foreground hover:text-destructive"
+          className="h-8 text-ui text-muted-foreground hover:text-destructive"
         >
           丢弃此版本
         </Button>

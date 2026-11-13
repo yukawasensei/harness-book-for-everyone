@@ -1,5 +1,5 @@
 import type { Brief, Bible } from "@contracts";
-import { AlertTriangle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { BRIEF_GROUPS, fieldsInGroup, type BriefFieldMeta } from "../lib/fields";
 import { sourceOf } from "../lib/source";
 import { formatExceptionTarget, resolveExceptionTarget } from "../lib/resolve-target";
@@ -53,7 +53,7 @@ function ExceptionsView({ brief, bible }: { brief: Brief; bible?: Bible | null }
               <span>{formatExceptionTarget(resolved)}</span>
               {resolved.missing && (
                 <span className="text-warning-text inline-flex items-center gap-0.5 text-xs">
-                  <AlertTriangle className="size-3" aria-hidden />
+                  <AlertCircle className="size-3" aria-hidden />
                   设定中未找到
                 </span>
               )}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import type { RunResult } from "../../../../../src/server/protocol.js";
 import { stageNames } from "../lib/presentation.js";
 import { formatLocalDateTime } from "@/lib/format/date-time.js";
@@ -22,7 +22,7 @@ export function InterruptedRunNotice({ run }: { run: RunResult | null | undefine
   if (run?.stop_reason !== "interrupted") return null;
   return (
     <Alert variant="warning" className="flex items-start gap-2 [&>svg]:static [&>svg]:left-auto [&>svg]:top-auto [&>svg+div]:translate-y-0">
-      <AlertTriangle className="size-4 shrink-0" />
+      <AlertCircle className="size-4 shrink-0" />
       <div className="space-y-0.5">
         <AlertTitle>上次运行被中断 · {stageNames[run.stage]}</AlertTitle>
         <AlertDescription className="text-muted-foreground">

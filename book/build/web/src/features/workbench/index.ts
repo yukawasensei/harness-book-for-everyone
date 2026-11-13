@@ -31,3 +31,5 @@ export {
 export { BRIEF_NODE_ID } from "./lib/build-tree";
 export { RunRecordsPreview } from "./components/RunRecordsPreview";
 export { storageKey } from "./lib/tab-storage";
+
+export { usePanelMotion } from "./hooks/use-panel-motion";

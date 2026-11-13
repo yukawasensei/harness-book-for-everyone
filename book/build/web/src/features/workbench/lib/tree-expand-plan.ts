@@ -1,9 +1,9 @@
-export type TreeExpandPlan = "sheet";
-/** U09: all widths use an overlay; opening the tree never changes shell panels. */
-export function planArtifactTreeExpand(_input?: {
+export type TreeExpandPlan = "inline" | "overlay";
+/** Measure the workbench itself, including both draft and tree columns. */
+export function planArtifactTreeExpand(input?: {
   contentWidthPx: number;
-  treeWidthPx: number;
-  sessionsCollapsed: boolean;
+  treeWidthPx?: number;
+  sessionsCollapsed?: boolean;
 }): TreeExpandPlan {
-  return "sheet";
+  return (input?.contentWidthPx ?? 0) < 720 ? "overlay" : "inline";
 }

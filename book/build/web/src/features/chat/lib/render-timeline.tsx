@@ -6,8 +6,12 @@ import { AssistantText } from "../components/AssistantText";
 import { ToolStepGroup } from "../components/ToolStepGroup";
 import { SystemNotice } from "../components/SystemNotice";
 
-export function renderRunTranscript(runId: string, transcript: TranscriptItem[]): ReactElement[] {
-  const segments = groupTranscriptItems(runId, transcript);
+export function renderRunTranscript(
+  runId: string,
+  transcript: TranscriptItem[],
+  durationMs?: number,
+): ReactElement[] {
+  const segments = groupTranscriptItems(runId, transcript, { durationMs });
   return segments.map(seg => {
     if (seg.kind === "text") {
       return <AssistantText key={seg.id} text={seg.text} />;

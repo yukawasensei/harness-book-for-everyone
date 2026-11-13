@@ -98,7 +98,7 @@ export function RatingDialog({
           <div className="space-y-3">
             {dimensions.map(key => (
               <div key={key} className="space-y-1">
-                <label className="text-xs font-medium text-foreground block">
+                <label className="text-ui font-medium text-foreground block">
                   {SCORE_LABELS[key]}
                 </label>
                 <select
@@ -128,7 +128,7 @@ export function RatingDialog({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-foreground block">评分说明</label>
+            <label className="text-ui font-medium text-foreground block">评分说明</label>
             <Textarea
               aria-label="评分说明"
               value={note}
@@ -148,7 +148,7 @@ export function RatingDialog({
           )}
 
           {message && (
-            <p className="text-primary text-xs font-medium" role="status">
+            <p className="text-primary text-ui font-medium" role="status">
               {message}
             </p>
           )}
@@ -160,7 +160,7 @@ export function RatingDialog({
               variant="outline"
               disabled={busy || saving}
               onClick={() => void handleDownload()}
-              className="gap-1 text-ui font-medium h-7.5"
+              className="gap-1 text-ui font-medium h-8"
             >
               <Download className="size-3.5" /> 导出评分汇总
             </Button>
@@ -171,7 +171,7 @@ export function RatingDialog({
                 variant="ghost"
                 disabled={busy || saving}
                 onClick={() => onOpenChange(false)}
-                className="text-ui font-medium h-7.5"
+                className="text-ui font-medium h-8"
               >
                 取消
               </Button>
@@ -179,7 +179,7 @@ export function RatingDialog({
                 type="submit"
                 size="sm"
                 disabled={busy || saving || !hasScores}
-                className="text-ui font-medium h-7.5"
+                className="text-ui font-medium h-8"
               >
                 保存评分
               </Button>

@@ -36,7 +36,7 @@ export function ExpandedPreview({
         <h2 id="expanded-preview-title" className="text-base font-semibold text-foreground">
           {stageNames[stage]} · v{version} · 放大预览
         </h2>
-        <Button type="button" size="sm" variant="outline" onClick={onClose} className="h-7.5 px-3 text-xs">
+        <Button type="button" size="sm" variant="outline" onClick={onClose} className="h-8 px-3 text-ui">
           收起预览
         </Button>
       </header>

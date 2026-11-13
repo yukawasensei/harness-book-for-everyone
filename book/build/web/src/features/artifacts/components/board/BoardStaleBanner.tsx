@@ -1,4 +1,4 @@
-import { AlertTriangle, Info, Layers } from "lucide-react";
+import { AlertCircle, Info, Layers } from "lucide-react";
 import type { Stage } from "../../../../../../src/contracts/index.js";
 import type { ProjectDetail } from "../../../../../../src/server/protocol.js";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -48,7 +48,7 @@ export function BoardStaleBanner({
       aria-label="待更新提醒"
       className="flex flex-wrap items-start gap-x-2.5 gap-y-2 border border-warning/40 [&>svg]:static [&>svg]:left-auto [&>svg]:top-auto [&>svg+div]:translate-y-0"
     >
-      <AlertTriangle className="size-4 shrink-0" />
+      <AlertCircle className="size-4 shrink-0" />
       <div className="min-w-0 flex-1 basis-48 space-y-1">
         <AlertTitle className="text-foreground">
           设定集已更新（如修改了角色或场景外观），当前分镜板使用的是旧外观描述。

@@ -13,7 +13,7 @@ const KIND_MARK = { equal: " ", add: "+", remove: "-" };
 function CompareLines({ lines, onlyChanged, json = false }: { lines: DiffLine[]; onlyChanged: boolean; json?: boolean }) {
   const inline = json ? lines.map(line => ({ ...line, parts: [{ text: line.text, changed: true }] })) : inlineDiffLines(lines);
   return (
-    <div className={cn(json ? "font-mono text-xs leading-relaxed" : "font-sans text-sm leading-relaxed")}>
+    <div className={cn(json ? "font-mono text-xs leading-relaxed" : "font-sans text-sm")}>
       {inline.filter(line => !onlyChanged || line.kind !== "equal").map((line, index) => (
         <div key={index} className={cn("flex px-2 py-1", KIND_CLASS[line.kind])}>
           <span aria-hidden="true" className="text-muted-foreground w-4 shrink-0 select-none font-mono text-xs">{KIND_MARK[line.kind]}</span>

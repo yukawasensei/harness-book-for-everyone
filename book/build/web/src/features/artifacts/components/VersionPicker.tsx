@@ -47,7 +47,7 @@ export function VersionPicker({
   const select = versions.length > 0 && version !== null ? (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "h-7 gap-1 px-1 text-xs font-mono" : "h-7.5 gap-1.5 text-xs font-medium"} aria-label="选择产物版本">
+        <Button type="button" variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "h-8 gap-1 px-1 text-ui font-mono" : "h-8 gap-1.5 text-ui font-medium"} aria-label="选择产物版本">
           <span>{selectLabel}</span>
           <ChevronDown className="size-3.5 opacity-60" />
         </Button>
@@ -56,16 +56,16 @@ export function VersionPicker({
         {versions.map(v => {
           const vStatus = state?.reviews?.[v]?.status ?? (state?.adopted_version === v ? "adopted" : "pending");
           return (
-            <DropdownMenuItem key={v} onClick={() => onVersionChange(v)} className="justify-between text-xs">
+            <DropdownMenuItem key={v} onClick={() => onVersionChange(v)} className="justify-between text-ui">
               <span className={v === version ? "font-semibold" : undefined}>v{v} · {reviewLabels[vStatus]}</span>
-              {state?.adopted_version === v && <span className="text-primary text-2xs">采用中</span>}
+              {state?.adopted_version === v && <span className="text-primary text-xs">采用中</span>}
             </DropdownMenuItem>
           );
         })}
       </DropdownMenuContent>
     </DropdownMenu>
   ) : (
-    <Button variant="outline" size="sm" disabled className="h-7.5 text-xs">暂无草稿</Button>
+    <Button variant="outline" size="sm" disabled className="h-8 text-ui">暂无草稿</Button>
   );
 
   if (compact) return <div className="flex items-center gap-1 whitespace-nowrap text-xs">
@@ -74,12 +74,12 @@ export function VersionPicker({
   </div>;
 
   return (
-    <div className="border-border/60 bg-card/60 space-y-2 border-b p-3">
+    <div className="border-border/60 bg-card/60 space-y-2 border-b p-panel">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {select}
           {isAdopted && (
-            <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-2xs">
+            <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-xs">
               当前采用
             </Badge>
           )}

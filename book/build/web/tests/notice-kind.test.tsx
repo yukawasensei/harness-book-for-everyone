@@ -10,7 +10,7 @@ function renderNote(fields: Partial<Extract<TimelineItem, { kind: "assistant_not
   }]} placeholder="说说你的想法" onSend={() => {}} />);
 }
 
-for (const [notice_kind, icon] of [["quota", "clock"], ["stale", "triangle-alert"], ["error", "circle-alert"], ["interrupted", "circle-alert"]] as const) {
+for (const [notice_kind, icon] of [["quota", "clock"], ["stale", "circle-alert"], ["error", "circle-alert"], ["interrupted", "circle-alert"]] as const) {
   test(`ChatPane 按 ${notice_kind} 字段渲染提示，文案不含关键词`, () => {
     const html = renderNote({ notice_kind });
     assert.match(html, /系统提示/);

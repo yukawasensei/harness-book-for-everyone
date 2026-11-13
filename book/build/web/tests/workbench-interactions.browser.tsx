@@ -12,6 +12,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ProjectDetail, ServerConfig } from "../../src/server/protocol";
 import { Workbench } from "../src/features/workbench/components/Workbench";
 import { storageKey } from "../src/features/workbench/lib/tab-storage";
+import { treePanelStorageKey } from "../src/features/workbench/lib/tree-panel-storage";
 import { TooltipProvider } from "../src/components/ui/tooltip";
 import type { WorkbenchContent } from "../src/features/workbench/lib/tabs";
 import { AppShell } from "../src/app/AppShell";
@@ -58,6 +59,8 @@ export async function runVersionLoopRegression() {
   window.EventSource = class { close() {} } as unknown as typeof EventSource;
   console.error = (...args) => { errors.push(args.map(String).join(" ")); };
   const key = storageKey(project.id), previous = localStorage.getItem(key);
+  const treeKey = treePanelStorageKey(project.id), previousTree = localStorage.getItem(treeKey);
+  localStorage.setItem(treeKey, JSON.stringify({ open: false, width: 260 }));
   localStorage.setItem(key, JSON.stringify({ formatVersion: 2, openStages: [{ stage: "script", version: 1, anchor: null }], activeId: "artifact:script" }));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const root = createRoot(document.getElementById("test-root")!, { onUncaughtError: error => errors.push(String(error)) });
@@ -85,19 +88,22 @@ export async function runVersionLoopRegression() {
     const navigation = document.querySelector('[aria-label="阶段工序"]');
     check(navigation?.querySelectorAll('[role="tab"]').length === 5, "fixed stage navigation missing");
     check(!navigation?.textContent?.includes("总览"), "overview still in navigation");
-    check(!document.getElementById("workbench-tree"), "persistent tree strip still mounted");
+    check(document.querySelector('[aria-label="文件树"]')?.getAttribute("aria-pressed") === "false", "tree did not start collapsed");
     (document.querySelector('[aria-label="文件树"]') as HTMLButtonElement).click();
-    await until(() => Boolean(document.querySelector('[role="dialog"] [aria-label="产物文件树面板"]')), "tree Sheet did not open");
-    const briefEntry = document.querySelector('[role="dialog"] [data-tree-id="brief"]') as HTMLElement;
+    await until(() => document.querySelector('[aria-label="文件树"]')?.getAttribute("aria-pressed") === "true", "tree panel did not open");
+    const briefEntry = document.querySelector('[aria-label="文件树展开面板"] [data-tree-id="brief"]') as HTMLElement;
     check(briefEntry, "brief entry missing from tree");
     briefEntry.click();
-    await until(() => !document.querySelector('[role="dialog"]') && currentContent()?.kind === "brief", "tree selection did not navigate and close Sheet");
+    await until(() => currentContent()?.kind === "brief", "tree selection did not navigate");
+    check(document.querySelector('[aria-label="文件树"]')?.getAttribute("aria-pressed") === "true", "tree selection closed panel");
+    check(!document.querySelector('[role="dialog"]'), "tree created a modal dialog");
     check(errors.length === 0, `React errors during stage switching: ${errors.join("; ")}`);
     return { commits, requests, errors };
   } finally {
     root.unmount(); client.clear();
     window.fetch = originalFetch; window.EventSource = originalSource; console.error = originalError;
     if (previous === null) localStorage.removeItem(key); else localStorage.setItem(key, previous);
+    if (previousTree === null) localStorage.removeItem(treeKey); else localStorage.setItem(treeKey, previousTree);
   }
 }
 

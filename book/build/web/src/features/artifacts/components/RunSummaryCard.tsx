@@ -42,9 +42,9 @@ export function RunSummaryCard({
       defaultOpen={defaultOpen}
       className={cn("min-w-0 border-t border-border/60 pt-3 text-xs text-muted-foreground", className)}
     >
-      <CollapsibleTrigger className="group flex w-full min-w-0 items-center gap-1 text-left hover:text-foreground cursor-pointer select-none">
+      <CollapsibleTrigger className="group flex min-h-list-row w-full min-w-0 items-center gap-1 text-left hover:text-foreground cursor-pointer select-none">
         <ChevronDown className="size-3.5 shrink-0 transition-transform duration-moderate ease-fluid group-data-[state=open]:rotate-180" />
-        <span className={cn("truncate font-medium", summary.failed && "text-destructive")}>
+        <span className={cn("truncate text-ui font-medium", summary.failed && "text-destructive")}>
           {running ? "当前运行" : "最近运行"}：{stageNames[summary.stage]} · {summary.text}{progress ? ` · ${progress}` : ""}
         </span>
       </CollapsibleTrigger>

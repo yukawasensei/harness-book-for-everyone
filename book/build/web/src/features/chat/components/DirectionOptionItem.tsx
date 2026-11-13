@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { motion } from "motion/react";
+import { fast } from "@/lib/motion";
 import type { DirectionSet } from "../../../../../src/contracts/directions.js";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
@@ -24,7 +26,7 @@ export function DirectionOptionItem({
   return (
     <div
       className={cn(
-        "rounded-lg p-3 transition-colors duration-fast text-left",
+        "rounded-lg p-3 transition-colors duration-fast ease-fluid text-left",
         readOnly
           ? isChosen
             ? "bg-accent/40 ring-1 ring-primary/40"
@@ -49,22 +51,30 @@ export function DirectionOptionItem({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-muted text-foreground shrink-0">
+            <span className="font-mono text-2xs font-semibold px-1.5 py-0.5 rounded bg-muted text-foreground/80 shrink-0">
               {option.option_id}
             </span>
-            <span className="text-sm font-semibold text-foreground truncate">
+            <span className="text-ui font-medium text-foreground truncate">
               {option.title}
             </span>
           </div>
           {selected || isChosen ? (
-            <span className="inline-flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground shrink-0">
-              <Check className="size-2.5" />
+            <span className="inline-flex size-3.5 items-center justify-center rounded-full border border-primary text-primary shrink-0">
+              <motion.span
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={fast}
+                className="size-1.5 rounded-full bg-primary"
+              />
             </span>
           ) : (
-            <span className="inline-flex size-4 items-center justify-center rounded-full border border-border/80 shrink-0" aria-hidden="true" />
+            <span
+              className="inline-flex size-3.5 items-center justify-center rounded-full border border-border/80 shrink-0"
+              aria-hidden="true"
+            />
           )}
         </div>
-        <p className="text-sm text-foreground/90 font-normal mt-1 leading-relaxed">
+        <p className="text-xs text-muted-foreground font-normal mt-1 leading-relaxed">
           {option.logline}
         </p>
       </div>

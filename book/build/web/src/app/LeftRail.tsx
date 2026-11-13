@@ -16,12 +16,12 @@ export function LeftRailHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("border-border/80 flex h-11 shrink-0 items-center justify-between border-b px-3", className)}>
+    <div className={cn("border-border/80 flex h-11 shrink-0 items-center justify-between border-b px-panel", className)}>
       <div className="flex min-w-0 items-center gap-2">
         <Clapperboard className="text-primary size-4 shrink-0" aria-hidden="true" />
         <span className="text-ui truncate font-semibold tracking-tight">织影</span>
       </div>
-      <div className="flex shrink-0 items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-1">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -32,7 +32,7 @@ export function LeftRailHeader({
               aria-label="搜索项目"
               onClick={onSearchProjects}
             >
-              <Search className="size-3.5" />
+              <Search className="size-4" />
             </Button>
           </TooltipTrigger>
           <TooltipContent>搜索项目</TooltipContent>
@@ -47,7 +47,7 @@ export function LeftRailHeader({
               aria-label="新建项目"
               onClick={onCreateProject}
             >
-              <Plus className="size-3.5" />
+              <Plus className="size-4" />
             </Button>
           </TooltipTrigger>
           <TooltipContent>新建项目</TooltipContent>
@@ -68,7 +68,7 @@ export function LeftRailSettings({
   className?: string;
 }) {
   return (
-    <div className={cn("border-border/80 flex h-10 shrink-0 items-center border-t px-2", className)}>
+    <div className={cn("border-border/80 flex h-11 shrink-0 items-center border-t px-panel", className)}>
       <Popover>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -80,13 +80,13 @@ export function LeftRailSettings({
                 className="text-muted-foreground hover:text-foreground size-7"
                 aria-label="偏好设置"
               >
-                <Settings className="size-3.5" />
+                <Settings className="size-4" />
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>
           <TooltipContent>偏好设置</TooltipContent>
         </Tooltip>
-        <PopoverContent align="start" side="top" className="w-80 space-y-3 p-3">
+        <PopoverContent align="start" side="top" className="w-80 space-y-3 p-panel">
           {modeLabel ? (
             <p className="text-muted-foreground text-xs leading-relaxed">{modeLabel}</p>
           ) : null}

@@ -27,7 +27,7 @@ export function VersionReviewSummary({
   return (
     <div className="space-y-2 text-xs" aria-label="本版审阅摘要">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 font-medium">
+        <div className="flex items-center gap-1.5 text-ui font-medium">
           <span className="text-foreground">v{version}</span>
           <Badge
             variant={status === "adopted" ? "default" : status === "changes_requested" ? "warning" : "secondary"}
@@ -37,7 +37,7 @@ export function VersionReviewSummary({
           </Badge>
         </div>
         {review?.at && (
-          <span className="text-muted-foreground text-xs">
+          <span className="text-muted-foreground text-2xs">
             审阅于 <time dateTime={review.at}>{formatLocalDateTime(review.at)}</time>
           </span>
         )}
@@ -56,7 +56,7 @@ export function VersionReviewSummary({
       {review?.note && (
         <div className="rounded-md bg-muted/30 p-2 text-xs">
           <span className="text-muted-foreground block text-xs">审阅意见</span>
-          <p className="mt-0.5 text-foreground whitespace-pre-wrap break-words">{review.note}</p>
+          <p className="mt-0.5 text-sm text-foreground whitespace-pre-wrap break-words">{review.note}</p>
         </div>
       )}
     </div>

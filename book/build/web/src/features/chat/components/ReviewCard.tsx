@@ -51,13 +51,13 @@ export function ReviewCard({
           }
         }}
         className={cn(
-          "flex w-full max-w-2xl items-center justify-between rounded-md border border-border/40 bg-muted/20 px-3 py-1.5 text-xs text-muted-foreground/60 transition-colors select-none cursor-pointer hover:bg-muted/30 hover:text-muted-foreground",
+          "flex w-full max-w-2xl min-h-delivery-row items-center justify-between rounded-lg border border-border/40 bg-muted/20 px-3.5 py-2 text-ui text-muted-foreground/60 transition-colors select-none cursor-pointer hover:bg-muted/30 hover:text-muted-foreground",
           disabled && "opacity-50 cursor-not-allowed",
           className,
         )}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <FileText className="size-3.5 opacity-50 shrink-0" />
+          <FileText className="size-4 opacity-50 shrink-0" />
           <span className="truncate">{stageLabel} v{version} (已被取代)</span>
         </div>
         <button
@@ -67,7 +67,7 @@ export function ReviewCard({
             e.stopPropagation();
             handleOpen();
           }}
-          className="inline-flex items-center gap-0.5 text-xs text-muted-foreground/70 hover:text-foreground hover:underline shrink-0 ml-2 cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1 text-ui text-muted-foreground/70 hover:text-foreground hover:underline shrink-0 ml-2 cursor-pointer disabled:opacity-50"
         >
           打开
           <ChevronRight className="size-3" />
@@ -79,7 +79,7 @@ export function ReviewCard({
   return (
     <div
       className={cn(
-        "flex w-full max-w-2xl items-center justify-between rounded-md border px-3 py-2 text-xs transition-colors",
+        "flex w-full max-w-2xl min-h-delivery-row items-center justify-between rounded-lg border px-3.5 py-2 text-ui transition-colors",
         isAdopted
           ? "border-success/30 bg-success-subtle/20 text-foreground"
           : "border-border bg-card text-card-foreground",
@@ -101,7 +101,7 @@ export function ReviewCard({
         type="button"
         disabled={disabled}
         onClick={handleOpen}
-        className="inline-flex items-center gap-0.5 text-xs font-medium text-primary hover:underline shrink-0 ml-2 cursor-pointer disabled:opacity-50"
+        className="inline-flex items-center gap-1 text-ui font-medium text-primary hover:underline shrink-0 ml-2 cursor-pointer disabled:opacity-50"
       >
         {isAdopted ? "查看" : "打开"}
         <ChevronRight className="size-3" />

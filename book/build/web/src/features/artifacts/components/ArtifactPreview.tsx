@@ -27,7 +27,7 @@ export function ArtifactPreview({
 }) {
   const summary = revisionMetaText(revision);
   const revisionSummary = summary ? (onCompare
-    ? <button type="button" onClick={onCompare} className="block text-left text-xs text-muted-foreground hover:text-foreground">{summary}</button>
+    ? <button type="button" onClick={onCompare} className="min-h-list-row block text-left text-ui text-muted-foreground hover:text-foreground">{summary}</button>
     : <p className="text-xs text-muted-foreground">{summary}</p>) : null;
   const changed = new Set(revision?.revise_from ? revision.resubmitted : []);
   const legend = revision?.revise_from ? (
@@ -69,7 +69,7 @@ export function ArtifactPreview({
                     </header>
                     <div className="space-y-1">
                       <span className="text-xs font-medium text-muted-foreground">固定描述</span>
-                      <p className={cn("text-sm leading-relaxed text-foreground", wrap)}>
+                      <p className={cn("text-sm text-foreground", wrap)}>
                         {"appearance" in entry ? entry.appearance : entry.description}
                       </p>
                     </div>
@@ -160,7 +160,7 @@ export function ArtifactPreview({
             <p className={cn("text-muted-foreground text-xs leading-relaxed whitespace-pre-wrap", wrap)}>{scene.summary}</p>
             <div className="space-y-2 pt-1">
               {scene.lines.map((line, idx) => (
-                <div key={idx} className={cn("leading-relaxed", wrap)}>
+                <div key={idx} className={wrap}>
                   {line.kind === "dialogue" ? (
                     <p className={cn("text-foreground text-sm pl-4", wrap)}>
                       <span className="font-semibold text-foreground">{line.character}：</span>

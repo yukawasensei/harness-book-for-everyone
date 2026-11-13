@@ -55,13 +55,13 @@ export function PromptPreview({
                 <header className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <h3 className="font-bold text-sm text-foreground">{item.shot_id}</h3>
-                    {changed.has(item.scene_id) && <Badge variant="secondary" className="text-2xs">本版重交</Badge>}
+                    {changed.has(item.scene_id) && <Badge variant="secondary" className="text-xs">本版重交</Badge>}
                   </div>
                   <Button
                     type="button"
                     size="sm"
                     variant="ghost"
-                    className="h-7 gap-1 px-2 text-xs"
+                    className="h-8 gap-1 px-2 text-ui"
                     aria-label={`复制 ${item.shot_id} 完整提示词`}
                     onClick={() => void copyPrompt(item.shot_id, item.final_prompt)}
                   >

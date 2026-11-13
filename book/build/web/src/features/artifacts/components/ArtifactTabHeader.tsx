@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { Columns2, Eye, FileCode2, Maximize2 } from "lucide-react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import type { StageState } from "../../../../../src/workflow/index.js";
 import type { ProjectDetail } from "../../../../../src/server/protocol.js";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useWorkbenchHeader } from "../../workbench/hooks/use-workbench-tabs";
 import type { ReviewFlow } from "../hooks/use-review-flow";
@@ -67,24 +68,24 @@ export function ArtifactTabHeader({
     state={state} onVersionChange={onVersionChange} compact />;
   const actions = <>
     <Tabs value={view} onValueChange={v => onViewChange(v as ArtifactViewMode)} className="gap-0">
-      <TabsList aria-label="稿件视图" className="h-7.5 gap-0 rounded-md bg-muted/40 p-0.5">
+      <TabsPrimitive.List aria-label="稿件视图" className="inline-flex h-7 gap-1 rounded-md bg-muted/40">
         {VIEWS.map(({ key, label, icon: Icon }) => (
           <Tooltip key={key}>
             <TooltipTrigger asChild>
-              <span className="inline-flex"><TabsTrigger value={key} aria-label={label} disabled={key === "compare" && !canCompare} className="size-6.5 p-0">
-                <Icon className="size-3.5" aria-hidden />
+              <span className="inline-flex"><TabsTrigger value={key} aria-label={label} disabled={key === "compare" && !canCompare} className="size-7 p-0 transition-none data-[state=active]:bg-background">
+                <Icon className="size-4" aria-hidden />
               </TabsTrigger></span>
             </TooltipTrigger>
             <TooltipContent>{label}</TooltipContent>
           </Tooltip>
         ))}
-      </TabsList>
+      </TabsPrimitive.List>
     </Tabs>
     <span className="mx-0.5 h-4 w-px bg-border" aria-hidden />
     <Tooltip>
       <TooltipTrigger asChild>
         <Button type="button" size="icon" variant="ghost" disabled={!canExpand} onClick={onExpand}
-          className="size-7 text-muted-foreground" aria-label="放大预览"><Maximize2 className="size-3.5" aria-hidden /></Button>
+          className="size-7 text-muted-foreground" aria-label="放大预览"><Maximize2 className="size-4" aria-hidden /></Button>
       </TooltipTrigger>
       <TooltipContent>放大预览</TooltipContent>
     </Tooltip>
@@ -97,7 +98,7 @@ export function ArtifactTabHeader({
     {header.actionsSlot && createPortal(actions, header.actionsSlot)}
     {header.moreActionsSlot && createPortal(menu, header.moreActionsSlot)}
   </>;
-  return <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 border-b border-border/70 px-3 py-1.5">
+  return <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 border-b border-border/70 h-11 px-panel">
     {meta}<div className="flex shrink-0 items-center gap-1">{actions}{menu}</div>
   </div>;
 }

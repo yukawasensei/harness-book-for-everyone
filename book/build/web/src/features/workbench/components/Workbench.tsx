@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, FolderTree } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { ServerConfig } from "@server/protocol";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import { BriefTab } from "@/features/brief";
 import { RunRecordTab } from "@/features/runs";
 import { ArtifactPanel, useProjectArtifacts } from "@/features/artifacts";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   useWorkbenchTabs, usePublishWorkbenchContent, WorkbenchHeaderContext, type WorkbenchHeaderApi,
 } from "../hooks/use-workbench-tabs";
 import { useArtifactTreePanel } from "../hooks/use-artifact-tree-panel";
 import type { OpenArtifactTabInput, WorkbenchContent } from "../lib/tabs";
 import { viewingVersion } from "../lib/build-tree";
-import { ArtifactTree } from "./ArtifactTree";
+import { ArtifactTreePanel, ArtifactTreeToggle } from "./ArtifactTreePanel";
 import { WorkbenchTabBar } from "./WorkbenchTabBar";
 
 export type WorkbenchProps = {
@@ -45,7 +43,7 @@ function ProjectWorkbench({
   const a = useProjectArtifacts(id, config, stage);
   const version = selectedTab.kind === "artifact"
     ? selectedTab.version ?? viewingVersion(a.project?.stages[stage]) : null;
-  const { treeSheetOpen, setTreeOpen } = useArtifactTreePanel();
+  const treePanel = useArtifactTreePanel(id);
   const [versionSlot, setVersionSlot] = useState<HTMLDivElement | null>(null);
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null);
   const [moreActionsSlot, setMoreActionsSlot] = useState<HTMLDivElement | null>(null);
@@ -91,59 +89,40 @@ function ProjectWorkbench({
   };
   return (
     <WorkbenchHeaderContext.Provider value={header}>
-      <Sheet open={treeSheetOpen} onOpenChange={setTreeOpen}>
-        <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" aria-label="工作台">
-          <WorkbenchTabBar activeId={tabs.activeId} project={a.project} onFocus={tabs.focusTab}
-            versionSlotRef={setVersionSlot} actionsSlotRef={setActionsSlot} moreActionsSlotRef={setMoreActionsSlot}
-            activeMeta={renderStageMeta?.(header)} actions={renderActions?.(header)} moreActions={renderMoreActions?.(header)}
-            treeAction={
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon" className="size-7 text-muted-foreground" aria-label="文件树">
-                      <FolderTree className="size-3.5" />
-                    </Button>
-                  </SheetTrigger>
-                </TooltipTrigger>
-                <TooltipContent>文件树</TooltipContent>
-              </Tooltip>
-            } />
-          <div className="min-h-0 min-w-0 flex-1 overflow-hidden" aria-label="工作台内容">
-            {activeTab.kind === "run-record" ? (
-              <div className="flex h-full min-h-0 flex-col">
-                <div className="flex shrink-0 items-center border-b border-border/70 px-2 py-1">
-                  <Button variant="ghost" size="sm" onClick={tabs.returnToStage} aria-label="返回阶段">
-                    <ArrowLeft className="size-3.5" />返回
-                  </Button>
-                </div>
-                <div className="min-h-0 flex-1"><RunRecordTab key={activeTab.recordId} projectId={id} recordId={activeTab.recordId} /></div>
+      <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" aria-label="工作台">
+        <WorkbenchTabBar activeId={tabs.activeId} project={a.project} onFocus={tabs.focusTab}
+          versionSlotRef={setVersionSlot} actionsSlotRef={setActionsSlot} moreActionsSlotRef={setMoreActionsSlot}
+          activeMeta={renderStageMeta?.(header)} actions={renderActions?.(header)} moreActions={renderMoreActions?.(header)}
+          treeAction={<ArtifactTreeToggle open={treePanel.treeOpen} onOpenChange={treePanel.setTreeOpen} />} />
+        <ArtifactTreePanel panel={treePanel} treeProps={{
+          projectId: id, project: a.project, activeTab,
+          onOpen: openArtifactTab, onOpenRun: openRunRecord, onOpenBrief: () => openBriefTab(),
+        }}>
+          {activeTab.kind === "run-record" ? (
+            <div className="flex h-full min-h-0 flex-col">
+              <div className="flex shrink-0 items-center border-b border-border/70 px-2 py-1">
+                <Button variant="ghost" size="sm" onClick={tabs.returnToStage} aria-label="返回阶段">
+                  <ArrowLeft className="size-3.5" />返回
+                </Button>
               </div>
-            ) : selectedTab.kind === "brief" ? (
-              <BriefTab projectId={id} project={a.project} version={selectedTab.version}
-                runnableStages={config.runnable_stages}
-                onVersionChange={next => tabs.setActiveBriefMeta({ version: next })}
-                onOpenStage={stage => openArtifactTab({ stage })} />
-            ) : selectedTab.kind === "artifact" ? (
-              <ArtifactPanel key={stage} id={id} project={a.project} config={config} stage={stage} version={version}
-                onVersionChange={version => tabs.setActiveArtifactMeta(stage, { version })}
-                rows={a.rows} runningBusy={a.runningBusy} submitting={a.submitting} error={a.error} demo={a.demo}
-                onAction={a.action} onExecuteRun={a.executeRun} anchor={selectedTab.anchor}
-                onViewChange={header.onViewChange}
-                onOpenRunChecks={onOpenRunChecks ? () => onOpenRunChecks({ projectId: id, stage, version }) : undefined}
-                initialView={selectedTab.view ?? "preview"} viewEpoch={selectedTab.viewEpoch ?? 0} />
-            ) : null}
-          </div>
-        </div>
-        <SheetContent side="right" aria-describedby={undefined} className="flex w-[min(20rem,90vw)] flex-col gap-0 p-0">
-          <SheetHeader className="border-b px-4 py-3"><SheetTitle className="text-sm">产物文件树</SheetTitle></SheetHeader>
-          <div className="min-h-0 flex-1 overflow-hidden">
-            <ArtifactTree key={id} projectId={id} project={a.project} activeTab={activeTab}
-              onOpen={input => { openArtifactTab(input); setTreeOpen(false); }}
-              onOpenRun={recordId => { openRunRecord(recordId); setTreeOpen(false); }}
-              onOpenBrief={() => { openBriefTab(); setTreeOpen(false); }} />
-          </div>
-        </SheetContent>
-      </Sheet>
+              <div className="min-h-0 flex-1"><RunRecordTab key={activeTab.recordId} projectId={id} recordId={activeTab.recordId} /></div>
+            </div>
+          ) : selectedTab.kind === "brief" ? (
+            <BriefTab projectId={id} project={a.project} version={selectedTab.version}
+              runnableStages={config.runnable_stages}
+              onVersionChange={next => tabs.setActiveBriefMeta({ version: next })}
+              onOpenStage={stage => openArtifactTab({ stage })} />
+          ) : selectedTab.kind === "artifact" ? (
+            <ArtifactPanel key={stage} id={id} project={a.project} config={config} stage={stage} version={version}
+              onVersionChange={version => tabs.setActiveArtifactMeta(stage, { version })}
+              rows={a.rows} runningBusy={a.runningBusy} submitting={a.submitting} error={a.error} demo={a.demo}
+              onAction={a.action} onExecuteRun={a.executeRun} anchor={selectedTab.anchor}
+              onViewChange={header.onViewChange}
+              onOpenRunChecks={onOpenRunChecks ? () => onOpenRunChecks({ projectId: id, stage, version }) : undefined}
+              initialView={selectedTab.view ?? "preview"} viewEpoch={selectedTab.viewEpoch ?? 0} />
+          ) : null}
+        </ArtifactTreePanel>
+      </div>
     </WorkbenchHeaderContext.Provider>
   );
 }

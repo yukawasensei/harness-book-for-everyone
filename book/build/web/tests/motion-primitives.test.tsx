@@ -64,14 +64,17 @@ test("Button 原语支持 hover/active 加深、无 scale、loading 固定宽度
   assert.ok(subtleHtml.includes("active:shadow-press"));
   assert.ok(subtleHtml.includes("active:bg-accent/80"));
 
-  // loading 态：文字 invisible 保留占位宽度，且有绝对居中 Spinner
+  // loading 态：文字 invisible 保留占位宽度，绝对居中 AgentOrb（role=presentation），按钮自身 aria-busy
   const loadingHtml = renderToStaticMarkup(<Button loading>保存草稿</Button>);
   assert.ok(loadingHtml.includes("invisible"));
   assert.ok(loadingHtml.includes("保存草稿"));
-  assert.ok(loadingHtml.includes("animate-spin"));
+  assert.ok(loadingHtml.includes('role="presentation"'));
+  assert.ok(loadingHtml.includes('width="14"'));
+  assert.ok(loadingHtml.includes("agent-orb-spin") || loadingHtml.includes("viewBox=\"0 0 20 20\""));
+  assert.ok(!loadingHtml.includes("lucide-loader-2"));
+  assert.ok(!loadingHtml.includes("animate-spin"));
   assert.ok(loadingHtml.includes("aria-busy=\"true\""));
 });
-
 test("ScrollArea 原语 thumb 4→6px 悬停过渡，保留 Viewport 修复与 forceMount 渐隐", () => {
   const code = readFileSync(join(here, "../src/components/ui/scroll-area.tsx"), "utf8");
   assert.ok(code.includes("constrainWidth && \"[&>div]:!block [&>div]:!min-w-0\""));

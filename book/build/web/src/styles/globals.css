@@ -191,7 +191,7 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 
-  /* 排版刻度：辅助 12/18、控件 13/20、正文 14/22、故事正文与区块标题 16/26、面板标题 18/28、首页与主标题 24/32 */
+  /* 排版刻度：辅助 12/18、控件 13/20、正文 14/23、故事正文与区块标题 16/26、面板标题 18/28、首页与主标题 24/32 */
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
   --text-xs: 0.75rem;
@@ -199,7 +199,7 @@
   --text-ui: 0.8125rem;
   --text-ui--line-height: 1.25rem;
   --text-sm: 0.875rem;
-  --text-sm--line-height: 1.375rem;
+  --text-sm--line-height: 1.4375rem;
   --text-base: 1rem;
   --text-base--line-height: 1.625rem;
   --text-lg: 1.125rem;
@@ -208,6 +208,12 @@
   --text-xl--line-height: 1.75rem;
   --text-2xl: 1.5rem;
   --text-2xl--line-height: 2rem;
+
+  /* P1 密度：列表 32px、交稿条目 40px、栏内边距 16px、中栏条目间距 20px */
+  --spacing-list-row: 2rem;
+  --spacing-delivery-row: 2.5rem;
+  --spacing-panel: 1rem;
+  --spacing-chat-item: 1.25rem;
 
   /* 默认过渡时长与通用缓动 */
   --default-transition-duration: 80ms;
@@ -242,6 +248,9 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  .lucide {
+    stroke-width: 1.75;
   }
   html {
     color-scheme: light;
@@ -362,6 +371,6 @@
     --tw-exit-scale: 1 !important;
     --tw-exit-rotate: 0 !important;
     animation: none !important;
-    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow !important;
+    transition-property: opacity !important;
   }
 }

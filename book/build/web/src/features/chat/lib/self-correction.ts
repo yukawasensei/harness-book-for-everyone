@@ -15,7 +15,17 @@ const SCENE_TOOLS = new Set(["write_scene", "remove_scene", "write_scene_shots",
 
 export type TranscriptLike =
   | { type: "text"; text: string }
-  | { type: "tool"; name: string; label?: string; args_summary?: string; ok: boolean; error?: string };
+  | {
+      type: "tool";
+      name: string;
+      label?: string;
+      args_summary?: string;
+      ok: boolean;
+      error?: string;
+      at?: string;
+      started_at?: string;
+      ended_at?: string;
+    };
 
 export type FoldSegment<T> =
   | { kind: "plain"; items: T[] }

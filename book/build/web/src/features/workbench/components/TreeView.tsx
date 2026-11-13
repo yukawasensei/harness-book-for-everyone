@@ -45,9 +45,8 @@ export function TreeView({
 
   useEffect(() => {
     if (focusedId && visible.some(node => node.id === focusedId)) return;
-    setFocusedId(activeId && visible.some(node => node.id === activeId)
-      ? activeId
-      : visible[0]?.id ?? null);
+    // 仅跟随当前选中项做键盘游标；不要默认落到第一行，避免打开面板就出现焦点环
+    setFocusedId(activeId && visible.some(node => node.id === activeId) ? activeId : null);
   }, [visible, activeId, focusedId]);
 
   function toggle(id: string) {
@@ -66,8 +65,11 @@ export function TreeView({
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    if (!focusedId) return;
-    const index = visible.findIndex(node => node.id === focusedId);
+    const startId = focusedId
+      ?? (activeId && visible.some(node => node.id === activeId) ? activeId : visible[0]?.id ?? null);
+    if (!startId) return;
+    if (!focusedId) setFocusedId(startId);
+    const index = visible.findIndex(node => node.id === startId);
     if (index < 0) return;
     const node = visible[index]!;
 
@@ -109,7 +111,7 @@ export function TreeView({
         ref={containerRef}
         role="tree"
         aria-label="产物文件树"
-        className="relative space-y-0.5 p-1.5 outline-none"
+        className="relative space-y-0.5 px-panel py-2 outline-none"
         tabIndex={0}
         onKeyDown={onKeyDown}
         onPointerMove={onPointerMove}

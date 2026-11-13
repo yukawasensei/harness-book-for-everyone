@@ -67,17 +67,17 @@ export function BoardShotCard({
       <div className="space-y-2 text-sm">
         <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-baseline gap-2">
           <span className="text-xs font-medium text-muted-foreground shrink-0">机位与运镜</span>
-          <p className="text-foreground text-sm leading-relaxed whitespace-pre-wrap break-words">{shot.camera}</p>
+          <p className="text-foreground text-sm whitespace-pre-wrap break-words">{shot.camera}</p>
         </div>
 
         <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-baseline gap-2">
           <span className="text-xs font-medium text-muted-foreground shrink-0">动作与画面</span>
-          <p className="text-foreground text-sm leading-relaxed whitespace-pre-wrap break-words">{shot.action}</p>
+          <p className="text-foreground text-sm whitespace-pre-wrap break-words">{shot.action}</p>
         </div>
 
         <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-baseline gap-2">
           <span className="text-xs font-medium text-muted-foreground shrink-0">对白与声音</span>
-          <p className={cn("text-sm leading-relaxed whitespace-pre-wrap break-words", shot.dialogue ? "text-foreground" : "text-muted-foreground")}>
+          <p className={cn("text-sm whitespace-pre-wrap break-words", shot.dialogue ? "text-foreground" : "text-muted-foreground")}>
             {shot.dialogue || "无"}
           </p>
         </div>

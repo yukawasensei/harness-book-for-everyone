@@ -26,13 +26,13 @@ export function BoardPromptSection({
       <div className="rounded-lg bg-muted/30 p-3 space-y-2.5 text-sm">
         <section
           aria-label="镜头描写（AI 编写）"
-          className="prompt-model border-l-0 p-0 rounded-none bg-transparent text-sm leading-relaxed space-y-1"
+          className="prompt-model border-l-0 p-0 rounded-none bg-transparent text-sm space-y-1"
         >
           <div className="flex items-center gap-1.5 text-xs font-medium text-model">
             <span className="size-1.5 rounded-full bg-model shrink-0" aria-hidden="true" />
             <span>AI 写的</span>
           </div>
-          <p className="text-foreground text-sm leading-relaxed whitespace-pre-wrap break-words">
+          <p className="text-foreground text-sm whitespace-pre-wrap break-words">
             {modelPart}
           </p>
         </section>
@@ -40,13 +40,13 @@ export function BoardPromptSection({
         {injectedPart && (
           <section
             aria-label="角色与场景外观（设定集原样带入）"
-            className="prompt-injected border-l-0 p-0 rounded-none bg-transparent text-sm leading-relaxed space-y-1 pt-2 border-t border-border/40"
+            className="prompt-injected border-l-0 p-0 rounded-none bg-transparent text-sm space-y-1 pt-2 border-t border-border/40"
           >
             <div className="flex items-center gap-1.5 text-xs font-medium text-injected">
               <span className="size-1.5 rounded-full bg-injected shrink-0" aria-hidden="true" />
               <span>设定集原样带入</span>
             </div>
-            <p className="text-foreground text-sm leading-relaxed whitespace-pre-wrap break-words">
+            <p className="text-foreground text-sm whitespace-pre-wrap break-words">
               {injectedPart}
             </p>
           </section>

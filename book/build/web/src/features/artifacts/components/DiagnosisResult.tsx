@@ -52,7 +52,7 @@ export function DiagnosisResult({
   return (
     <section className="space-y-2 text-xs" aria-label="诊断结果">
       <p className="text-muted-foreground bg-muted/40 rounded px-2 py-1">{DIAGNOSIS_REFERENCE_NOTICE}</p>
-      <p className="text-foreground leading-relaxed whitespace-pre-wrap break-words">{diagnosis.summary}</p>
+      <p className="text-foreground text-sm whitespace-pre-wrap break-words">{diagnosis.summary}</p>
       <p className="text-muted-foreground">{formatReadScope(diagnosis.read_scope)}</p>
 
       {issues.length === 0 ? (
@@ -64,7 +64,7 @@ export function DiagnosisResult({
             const checked = selected.includes(issue.issue_id);
             return (
               <li key={issue.issue_id} className="rounded-md bg-muted/30 p-3 space-y-1.5">
-                <label className="flex items-start gap-2 cursor-pointer">
+                <label className="flex min-h-list-row items-start gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     className="mt-0.5 accent-primary shrink-0"
@@ -75,7 +75,7 @@ export function DiagnosisResult({
                   />
                   <span className="min-w-0 flex-1 space-y-1">
                     <span className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-medium text-foreground">{issue.issue_id}</span>
+                      <span className="text-ui font-medium text-foreground">{issue.issue_id}</span>
                       <Badge
                         variant={severity === "blocker" ? "destructive" : severity === "major" ? "warning" : "secondary"}
                         className="text-xs"
@@ -108,7 +108,7 @@ export function DiagnosisResult({
             type="button"
             size="sm"
             variant="secondary"
-            className="h-7.5 text-ui font-medium cursor-pointer"
+            className="h-8 text-ui font-medium cursor-pointer"
             disabled={actionBusy}
             onClick={() => {
               const payload: DiagnosisSelectionPayload = {

@@ -25,6 +25,8 @@ export {
   getToolDisplayName,
   extractShortSummary,
   formatToolsSummary,
+  formatStepDuration,
+  resolveGroupDuration,
   buildStepGroupTitle,
   MOCK_TOOL_STEP_GROUPS,
   type ToolStepItem,

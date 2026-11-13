@@ -9,11 +9,45 @@ import {
   getToolDisplayName,
   extractShortSummary,
   buildStepGroupTitle,
+  resolveGroupDuration,
 } from "./tool-step-models.js";
+
+function attachGroupDurations(result: Array<{ kind: string; group?: ToolStepGroup }>) {
+  const toolGroups = result.filter(seg => seg.kind === "tool_group" && seg.group) as Array<{ group: ToolStepGroup }>;
+  for (const { group } of toolGroups) {
+    if (group.status === "running") continue;
+    group.duration = resolveGroupDuration(group.steps);
+  }
+}
+
+function pickStepTimes(item: {
+  at?: string;
+  started_at?: string;
+  ended_at?: string;
+  startedAt?: string;
+  endedAt?: string;
+}): Pick<ToolStepItem, "at" | "startedAt" | "endedAt"> {
+  const startedAt =
+    (typeof item.startedAt === "string" && item.startedAt) ||
+    (typeof item.started_at === "string" && item.started_at) ||
+    undefined;
+  const endedAt =
+    (typeof item.endedAt === "string" && item.endedAt) ||
+    (typeof item.ended_at === "string" && item.ended_at) ||
+    undefined;
+  const at = typeof item.at === "string" && item.at ? item.at : undefined;
+  return {
+    ...(startedAt ? { startedAt } : {}),
+    ...(endedAt ? { endedAt } : {}),
+    ...(at ? { at } : {}),
+  };
+}
 
 export function groupTranscriptItems(
   runId: string,
   transcript: TranscriptItem[] | TranscriptLike[],
+  /** @deprecated 组用时改由步骤 started/ended 计算，保留参数以免调用方破坏 */
+  _options?: { durationMs?: number },
 ): TranscriptSegment[] {
   const segments = foldSelfCorrectionTranscript(transcript);
   const result: TranscriptSegment[] = [];
@@ -62,6 +96,7 @@ export function groupTranscriptItems(
             shortSummary: extractShortSummary(item.name, item.args_summary),
             args_summary: item.args_summary,
             error: item.error,
+            ...pickStepTimes(item),
           });
         }
       }
@@ -79,12 +114,14 @@ export function groupTranscriptItems(
             args_summary: item.args_summary,
             error: item.error,
             isSelfCorrectionRetry: item.ok,
+            ...pickStepTimes(item),
           });
         }
       }
     }
   }
   flush();
+  attachGroupDurations(result);
   return result;
 }
 
@@ -129,6 +166,7 @@ export function groupLiveRows(rows: TimelineRow[]): LiveRowSegment[] {
             shortSummary: extractShortSummary(row.name, row.args),
             args: row.args,
             result: row.result,
+            ...pickStepTimes(row),
           });
         } else if (row.kind === "text") {
           flush();
@@ -151,11 +189,13 @@ export function groupLiveRows(rows: TimelineRow[]): LiveRowSegment[] {
             args: row.args,
             result: row.result,
             isSelfCorrectionRetry: row.status === "success",
+            ...pickStepTimes(row),
           });
         }
       }
     }
   }
   flush();
+  attachGroupDurations(result);
   return result;
 }

@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { motion } from "motion/react";
+import { useMotionPresets } from "@/hooks/use-motion-presets";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import type { DirectionSelection } from "../../../../../src/contracts/directions.js";
 import type { ProjectDetail, TimelineItem } from "../../../../../src/server/protocol.js";
@@ -16,6 +18,7 @@ import { ReviewCard } from "./ReviewCard";
 import { SystemNotice } from "./SystemNotice";
 import { RunStatusBar } from "./RunStatusBar";
 import { Composer } from "./Composer";
+import { AgentOrb } from "@/components/common/AgentOrb";
 
 function openChipArtifact(
   project: ProjectDetail,
@@ -28,39 +31,14 @@ function openChipArtifact(
 }
 
 export function ChatPane({
-  items: allItems,
-  threadId,
-  project,
-  loading,
-  sending,
-  running,
-  placeholder,
-  diagnosisRequest,
-  modelLabel,
-  errorMessage,
-  liveRows = [],
-  onSend,
-  onAbort,
-  onViewArtifact,
-  onAdopt,
-  onDiscard,
-  onRequestChanges,
-  onSelectDirection,
+  items: allItems, threadId, project, loading, sending, running, placeholder,
+  diagnosisRequest, modelLabel, errorMessage, liveRows = [],
+  onSend, onAbort, onViewArtifact, onAdopt, onDiscard, onRequestChanges, onSelectDirection,
 }: {
-  items: TimelineItem[];
-  threadId?: string;
-  project?: ProjectDetail | null;
-  loading?: boolean;
-  sending?: boolean;
-  running?: boolean;
-  placeholder: string;
-  connectionLabel?: string;
-  modelLabel?: string;
-  diagnosisRequest?: DiagnosisContextRequest | null;
-  errorMessage?: string;
-  liveRows?: TimelineRow[];
-  onSend: RevisionSend;
-  onAbort?: () => void;
+  items: TimelineItem[]; threadId?: string; project?: ProjectDetail | null;
+  loading?: boolean; sending?: boolean; running?: boolean; placeholder: string;
+  connectionLabel?: string; modelLabel?: string; diagnosisRequest?: DiagnosisContextRequest | null;
+  errorMessage?: string; liveRows?: TimelineRow[]; onSend: RevisionSend; onAbort?: () => void;
   onViewArtifact?: (stage: Stage, version: number, view?: ArtifactViewMode) => void;
   onAdopt?: (stage: Stage, version: number) => Promise<void> | void;
   onDiscard?: (stage: Stage, version: number) => Promise<void> | void;
@@ -70,6 +48,16 @@ export function ChatPane({
   const items = threadId ? threadTimeline(allItems, threadId) : allItems;
   const revision = useRevisionComposer(project ?? null, threadId ?? "main", diagnosisRequest, onSend);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const { fadeInUp } = useMotionPresets();
+  const initialItemIdsRef = useRef<Set<string>>(new Set());
+  const initializedRef = useRef(false);
+
+  if (!loading && items.length > 0 && !initializedRef.current) {
+    initializedRef.current = true;
+    for (const item of items) {
+      initialItemIdsRef.current.add(item.id);
+    }
+  }
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "nearest" });
@@ -93,14 +81,26 @@ export function ChatPane({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 sm:px-6 py-4" aria-label="时间线">
-        {loading && <p className="text-muted-foreground text-xs">正在读取时间线…</p>}
+      <div className="min-h-0 flex-1 space-y-chat-item overflow-y-auto px-4 sm:px-6 py-4" aria-label="时间线">
+        {loading && (
+          <div className="flex items-center gap-2 text-muted-foreground text-xs select-none">
+            <AgentOrb size="sm" aria-label="正在读取时间线" />
+            <span>正在读取时间线…</span>
+          </div>
+        )}
 
         {isEmpty && <EmptyState onSelectPrompt={revision.edit} />}
 
         {items.map((item, index) => {
+          const isInitial = initialItemIdsRef.current.has(item.id);
+          const motionProps = isInitial ? {} : fadeInUp;
+
           if (item.kind === "user_message") {
-            return <UserMessage key={item.id} text={item.text} at={item.at} />;
+            return (
+              <motion.div key={item.id} {...motionProps}>
+                <UserMessage text={item.text} at={item.at} />
+              </motion.div>
+            );
           }
           if (item.kind === "assistant_note") {
             if (typeof item.direction_set === "number") {
@@ -110,53 +110,63 @@ export function ChatPane({
               const isReplaced = curVer > dirVer;
               const selection = curVer === dirVer ? project?.directions?.selection : null;
               return (
-                <DirectionsCard
-                  key={item.id}
-                  version={dirVer}
-                  isReplaced={isReplaced}
-                  selection={selection}
-                  projectId={project?.id}
-                  threadId={threadId}
-                  disabled={running || sending || revision.submitting}
-                  onSelect={onSelectDirection}
-                />
+                <motion.div key={item.id} {...motionProps}>
+                  <DirectionsCard
+                    version={dirVer}
+                    isReplaced={isReplaced}
+                    selection={selection}
+                    projectId={project?.id}
+                    threadId={threadId}
+                    disabled={running || sending || revision.submitting}
+                    onSelect={onSelectDirection}
+                  />
+                </motion.div>
               );
             }
             if (item.notice_kind && item.notice_kind !== "info") {
               const noticeType = item.notice_kind === "interrupted" ? "error" : item.notice_kind;
-              return <SystemNotice key={item.id} type={noticeType} title="系统提示" message={item.text} />;
+              return (
+                <motion.div key={item.id} {...motionProps}>
+                  <SystemNotice type={noticeType} title="系统提示" message={item.text} />
+                </motion.div>
+              );
             }
             const prevItem = index > 0 ? items[index - 1] : null;
             const isConsecutiveAssistant = prevItem?.kind === "assistant_note" && !prevItem.direction_set && (!prevItem.notice_kind || prevItem.notice_kind === "info");
-            return <AssistantText key={item.id} text={item.text} at={item.at} showHeader={!isConsecutiveAssistant} />;
+            return (
+              <motion.div key={item.id} {...motionProps}>
+                <AssistantText text={item.text} at={item.at} showHeader={!isConsecutiveAssistant} />
+              </motion.div>
+            );
           }
           if (item.kind === "run") {
             return (
-              <div key={item.id} className="space-y-3">
+              <motion.div key={item.id} {...motionProps} className="space-y-3">
                 {item.status === "failed" && (
                   <SystemNotice type="error" title={`${item.stage} 运行失败`} message={item.stop_reason} />
                 )}
-                {renderRunTranscript(item.id, item.transcript ?? [])}
-              </div>
+                {renderRunTranscript(item.id, item.transcript ?? [], item.duration_ms)}
+              </motion.div>
             );
           }
           if (item.kind === "review_request") {
             const decision = findReviewDecision(items, item.stage, item.version);
             return (
-              <ReviewCard
-                key={item.id}
-                stage={item.stage}
-                version={item.version}
-                projectId={project?.id}
-                isReplaced={(project?.stages[item.stage].versions.some(version => version > item.version) ?? false)
-                  || items.some(row => row.kind === "review_request" && row.stage === item.stage && row.version > item.version)}
-                decision={decision?.decision}
-                note={decision?.note}
-                onViewArtifact={onViewArtifact}
-                onAdopt={onAdopt}
-                onDiscard={onDiscard}
-                onRequestChanges={onRequestChanges}
-              />
+              <motion.div key={item.id} {...motionProps}>
+                <ReviewCard
+                  stage={item.stage}
+                  version={item.version}
+                  projectId={project?.id}
+                  isReplaced={(project?.stages[item.stage].versions.some(version => version > item.version) ?? false)
+                    || items.some(row => row.kind === "review_request" && row.stage === item.stage && row.version > item.version)}
+                  decision={decision?.decision}
+                  note={decision?.note}
+                  onViewArtifact={onViewArtifact}
+                  onAdopt={onAdopt}
+                  onDiscard={onDiscard}
+                  onRequestChanges={onRequestChanges}
+                />
+              </motion.div>
             );
           }
           return null;

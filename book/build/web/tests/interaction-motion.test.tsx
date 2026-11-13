@@ -122,10 +122,12 @@ test("Composer 输入框与 Button loading 间距严格一致，无 4px 宽度�
   assert.ok(html.includes("focus-visible:ring-0"));
   assert.ok(html.includes("invisible"));
   assert.ok(html.includes("发送"));
-  assert.ok(html.includes("animate-spin"));
+  assert.ok(html.includes('role="presentation"'));
+  assert.ok(html.includes('width="14"') || html.includes("viewBox=\"0 0 20 20\""));
+  assert.ok(!html.includes("animate-spin"));
+  assert.ok(!html.includes("lucide-loader-2"));
   assert.ok(html.includes("aria-busy=\"true\""));
 });
-
 test("Composer 源码保留中文 IME 组字保护、Enter 触发与 Shift+Enter 换行", () => {
   const code = readFileSync(join(here, "../src/features/chat/components/Composer.tsx"), "utf8");
   assert.ok(code.includes("isComposingRef.current || e.nativeEvent.isComposing"));

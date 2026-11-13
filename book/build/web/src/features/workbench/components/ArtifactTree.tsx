@@ -6,7 +6,7 @@ import { buildRunTree, RUNS_FOLDER_ID } from "../lib/run-tree";
 import type { ProjectDetail } from "../../../../../src/server/protocol.js";
 import { Input } from "@/components/ui/input";
 import { useTreeContents } from "../hooks/use-tree-contents";
-import { activeNodeId } from "../lib/tree-active";
+import { activeNodeId, visibleActiveId } from "../lib/tree-active";
 import { buildTree, filterTree, type TreeNode } from "../lib/build-tree";
 import { loadExpandedIds, saveExpandedIds } from "../lib/tree-expand";
 import type { OpenArtifactTabInput, WorkbenchTab } from "../lib/tabs";
@@ -67,16 +67,20 @@ export function ArtifactTree({
     () => (query.trim() ? new Set([...expanded, ...[...allFolderIds(nodes)].filter(id => id !== RUNS_FOLDER_ID)]) : expanded),
     [query, nodes, expanded],
   );
+  const displayActiveId = useMemo(
+    () => visibleActiveId(nodes, visibleExpanded, activeId),
+    [nodes, visibleExpanded, activeId],
+  );
 
   return (
     <div className="flex h-full min-h-0 flex-col" aria-label="产物文件树面板">
-      <div className="flex h-9 items-center gap-1.5 border-b border-border/70 bg-card/30 px-2">
+      <div className="flex h-11 shrink-0 items-center gap-1.5 border-b border-border/70 bg-card/30 px-panel">
         <Input
           value={query}
           onChange={event => setQuery(event.target.value)}
           placeholder="筛选文件"
           aria-label="筛选文件"
-          className="h-7 text-xs bg-muted/40 border-border/60 flex-1 placeholder:text-muted-foreground/70"
+          className="h-8 text-ui bg-muted/40 border-border/60 flex-1 placeholder:text-muted-foreground/70"
         />
       </div>
       {runsOpen && runs.error && <Alert variant="destructive">运行记录读取失败：{runs.error.message}</Alert>}
@@ -84,7 +88,7 @@ export function ArtifactTree({
       <TreeView
         nodes={nodes}
         expanded={visibleExpanded}
-        activeId={activeId}
+        activeId={displayActiveId}
         onExpandedChange={setExpanded}
         onOpen={onOpen}
         onOpenRun={onOpenRun}

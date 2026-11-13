@@ -42,7 +42,7 @@ test("当前右栏内容可订阅，按项目隔离、相同内容不重复通�
   assert.equal(changes, 2);
 });
 
-test("工作台只保留阶段头和内容，不挂常驻文件树分栏或总览", async () => {
+test("工作台保留阶段头、内容和默认收起的内部文件树面板", async () => {
   const { createElement } = await import("react");
   const { renderToStaticMarkup } = await import("react-dom/server");
   const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
@@ -58,6 +58,7 @@ test("工作台只保留阶段头和内容，不挂常驻文件树分栏或总�
     assert.match(html, /data-workbench-slot="version"/);
     assert.match(html, /data-workbench-slot="actions"/);
     assert.match(html, /data-workbench-slot="more"/);
-    assert.doesNotMatch(html, /workbench-split|workbench-tree|工序总览|展开文件树/);
+    assert.match(html, /aria-pressed="false"/);
+    assert.doesNotMatch(html, /role="dialog"|工序总览|展开文件树|<h2[^>]*>产物文件树/);
   } finally { client.clear(); }
 });

@@ -26,6 +26,21 @@ function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
+function entryTimestamp(entry: Record<string, unknown>): string | undefined {
+  return typeof entry.timestamp === "string" && entry.timestamp ? entry.timestamp : undefined;
+}
+
+/** 从 session 的 stage_run_end 取整轮耗时，供历史工具折叠行显示。 */
+export function restoreRunDurationMs(entries: Record<string, unknown>[]): number | undefined {
+  for (let i = entries.length - 1; i >= 0; i -= 1) {
+    const entry = entries[i]!;
+    if (entry.type !== "custom" || entry.customType !== "stage_run_end") continue;
+    const ms = record(entry.data).duration_ms;
+    if (typeof ms === "number" && Number.isFinite(ms) && ms > 0) return ms;
+  }
+  return undefined;
+}
+
 /** 只挑 assistant 文本与工具调用；custom 中的系统提示、用户提示和上下文均不出站。 */
 export function restoreTranscript(entries: Record<string, unknown>[], clean: (data: unknown) => unknown): TranscriptItem[] {
   const items: TranscriptItem[] = [];
@@ -34,6 +49,7 @@ export function restoreTranscript(entries: Record<string, unknown>[], clean: (da
     if (entry.type !== "message") continue;
     const message = record(entry.message);
     const content = Array.isArray(message.content) ? message.content.map(record) : [];
+    const at = entryTimestamp(entry);
     if (message.role === "assistant") {
       for (const part of content) {
         if (part.type === "text" && typeof part.text === "string") items.push({ type: "text", text: part.text });
@@ -41,6 +57,7 @@ export function restoreTranscript(entries: Record<string, unknown>[], clean: (da
           const tool: Extract<TranscriptItem, { type: "tool" }> = {
             type: "tool", name: part.name, label: labels[part.name] ?? "工具调用",
             args_summary: JSON.stringify(clean(part.arguments ?? {})).slice(0, 800), ok: false,
+            ...(at ? { started_at: at, at } : {}),
           };
           calls.set(part.id, tool); items.push(tool);
         }
@@ -50,6 +67,10 @@ export function restoreTranscript(entries: Record<string, unknown>[], clean: (da
       if (tool) {
         tool.ok = message.isError !== true;
         if (!tool.ok) tool.error = content.filter(p => p.type === "text" && typeof p.text === "string").map(p => p.text).join("\n");
+        if (at) {
+          tool.ended_at = at;
+          tool.at = at;
+        }
       }
     }
   }
@@ -101,6 +122,8 @@ export class ProjectTimeline {
       for (const item of items) if (item.kind === "run") {
         const entries = sessions.find(entries => entries.some(entry => entry.type === "custom" && entry.customType === "web_run" && record(entry.data).run_id === item.run_id));
         item.transcript = entries ? restoreTranscript(entries, this.clean) : [];
+        const durationMs = entries ? restoreRunDurationMs(entries) : undefined;
+        if (durationMs !== undefined) item.duration_ms = durationMs;
       }
     }
     return this.clean(items) as TimelineItem[];

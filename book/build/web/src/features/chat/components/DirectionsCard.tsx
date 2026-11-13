@@ -115,7 +115,7 @@ export function DirectionsCard({
     return (
       <div className={cn("w-full max-w-2xl", className)}>
         <Collapsible open={summaryOpen} onOpenChange={setSummaryOpen}>
-          <div className="flex items-center justify-between rounded-md border border-border/60 bg-muted/20 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted/30">
+          <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-ui text-muted-foreground transition-colors hover:bg-muted/30">
             <CollapsibleTrigger asChild>
               <button
                 type="button"
@@ -124,7 +124,7 @@ export function DirectionsCard({
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <Compass className="size-3.5 shrink-0 text-muted-foreground/70" />
-                  <span className="truncate text-foreground/90 font-medium">
+                  <span className="truncate text-foreground/90 font-medium text-ui">
                     {decisionSummary(selection, options)}
                   </span>
                 </div>
@@ -138,7 +138,7 @@ export function DirectionsCard({
             </CollapsibleTrigger>
           </div>
           <CollapsibleContent>
-            <div className="mt-2 space-y-2.5 rounded-md border border-border/60 bg-card p-3 text-xs">
+            <div className="mt-2 space-y-2.5 rounded-lg border border-border/60 bg-card p-3 text-xs">
               <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
               {selection.note && (
                 <div className="text-muted-foreground bg-muted/40 rounded-md p-2.5 text-xs whitespace-pre-wrap leading-relaxed">
@@ -159,7 +159,7 @@ export function DirectionsCard({
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Compass className="size-4 shrink-0 text-foreground" />
-            <span className="text-sm font-semibold text-foreground truncate">
+            <span className="text-ui font-semibold text-foreground truncate">
               故事方向{version !== undefined ? ` v${version}` : ""}
             </span>
           </div>
@@ -179,12 +179,25 @@ export function DirectionsCard({
               aria-label="补充意见"
             />
             <div className="flex flex-wrap items-center justify-end gap-2">
-              <Button type="button" size="sm" variant="outline" disabled={disabled || submitting}
-                onClick={() => submit(true)} className="h-8 text-ui font-medium">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={disabled || submitting}
+                onClick={() => submit(true)}
+                className="h-8 text-ui font-medium active:scale-[0.96] transition-transform duration-fast"
+              >
                 跳过，直接写故事
               </Button>
-              <Button type="button" size="sm" variant="default" disabled={!selectedId || disabled || submitting}
-                loading={submitting} onClick={() => submit(false)} className="h-8 text-ui font-medium">
+              <Button
+                type="button"
+                size="sm"
+                variant="default"
+                disabled={!selectedId || disabled || submitting}
+                loading={submitting}
+                onClick={() => submit(false)}
+                className="h-8 text-ui font-medium active:scale-[0.96] transition-transform duration-fast"
+              >
                 按此方向写故事
               </Button>
             </div>

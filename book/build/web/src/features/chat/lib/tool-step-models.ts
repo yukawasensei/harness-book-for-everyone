@@ -30,6 +30,12 @@ export interface ToolStepItem {
   error?: string;
   result?: unknown;
   isSelfCorrectionRetry?: boolean;
+  /** @deprecated 旧单一时间戳；新路径用 startedAt / endedAt */
+  at?: string;
+  /** 工具开始时间（ISO） */
+  startedAt?: string;
+  /** 工具结束时间（ISO） */
+  endedAt?: string;
 }
 
 export interface ToolStepGroup {
@@ -110,6 +116,34 @@ export function formatToolsSummary(steps: Array<{ displayName: string }>): strin
     else collapsed.push({ name: step.displayName, count: 1 });
   }
   return collapsed.map(item => (item.count > 1 ? `${item.name} ×${item.count}` : item.name)).join("、");
+}
+
+/** 将毫秒格式化为折叠行用时（如 2.8s）；≤0 / 无效则不显示。 */
+export function formatStepDuration(ms: number | null | undefined): string | undefined {
+  if (ms == null || !Number.isFinite(ms) || ms <= 0) return undefined;
+  return `${(ms / 1000).toFixed(1)}s`;
+}
+
+/**
+ * 组用时 = max(end) − min(start)。
+ * 每步优先 startedAt / endedAt；仅有旧字段 at 时把它同时当作起止兜底（多步仍可算差，单步差为 0 不显示）。
+ * 只有真的拿不到起止时间才不显示；不再用整轮 run 耗时凑数。
+ */
+export function resolveGroupDuration(
+  steps: Array<{ startedAt?: string; endedAt?: string; at?: string }>,
+): string | undefined {
+  const starts: number[] = [];
+  const ends: number[] = [];
+  for (const step of steps) {
+    const startRaw = step.startedAt ?? step.at;
+    const endRaw = step.endedAt ?? step.at;
+    const start = startRaw ? Date.parse(startRaw) : Number.NaN;
+    const end = endRaw ? Date.parse(endRaw) : Number.NaN;
+    if (Number.isFinite(start)) starts.push(start);
+    if (Number.isFinite(end)) ends.push(end);
+  }
+  if (!starts.length || !ends.length) return undefined;
+  return formatStepDuration(Math.max(...ends) - Math.min(...starts));
 }
 
 export function buildStepGroupTitle(params: {

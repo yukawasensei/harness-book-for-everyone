@@ -190,11 +190,13 @@ test("等待点仅审阅/选方向；运行中为转圈；相对时间为紧凑�
       running: { id: "r1", stage: "story", started_at: at, abort_requested: false },
     }]} selectedId="p-run" onSelect={() => {}} onCreate={() => {}} />,
   );
-  assert.match(runHtml, /animate-spin/);
+  assert.match(runHtml, /data-size="12px"/);
+  assert.equal((runHtml.match(/aria-label="运行中"/g) ?? []).length, 1);
+  assert.doesNotMatch(runHtml, /animate-spin/);
   assert.doesNotMatch(runHtml, /aria-label="待你审阅"|aria-label="待你选择方向"/);
 
   const idleHtml = renderToStaticMarkup(
     <SessionList projects={[project("p-idle", "空闲")]} selectedId="p-idle" onSelect={() => {}} onCreate={() => {}} />,
   );
-  assert.doesNotMatch(idleHtml, /aria-label="待你审阅"|aria-label="待你选择方向"|animate-spin/);
+  assert.doesNotMatch(idleHtml, /aria-label="待你审阅"|aria-label="待你选择方向"|animate-spin|data-size="12px"/);
 });

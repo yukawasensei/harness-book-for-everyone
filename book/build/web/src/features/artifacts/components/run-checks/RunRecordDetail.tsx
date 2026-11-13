@@ -34,7 +34,7 @@ export function RunRecordDetail({
         type="button"
         variant="ghost"
         size="sm"
-        className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground cursor-pointer -ml-2"
+        className="h-8 px-2 text-ui text-muted-foreground hover:text-foreground cursor-pointer -ml-2"
         onClick={onBack}
       >
         <ChevronLeft className="size-3.5 mr-1" />

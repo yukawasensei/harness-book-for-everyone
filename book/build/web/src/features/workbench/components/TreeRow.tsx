@@ -59,12 +59,13 @@ export function TreeRow({
 
   return (
     <CommonTreeRow
-      active={active} focused={focused} depth={depth}
+      // focused 只用于 roving tabindex；视觉焦点环交给 focus-visible，避免打开面板就圈住首行
+      active={active} focused={false} depth={depth} className="min-h-list-row"
       role="treeitem"
       id={`treeitem-${node.id}`}
       tabIndex={focused ? 0 : -1}
       aria-expanded={hasChildren ? expanded : undefined}
-      aria-selected={active || focused}
+      aria-selected={active}
       aria-level={depth + 1}
       data-tree-id={node.id}
       data-depth={pad}
@@ -90,7 +91,7 @@ export function TreeRow({
               <span className="sr-only">{node.label}</span>
               <span aria-hidden="true" className="flex min-w-0 flex-1 items-center gap-1" title={node.label}>
                 <span className="shrink-0">{stageName}</span>
-                <span className="min-w-0 truncate text-muted-foreground text-xs">· {timeText}</span>
+                <span className="min-w-0 truncate text-muted-foreground text-2xs">· {timeText}</span>
               </span>
             </>
           );

@@ -122,12 +122,12 @@ function DiagnosisPanelBody({
       aria-label="模型诊断"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-foreground">模型诊断</h3>
+        <h3 className="text-ui font-semibold text-foreground">模型诊断</h3>
         <Button
           type="button"
           size="sm"
           variant="outline"
-          className="h-7.5 text-ui font-medium cursor-pointer"
+          className="h-8 text-ui font-medium cursor-pointer"
           disabled={startDisabled}
           title={busy ? "项目正在运行，请稍候。" : DIAGNOSIS_START_LABEL}
           onClick={() => { void handleStart(); }}
@@ -146,7 +146,7 @@ function DiagnosisPanelBody({
         <label className="flex flex-wrap items-center gap-2 text-muted-foreground">
           <span>历史诊断</span>
           <select
-            className="border-border/80 bg-background max-w-full rounded-md border px-2 py-1 text-ui text-foreground"
+            className="border-border/80 bg-background max-w-full rounded-md border min-h-list-row px-2 py-1 text-ui text-foreground"
             value={active?.id ?? ""}
             onChange={e => setSelectedId(e.target.value || null)}
             aria-label="切换历史诊断"

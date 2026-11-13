@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ProjectDetail } from "../../../../../src/server/protocol.js";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useFollowHighlight, FollowHighlightOverlay } from "@/hooks/use-follow-highlight";
 import { filterProjects } from "../lib/thread-list";
-import { ProjectThreadGroup } from "./ProjectThreadGroup";
+import { ProjectList } from "./ProjectList";
 
 /**
  * 左栏项目列表。
@@ -21,6 +20,7 @@ export function SessionList({
   onSearchOpenChange,
   searchQuery: searchQueryProp,
   onSearchQueryChange,
+  runningIndicator,
 }: {
   projects: ProjectDetail[];
   selectedId: string;
@@ -33,6 +33,8 @@ export function SessionList({
   /** 可选受控搜索词（测试/外层同步）。 */
   searchQuery?: string;
   onSearchQueryChange?: (query: string) => void;
+  /** Visual slot shared by running rows; the row retains its accessible label. */
+  runningIndicator?: ReactNode;
 }) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [uncontrolledQuery, setUncontrolledQuery] = useState("");
@@ -80,42 +82,24 @@ export function SessionList({
   }, [searchOpen]);
 
   const filtered = filterProjects(projects, search);
-  const { containerRef, onPointerMove, onPointerLeave, isVisible, highlightStyle } =
-    useFollowHighlight<HTMLUListElement>({ selector: '[data-project-item="true"]' });
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col">
       {searchOpen ? (
-        <div className="border-border/70 border-b px-3 py-2">
+        <div className="border-border/70 border-b px-panel py-2">
           <Input
             ref={inputRef}
             aria-label="搜索项目"
             placeholder="搜索项目"
             value={search}
             onChange={event => setSearch(event.target.value)}
-            className="bg-muted/40 border-border/60 placeholder:text-muted-foreground/70 h-7 text-xs"
+            className="bg-muted/40 border-border/60 placeholder:text-muted-foreground/70 h-8 text-ui"
           />
         </div>
       ) : null}
       <ScrollArea className="min-h-0 flex-1">
-        <ul
-          ref={containerRef}
-          onPointerMove={onPointerMove}
-          onPointerLeave={onPointerLeave}
-          className="relative space-y-0.5 p-2"
-          aria-label="项目列表"
-        >
-          <FollowHighlightOverlay isVisible={isVisible} style={highlightStyle} />
-          {!filtered.length && (
-            <li className="text-muted-foreground px-2 py-4 text-center text-xs">
-              {search.trim() ? "没有匹配的项目" : "尚无项目"}
-            </li>
-          )}
-          {filtered.map(project => (
-            <ProjectThreadGroup key={project.id} project={project} selected={selectedId === project.id}
-              onSelect={() => onSelect(project.id)} />
-          ))}
-        </ul>
+        <ProjectList projects={filtered} selectedId={selectedId} onSelect={onSelect}
+          runningIndicator={runningIndicator} empty={search.trim() ? "没有匹配的项目" : "尚无项目"} />
       </ScrollArea>
     </div>
   );

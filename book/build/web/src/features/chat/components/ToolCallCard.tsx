@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Wrench, CheckCircle2, AlertCircle, Loader2, ChevronDown, ChevronUp } from "lucide-react";
+import { Wrench, CheckCircle2, AlertCircle, ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
+import { AgentOrb } from "@/components/common/AgentOrb";
 import { cn } from "@/lib/utils";
 import { formatToolArgs } from "../lib/format-tool-args.js";
 import { TOOL_NAMES } from "../lib/tool-step-models.js";
@@ -39,26 +40,26 @@ export function ToolCallCard({
         <CollapsibleTrigger asChild>
           <button
             type="button"
-            className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left transition-colors cursor-default"
+            className="flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left transition-colors cursor-default min-h-[32px]"
           >
             <div className="flex min-w-0 items-center gap-1.5">
               <Wrench className="size-3 text-muted-foreground/70 shrink-0" />
-              <span className="text-xs font-mono text-foreground/90 truncate">{displayName}</span>
+              <span className="text-ui font-mono text-foreground/90 truncate">{displayName}</span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               {status === "running" && (
                 <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-xs">
-                  <Loader2 className="size-2.5 animate-spin" /> 执行中
+                  <AgentOrb size={14} role="presentation" aria-label="" /> 执行中
                 </Badge>
               )}
               {status === "success" && (
                 <Badge variant="success" className="gap-1 px-1.5 py-0 text-xs">
-                  <CheckCircle2 className="size-2.5" /> 成功
+                  <CheckCircle2 className="size-3" /> 成功
                 </Badge>
               )}
               {status === "error" && (
                 <Badge variant="destructive" className="gap-1 px-1.5 py-0 text-xs">
-                  <AlertCircle className="size-2.5" /> 失败
+                  <AlertCircle className="size-3" /> 失败
                 </Badge>
               )}
               {status === "unknown" && (
@@ -66,7 +67,12 @@ export function ToolCallCard({
                   未知
                 </Badge>
               )}
-              {open ? <ChevronUp className="size-3 text-muted-foreground/60" /> : <ChevronDown className="size-3 text-muted-foreground/60" />}
+              <ChevronDown
+                className={cn(
+                  "size-3 text-muted-foreground/60 transition-transform duration-moderate ease-fluid",
+                  open && "rotate-180",
+                )}
+              />
             </div>
           </button>
         </CollapsibleTrigger>
@@ -76,29 +82,30 @@ export function ToolCallCard({
               {(formatted.lines.length > 0 || formatted.technical) && (
                 <div>
                   <span className="text-xs text-muted-foreground font-medium">参数摘要</span>
-                  {formatted.lines.length > 0 && (
-                    <div className="mt-1 space-y-1 rounded bg-muted/50 border border-border/30 p-2 text-xs text-foreground">
-                      {formatted.lines.map(line => (
-                        <div key={line.label} className="whitespace-pre-wrap break-all">
-                          <span className="text-muted-foreground">{line.label}：</span>
-                          {line.value}
-                        </div>
-                      ))}
+                  {formatted.lines.map(line => (
+                    <div key={line.label} className="whitespace-pre-wrap break-all">
+                      <span className="text-muted-foreground">{line.label}：</span>
+                      {line.value}
                     </div>
-                  )}
+                  ))}
                   {formatted.technical && (
                     <Collapsible open={techOpen} onOpenChange={setTechOpen} className="mt-1.5">
                       <CollapsibleTrigger asChild>
                         <button
                           type="button"
-                          className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs transition-colors"
+                          className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs transition-colors cursor-pointer select-none"
                         >
                           技术详情
-                          {techOpen ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
+                          <ChevronDown
+                            className={cn(
+                              "size-3 text-muted-foreground transition-transform duration-moderate ease-fluid",
+                              techOpen && "rotate-180",
+                            )}
+                          />
                         </button>
                       </CollapsibleTrigger>
                       <CollapsibleContent>
-                        <pre className="mt-1 max-h-32 overflow-x-auto rounded bg-muted/50 border border-border/30 p-2 font-mono text-xs whitespace-pre-wrap break-all">
+                        <pre className="mt-1 max-h-32 overflow-x-auto rounded bg-muted/50 border border-border/30 p-2 font-mono text-2xs whitespace-pre-wrap break-all">
                           {formatted.technical}
                         </pre>
                       </CollapsibleContent>
@@ -112,7 +119,7 @@ export function ToolCallCard({
                     {status === "error" ? "失败原因" : "执行结果"}
                   </span>
                   <pre className={cn(
-                    "mt-1 max-h-32 overflow-x-auto rounded border p-2 font-mono text-xs whitespace-pre-wrap break-all",
+                    "mt-1 max-h-32 overflow-x-auto rounded border p-2 font-mono text-2xs whitespace-pre-wrap break-all",
                     status === "error" ? "bg-destructive/10 border-destructive/20 text-destructive" : "bg-muted/50 border-border/30 text-foreground",
                   )}>
                     {resultText}
