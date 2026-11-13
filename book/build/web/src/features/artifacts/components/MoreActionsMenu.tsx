@@ -58,8 +58,9 @@ export function MoreActionsMenu({
         <TooltipTrigger asChild>
           <span className="inline-flex">
             <DropdownMenuTrigger asChild>
-              <Button type="button" size="icon" variant="ghost" className="size-7 text-muted-foreground" aria-label="更多操作">
-                <MoreHorizontal className="size-4" />
+              <Button type="button" size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs text-secondary-foreground hover:text-foreground" aria-label="更多操作">
+                <MoreHorizontal className="size-3.5" aria-hidden />
+                <span>更多</span>
               </Button>
             </DropdownMenuTrigger>
           </span>

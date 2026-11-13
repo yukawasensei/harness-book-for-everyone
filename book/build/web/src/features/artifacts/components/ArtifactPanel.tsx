@@ -115,38 +115,46 @@ export function ArtifactPanel({
         }}
       />
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-3">
-        {error && <p className="text-destructive text-xs" role="alert">{error}</p>}
-        {isStale && basedOnLatest
-          ? <Alert variant="info">已带入最新设定集外观，审阅后采用即可。</Alert>
-          : <ArtifactStaleNotice isStale={isStale} />}
-        {!implemented && <Alert variant="warning">{stageNames[stage]}暂未开放运行。</Alert>}
-        {project?.staging?.[stage] && (
-          <Alert variant="warning">
-            暂存：{project.staging[stage]!.count} 场
-          </Alert>
-        )}
-        {project && <BibleImpactNotice key={`bible-impact:${stage}:${version}`} project={project} stage={stage} version={version} />}
+      <div className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto bg-desk px-4 py-6 sm:px-7 sm:py-7">
+        <div className="mx-auto w-full max-w-[760px] space-y-3 empty:hidden">
+          {error && <p className="text-destructive text-xs" role="alert">{error}</p>}
+          {isStale && basedOnLatest
+            ? <Alert variant="info">已带入最新设定集外观，审阅后采用即可。</Alert>
+            : <ArtifactStaleNotice isStale={isStale} />}
+          {!implemented && <Alert variant="warning">{stageNames[stage]}暂未开放运行。</Alert>}
+          {project?.staging?.[stage] && (
+            <Alert variant="warning">
+              暂存：{project.staging[stage]!.count} 场
+            </Alert>
+          )}
+          {project && <BibleImpactNotice key={`bible-impact:${stage}:${version}`} project={project} stage={stage} version={version} />}
+        </div>
 
-        <div className="max-w-full min-w-0 overflow-x-hidden space-y-3" aria-label="产物内容">
+        <div className="mx-auto w-full max-w-[760px] min-w-0 overflow-x-hidden space-y-3" aria-label="产物内容">
           {preview.previewError ? (
             <p className="text-destructive text-xs" role="alert">{preview.previewError}</p>
           ) : !preview.visiblePreview ? (
             <p className="text-muted-foreground text-xs">{version === null ? guidance.empty : "正在读取版本…"}</p>
           ) : visibleView === "source" ? (
-            <SourceView value={preview.visiblePreview.value} />
+            <div className="rounded-sm bg-paper p-5 shadow-paper sm:p-8">
+              <SourceView value={preview.visiblePreview.value} />
+            </div>
           ) : visibleView === "compare" && version !== null ? (
-            <CompareView
-              path={preview.path} stage={stage} version={version}
-              baseVersion={baseVersion} currentValue={preview.visiblePreview.value}
-            />
+            <div className="rounded-sm bg-paper p-5 shadow-paper sm:p-8">
+              <CompareView
+                path={preview.path} stage={stage} version={version}
+                baseVersion={baseVersion} currentValue={preview.visiblePreview.value}
+              />
+            </div>
           ) : (
-            <ArtifactPreview
-              stage={stage} value={preview.visiblePreview.value} bible={preview.bible} script={preview.script}
-              onCompare={canCompare ? () => changeView("compare") : undefined}
-              revision={revision} projectId={id} version={version}
-              onExport={version !== null ? () => { void onAction(() => downloadBoard(id, version)); } : undefined}
-            />
+            <div className="rounded-sm bg-paper px-6 py-8 shadow-paper sm:px-12 sm:py-11">
+              <ArtifactPreview
+                stage={stage} value={preview.visiblePreview.value} bible={preview.bible} script={preview.script}
+                onCompare={canCompare ? () => changeView("compare") : undefined}
+                revision={revision} projectId={id} version={version}
+                onExport={version !== null ? () => { void onAction(() => downloadBoard(id, version)); } : undefined}
+              />
+            </div>
           )}
         </div>
       </div>

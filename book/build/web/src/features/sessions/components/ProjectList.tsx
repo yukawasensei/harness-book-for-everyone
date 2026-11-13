@@ -3,6 +3,7 @@ import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import type { ProjectDetail } from "../../../../../src/server/protocol.js";
 import { fast } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { groupProjectsByTime } from "../lib/thread-list";
 import { ProjectThreadGroup } from "./ProjectThreadGroup";
 
 /** One shared surface: hover / keyboard focus takes precedence over selection. */
@@ -21,6 +22,8 @@ export function ProjectList({ projects, selectedId, onSelect, empty, runningIndi
   const visible = (id: string | null) => projects.some(project => project.id === id);
   const target = [focused, hovered, selectedId].find(visible);
   const animateLayout = pointerMotion && !reducedMotion;
+
+  const groups = groupProjectsByTime(projects);
 
   return (
     <LayoutGroup id={groupId}>
@@ -45,16 +48,28 @@ export function ProjectList({ projects, selectedId, onSelect, empty, runningIndi
           setFocused((event.target as HTMLElement).closest<HTMLElement>("[data-project-id]")?.dataset.projectId ?? null);
         }}>
         {!projects.length && <li className="text-muted-foreground px-2 py-4 text-center text-xs">{empty}</li>}
-        {projects.map(project => (
-          <ProjectThreadGroup key={project.id} project={project} selected={selectedId === project.id}
-            onSelect={() => onSelect(project.id)} runningIndicator={runningIndicator}
-            highlight={target === project.id ? (
-              <motion.span aria-hidden="true" data-project-highlight="true" data-highlight-project={project.id}
-                className={cn("pointer-events-none absolute inset-0 rounded-md", project.id === selectedId ? "bg-accent" : "bg-accent/50")}
-                initial={false} layout={!reducedMotion} layoutId={reducedMotion ? undefined : "project-highlight"}
-                transition={animateLayout ? fast : { duration: 0 }} />
-            ) : null}
-          />
+        {groups.map((group, groupIndex) => (
+          <li key={group.label} className={groupIndex > 0 ? "pt-3" : undefined}>
+            <div className="text-2xs font-medium text-muted-foreground px-2 pb-1 select-none">
+              {group.label}
+            </div>
+            <ul className="space-y-0.5">
+              {group.projects.map(project => (
+                <ProjectThreadGroup key={project.id} project={project} selected={selectedId === project.id}
+                  onSelect={() => onSelect(project.id)} runningIndicator={runningIndicator}
+                  highlight={target === project.id ? (
+                    <motion.span aria-hidden="true" data-project-highlight="true" data-highlight-project={project.id}
+                      className={cn(
+                        "pointer-events-none absolute inset-0 rounded-md",
+                        project.id === selectedId ? "bg-primary/12 ring-1 ring-primary/25" : "bg-accent/60",
+                      )}
+                      initial={false} layout={!reducedMotion} layoutId={reducedMotion ? undefined : "project-highlight"}
+                      transition={animateLayout ? fast : { duration: 0 }} />
+                  ) : null}
+                />
+              ))}
+            </ul>
+          </li>
         ))}
       </ul>
     </LayoutGroup>

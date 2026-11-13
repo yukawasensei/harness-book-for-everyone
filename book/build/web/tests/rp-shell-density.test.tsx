@@ -65,7 +65,7 @@ test("面板宽度使用 Motion token，拖动与键盘即时，决定栏由 Pre
   assert.match(decision, /<AnimatePresence/); assert.match(decision, /motion\.div/); assert.match(decision, /fadeInUp/);
 });
 
-test("右栏头图标 16px / 按钮 28px，版本 13px / 状态 12px，视图切换即时", () => {
+test("右栏稿件栏图标 14px / 带文字按钮，版本 12px / 状态徽标 12px，视图切换即时", () => {
   function Header() {
     const flow = useReviewFlow({ stage: "story", version: 1, loaded: true, busy: false,
       demo: false, runReason: null, onReview: async () => true, onRevise() {} });
@@ -76,13 +76,13 @@ test("右栏头图标 16px / 按钮 28px，版本 13px / 状态 12px，视图切
   }
   const html = render(<Header />);
   for (const svg of html.matchAll(/<svg[^>]*class="([^"]*)"/g)) {
-    if (!svg[1].includes("chevron-down")) assert.match(svg[1], /\bsize-4\b/);
+    assert.match(svg[1], /\bsize-3\.5\b/);
   }
   for (const tab of html.matchAll(/<button[^>]*role="tab"[^>]*>/g)) {
-    assert.match(tab[0], /size-7/); assert.match(tab[0], /transition-none/);
+    assert.match(tab[0], /h-6/); assert.match(tab[0], /transition-none/);
   }
-  assert.match(html, /h-8[^"]*text-ui[^"]*font-mono/);
-  assert.match(html, /text-xs/); assert.match(html, /待审阅/);
+  assert.match(html, /h-7[^"]*font-mono[^"]*text-xs/);
+  assert.match(html, /data-slot="badge"/); assert.match(html, /待审阅/);
 });
 
 test("稿件保留阅读宽度和大标题，14px 正文使用 token 新行高", () => {

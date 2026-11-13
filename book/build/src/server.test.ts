@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { test } from "node:test";
 import type { TranscriptContext } from "@earendil-works/pi-ai";
 import { createLocalServer } from "./server/index.js";
 import { localAllowedOrigins } from "./server/http.js";
+import { configuredModelLabel } from "./agent/model.js";
 import { createStageSession } from "./agent/session.js";
 import { createDemoSession } from "./server/demo.js";
 import { fakeStream, type Turn } from "./testing/fake-model.js";
@@ -21,11 +23,11 @@ test("localAllowedOrigins 使用自定义 WEB_PORT", () => {
   ]);
 });
 
-async function setup(options: { script?: Turn[]; waitForAbort?: boolean; beforeSession?: () => Promise<void>; factory?: SessionFactory } = {}) {
+async function setup(options: { script?: Turn[]; waitForAbort?: boolean; beforeSession?: () => Promise<void>; factory?: SessionFactory; demo?: boolean } = {}) {
   const f = fixture();
   const contexts: TranscriptContext[] = [];
   const app = createLocalServer({
-    root: packageRoot, store: f.store,
+    root: packageRoot, store: f.store, demo: options.demo,
     sessionFactory: options.factory ?? (async sessionOptions => {
       await options.beforeSession?.();
       const session = await createStageSession({ ...sessionOptions, model: { provider: "ollama", id: "qwen3.8:27b" } });
@@ -548,4 +550,35 @@ test("分镜板离线 HTTP/SSE：镜头外角色拒绝、双色预览数据、�
     assert.ok(Object.values(adopted.stages).every(s => s.status === "adopted"));
     assert.equal((await f.post(`${route}/run`)).status, 422);
   } finally { await sse.close(); await f.cleanup(); }
+});
+
+test("GET /api/config 返回只读模型名称", async () => {
+  const f = await setup();
+  try {
+    const res = await f.get("/api/config");
+    assert.equal(res.status, 200);
+    const config = await res.json() as { model?: string };
+    assert.equal(typeof config.model, "string");
+    assert.ok(config.model && config.model.length > 0);
+  } finally { await f.cleanup(); }
+
+  const demo = await setup({ demo: true });
+  try {
+    const res = await demo.get("/api/config");
+    assert.equal(res.status, 200);
+    const config = await res.json() as { model?: string };
+    assert.equal(config.model, "演示模式 · 离线");
+  } finally { await demo.cleanup(); }
+
+  const prevModelId = process.env.MODEL_ID;
+  const dir = mkdtempSync(join(tmpdir(), "reelloom-model-label-"));
+  try {
+    writeFileSync(join(dir, ".env"), "MODEL_ID=deepseek/xxx\n", "utf8");
+    const label = configuredModelLabel(dir);
+    assert.ok(label.endsWith("· 云端模型"), `unexpected label: ${label}`);
+  } finally {
+    if (prevModelId === undefined) delete process.env.MODEL_ID;
+    else process.env.MODEL_ID = prevModelId;
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

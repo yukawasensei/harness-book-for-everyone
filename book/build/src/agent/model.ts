@@ -39,3 +39,29 @@ export function scrubSecrets(text: string): string {
   }
   return text;
 }
+
+/** 只读展示用模型名；仅在服务启动时调用一次，复用 configuredModel 加载 .env 并在异常时回退。 */
+export function configuredModelLabel(root: string, demo = false): string {
+  if (demo) return "演示模式 · 离线";
+  let provider: string;
+  let id: string;
+  try {
+    ({ provider, id } = configuredModel(root));
+  } catch {
+    const full = process.env.MODEL_ID ?? DEFAULT_MODEL;
+    const slash = full.indexOf("/");
+    provider = slash < 0 ? "ollama" : full.slice(0, slash);
+    id = slash < 0 ? full : full.slice(slash + 1);
+  }
+  let displayName = id;
+  try {
+    const config = JSON.parse(readFileSync(resolve(root, "pi-agent/models.json"), "utf8")) as {
+      providers?: Record<string, { models?: { id: string; name?: string }[] }>;
+    };
+    const found = config.providers?.[provider]?.models?.find(m => m.id === id);
+    if (found?.name) displayName = found.name.replace(/\s+Local$/i, "").trim();
+  } catch { /* 测试临时目录可能无 pi-agent/models.json，回退 id */ }
+  if (provider === "ollama") return `${displayName} · 本地模型`;
+  if (provider === "deepseek") return `${displayName} · 云端模型`;
+  return `${displayName} · ${provider}`;
+}

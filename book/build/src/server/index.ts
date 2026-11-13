@@ -12,7 +12,7 @@ import { ProjectEvents } from "./events.js";
 import { body, guardLocalRequest, HttpError, json, validation } from "./http.js";
 import { StageRuns, type SessionFactory } from "./runs.js";
 import { ProjectTimeline } from "./timeline.js";
-import { scrubSecrets } from "../agent/model.js";
+import { configuredModelLabel, scrubSecrets } from "../agent/model.js";
 import { routeStage } from "./stage-routes.js";
 import { writeServerLog, type ServerLogger } from "./diagnostics.js";
 
@@ -29,6 +29,7 @@ export function createLocalServer(options: ServerOptions) {
   const hosting = options.hosting ?? hostingFromEnv();
   validateHosting(hosting);
   const hosted = hosting.mode === "hosted";
+  const modelLabel = configuredModelLabel(options.root, Boolean(options.demo));
   const log: ServerLogger = entry => writeServerLog(entry, Object.values(hosting.tokens ?? {}));
   if (hosted && options.store) throw new Error("hosted 必须使用按用户分区的 ProjectStore");
   const sanitize = (data: unknown) => hosted ? publicData(data, options.root, Object.values(hosting.tokens!)) : data;
@@ -74,6 +75,7 @@ export function createLocalServer(options: ServerOptions) {
           mode: options.demo ? "demo" : "model",
           deployment: hosting.mode, user_id: hosted ? user : undefined,
           runnable_stages: Object.keys(STAGE_PROMPTS).filter(stage => STAGE_PROMPTS[stage as Stage] !== null),
+          model: modelLabel,
         });
       }
       if (url.pathname === "/api/quota" && method === "GET" && quota) return send(200, quota.snapshot());

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Stage } from "@contracts";
 import type { ProjectDetail } from "@server/protocol";
 import type { StageStatus, ReviewStatus } from "../../../../../src/workflow/index.js";
@@ -31,6 +31,7 @@ export type WorkbenchHeaderApi = {
   versionSlot: HTMLDivElement | null;
   actionsSlot: HTMLDivElement | null;
   moreActionsSlot: HTMLDivElement | null;
+  treeAction?: ReactNode;
   onVersionChange: (version: number | null) => void;
   onViewChange: (view: ArtifactViewMode) => void;
   onOpenRunRecord: (recordId: string) => void;

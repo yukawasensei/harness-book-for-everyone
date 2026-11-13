@@ -58,7 +58,7 @@ export function Composer({
   const canSend = !disabled && Boolean(value.trim() || revision?.diagnosis?.issueIds.length);
 
   return (
-    <div className={cn("border-border/80 bg-background/95 border-t p-3 sm:p-3.5 backdrop-blur-xs space-y-2", className)}>
+    <div className={cn("p-3 sm:p-3.5 space-y-2", className)}>
       {errorMessage && (
         <div role="alert" className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-1.5 text-xs text-destructive">
           <AlertCircle className="size-3.5 shrink-0" />
@@ -76,7 +76,7 @@ export function Composer({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.96, transition: moderateExit }}
                 transition={moderate}
-                className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/60 px-2.5 py-0.5 text-ui text-muted-foreground select-none"
+                className="mb-2 inline-flex items-center gap-1.5 rounded-md border border-running-border bg-running-subtle px-2.5 py-0.5 text-ui text-running-text select-none"
                 aria-label="修改上下文"
               >
                 <span>
@@ -123,16 +123,16 @@ export function Composer({
                   <motion.div key="stop-action" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fastExit }} transition={fast} className="inline-flex">
                     <Button
                       type="button"
-                      size="icon"
+                      size="sm"
                       variant="outline"
                       onClick={onAbort}
                       disabled={sending || !onAbort}
                       aria-label="停止"
                       title="停止"
-                      className="size-8 rounded-lg border-border/80 bg-background/80 text-foreground/80 hover:bg-muted hover:text-foreground active:scale-[0.96] transition-transform duration-fast cursor-pointer shrink-0"
+                      className="h-8 gap-1.5 rounded-lg border-border/80 bg-background/80 px-2.5 text-ui text-foreground/80 hover:bg-muted hover:text-foreground active:scale-[0.96] transition-transform duration-fast cursor-pointer shrink-0"
                     >
-                      <Square className="size-3.5 fill-current" />
-                      <span className="sr-only">停止</span>
+                      <Square className="size-3 fill-current" />
+                      <span>停止</span>
                     </Button>
                   </motion.div>
                 ) : (

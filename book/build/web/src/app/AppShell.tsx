@@ -9,29 +9,11 @@ import { ShellLayoutContext, useMediaQuery } from "./shell-layout";
 import { ShellSheets } from "./ShellSheets";
 
 export function AppShell({
-  left,
-  center,
-  right,
-  hasProject = true,
-  className,
-  artifactsOpen: controlledArtifactsOpen,
-  onArtifactsOpenChange,
-  projectTitle,
-  modeLabel,
-  settingsContent,
-  connectionWarning,
-  onSearchProjects,
-  onCreateProject,
-  /** @deprecated 全局顶栏已删除；请改用 projectTitle / modeLabel / settingsContent 等插槽。 */
-  header: _header,
+  left, center, right, hasProject = true, className, artifactsOpen: controlledArtifactsOpen, onArtifactsOpenChange,
+  projectTitle, modeLabel, settingsContent, connectionWarning, onSearchProjects, onCreateProject, header: _header,
 }: {
-  left: ReactNode;
-  center: ReactNode;
-  right: ReactNode;
-  hasProject?: boolean;
-  className?: string;
-  artifactsOpen?: boolean;
-  onArtifactsOpenChange?: (open: boolean) => void;
+  left: ReactNode; center: ReactNode; right: ReactNode; hasProject?: boolean; className?: string;
+  artifactsOpen?: boolean; onArtifactsOpenChange?: (open: boolean) => void;
   /** 中栏头项目名（全界面唯一出现处）。 */
   projectTitle?: string;
   /** 设置 Popover 内模式/连接说明。 */
@@ -55,7 +37,7 @@ export function AppShell({
   const isWide = useMediaQuery("(min-width: 80rem)");
   const [sessionsOpen, setSessionsOpen] = useState(false);
   const [uncontrolledArtifactsOpen, setUncontrolledArtifactsOpen] = useState(false);
-  const [leftCollapsed, setLeftCollapsed] = useState(() => typeof window !== "undefined" && !window.matchMedia("(min-width: 80rem)").matches);
+  const [leftCollapsed, setLeftCollapsed] = useState(() => hasProject || (typeof window !== "undefined" && !window.matchMedia("(min-width: 80rem)").matches));
   const [rightCollapsed, setRightCollapsed] = useState(false);
 
   const isArtifactsOpen = controlledArtifactsOpen !== undefined ? controlledArtifactsOpen : uncontrolledArtifactsOpen;
@@ -77,6 +59,9 @@ export function AppShell({
       setRightCollapsed(false);
       setUncontrolledArtifactsOpen(false);
       onArtifactsOpenChange?.(false);
+      setLeftCollapsed(typeof window !== "undefined" && !window.matchMedia("(min-width: 80rem)").matches);
+    } else {
+      setLeftCollapsed(true);
     }
   }, [hasProject, onArtifactsOpenChange]);
 
@@ -104,8 +89,21 @@ export function AppShell({
     [leftCollapsed, rightCollapsed, leftRef, rightRef, prepareLeftMotion],
   );
 
-  const leftColumn = (
+  function handleExpandAndSearch() {
+    const panel = leftRef.current;
+    if (panel?.isCollapsed()) {
+      prepareLeftMotion(false, false);
+      panel.expand();
+      if (panel.getSize().inPixels < 180) panel.resize(200);
+    }
+    onSearchProjects?.();
+  }
+
+  const renderLeftColumn = (collapsed: boolean) => (
     <LeftRailColumn
+      collapsed={collapsed}
+      onToggleCollapse={collapsed ? toggleLeft : undefined}
+      onExpandAndSearch={collapsed ? handleExpandAndSearch : undefined}
       onSearchProjects={onSearchProjects}
       onCreateProject={onCreateProject}
       modeLabel={modeLabel}
@@ -116,19 +114,10 @@ export function AppShell({
   );
 
   const centerColumn = (
-    <CenterRailColumn
-      projectTitle={projectTitle}
-      leftCollapsed={leftCollapsed}
-      onToggleLeft={toggleLeft}
-      rightCollapsed={rightCollapsed}
-      onToggleRight={toggleRight}
-      hasProject={hasProject}
-      connectionWarning={connectionWarning}
-      onOpenSessions={() => setSessionsOpen(true)}
-      onOpenArtifacts={() => setArtifactsOpen(true)}
-    >
-      {center}
-    </CenterRailColumn>
+    <CenterRailColumn projectTitle={projectTitle} leftCollapsed={leftCollapsed} onToggleLeft={toggleLeft}
+      rightCollapsed={rightCollapsed} onToggleRight={toggleRight} hasProject={hasProject}
+      connectionWarning={connectionWarning} onOpenSessions={() => setSessionsOpen(true)}
+      onOpenArtifacts={() => setArtifactsOpen(true)}>{center}</CenterRailColumn>
   );
 
   return (
@@ -146,31 +135,37 @@ export function AppShell({
               id="sessions"
               panelRef={leftRef}
               collapsible
-              collapsedSize={0}
-              defaultSize={isWide ? 200 : 0}
+              collapsedSize={56}
+              defaultSize={hasProject ? 56 : (isWide ? 200 : 56)}
               minSize={180}
               className="bg-sidebar text-sidebar-foreground"
               onResize={() => setLeftCollapsed(leftRef.current?.isCollapsed() ?? false)}
             >
               <aside className="h-full min-h-0 overflow-hidden" aria-label="会话列表">
-                {leftColumn}
+                {renderLeftColumn(leftCollapsed)}
               </aside>
             </ResizablePanel>
-            <ResizableHandle />
-            <ResizablePanel id="chat" defaultSize={isWide ? 400 : 360} minSize={260} className="min-h-0 min-w-0">
+            <ResizableHandle className="bg-transparent" />
+            <ResizablePanel
+              id="chat"
+              defaultSize={hasProject ? 420 : undefined}
+              minSize={400}
+              maxSize={hasProject ? 460 : undefined}
+              className="bg-chat min-h-0 min-w-0"
+            >
               <main className="flex h-full min-h-0 w-full flex-col overflow-hidden">{centerColumn}</main>
             </ResizablePanel>
             {hasProject && (
               <>
-                <ResizableHandle />
+                <ResizableHandle className="bg-transparent" />
                 <ResizablePanel
                   id="workbench"
                   panelRef={rightRef}
                   collapsible
                   collapsedSize={0}
-                  defaultSize={isWide ? 840 : 664}
+                  defaultSize={isWide ? 800 : 548}
                   minSize={500}
-                  className="bg-background"
+                  className="bg-desk"
                   onResize={() => setRightCollapsed(rightRef.current?.isCollapsed() ?? false)}
                 >
                   <aside ref={rightContentRef} tabIndex={-1} className="h-full min-h-0 overflow-y-auto" aria-label="工作台">
@@ -182,14 +177,14 @@ export function AppShell({
           </ResizablePanelGroup>
         </div>
 
-        <div className="flex min-h-0 min-w-0 flex-1 overflow-x-hidden lg:hidden">
+        <div className="bg-chat flex min-h-0 min-w-0 flex-1 overflow-x-hidden lg:hidden">
           <main className="flex h-full min-h-0 w-full flex-col overflow-hidden">{centerColumn}</main>
         </div>
 
         <ShellSheets
           sessionsOpen={sessionsOpen}
           onSessionsOpenChange={setSessionsOpen}
-          sessionsContent={leftColumn}
+          sessionsContent={renderLeftColumn(false)}
           hasProject={hasProject}
           artifactsOpen={isArtifactsOpen && !desktop}
           onArtifactsOpenChange={setArtifactsOpen}

@@ -3,6 +3,7 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { moderate } from "@/lib/motion";
 import { useMotionPresets } from "@/hooks/use-motion-presets";
+import { AgentOrb } from "@/components/common/AgentOrb";
 import { StatusIndicator, type StatusIndicatorValue } from "@/components/common/StatusIndicator";
 import { Check } from "lucide-react";
 import type { ProjectDetail } from "@server/protocol";
@@ -57,41 +58,78 @@ export function WorkbenchTabBar({
     root.current?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [activeId]);
+  const statuses = defaultTabsState().tabs.map(tab => {
+    const stage: WorkbenchStage = tab.kind === "artifact" ? tab.stage : "brief";
+    return { tab, stage, status: stageNavigationStatus(project, stage) };
+  });
+  const adoptedCount = statuses.filter(item => item.status === "adopted").length;
+
   return (
-    <div ref={root} className="flex h-11 min-w-0 shrink-0 items-center gap-2 border-b border-border/70 bg-card/30 px-panel" aria-label="工作台阶段导航">
+    <div ref={root} className="flex h-11 min-w-0 shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-background px-panel" aria-label="工作台阶段导航">
       <LayoutGroup id={selectionId}><Tabs value={activeId} onValueChange={onFocus} className="min-w-0 flex-1 gap-0">
-        <TabsPrimitive.List aria-label="阶段工序" className="relative inline-flex h-9 w-full items-center justify-start gap-1 overflow-x-auto [scrollbar-width:none]"
+        <TabsPrimitive.List aria-label="阶段工序" className="relative inline-flex h-9 w-full items-center justify-start gap-0.5 overflow-x-auto [scrollbar-width:none]"
           onPointerDownCapture={() => setPointerSelection(true)} onKeyDownCapture={() => setPointerSelection(false)}>
-          {defaultTabsState().tabs.map(tab => {
-            const stage: WorkbenchStage = tab.kind === "artifact" ? tab.stage : "brief";
-            const status = stageNavigationStatus(project, stage);
+          {statuses.map(({ tab, stage, status }, index) => {
             const indicator: StatusIndicatorValue = status === "pending" || status === "changes_requested" || status === "discarded"
               ? { kind: "review", status }
               : { kind: "process", status: status === "unstarted" ? "locked" : status };
+            const next = statuses[index + 1];
+            const isActive = tab.id === activeId;
             return (
-              <div key={tab.id} className="relative flex shrink-0 items-center gap-1">
+              <div key={tab.id} className="relative flex shrink-0 items-center">
                 <TabsTrigger value={tab.id} data-stage={stage} data-status={status}
                   aria-label={`${labels[stage]} · ${statusLabels[status]}`}
-                  className={cn("relative min-h-list-row gap-1.5 px-2 text-ui transition-none", status === "unstarted" && "text-muted-foreground")}>
-                  {tab.id === activeId && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-md bg-background"
+                  className={cn(
+                    "relative min-h-list-row gap-1.5 px-2 text-ui transition-none",
+                    status === "unstarted" && !isActive && "text-muted-foreground",
+                    status === "adopted" && !isActive && "text-secondary-foreground",
+                    status === "running" && "text-running-text",
+                    isActive && "font-semibold text-primary",
+                  )}>
+                  {isActive && <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-md bg-paper shadow-card ring-1 ring-primary/25"
                     {...fadeIn} initial={pointerSelection && reducedMotion ? fadeIn.initial : false}
                     layout={pointerSelection && !reducedMotion}
                     layoutId={pointerSelection && !reducedMotion ? "stage-selection" : undefined}
                     transition={moderate} />}
                   <span className="relative inline-flex items-center gap-1.5">
-                    {status === "adopted" ? <Check className="size-3 text-success-text" aria-hidden /> : (
+                    {status === "adopted" ? (
+                      <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-adopted-border bg-adopted-subtle text-adopted-text" aria-hidden>
+                        <Check className="size-3" strokeWidth={2.5} />
+                      </span>
+                    ) : status === "running" ? (
+                      <AgentOrb size={12} role="presentation" aria-label="正在写" />
+                    ) : (
                       <span aria-hidden><StatusIndicator value={indicator} showLabel={false} /></span>
                     )}
                     <span>{labels[stage]}</span>
                   </span>
                 </TabsTrigger>
-                {tab.id === activeId && <div ref={versionSlotRef} data-workbench-slot="version" className="relative z-10 flex shrink-0 items-center gap-1 text-xs">{activeMeta}</div>}
+                {isActive && (
+                  <div ref={versionSlotRef} data-workbench-slot="version" className="relative z-10 ml-1 flex shrink-0 items-center gap-1 text-xs empty:hidden">{activeMeta}</div>
+                )}
+                {next ? (
+                  <span
+                    aria-hidden="true"
+                    data-stage-connector=""
+                    className={cn(
+                      "mx-0.5 h-[1.5px] w-2.5 min-w-1 shrink rounded-full",
+                      status === "adopted" && next.status === "adopted"
+                        ? "bg-adopted-text/60"
+                        : status === "adopted" && (next.status === "running" || next.tab.id === activeId)
+                          ? "bg-gradient-to-r from-adopted-text/60 to-primary"
+                          : "bg-border",
+                    )}
+                  />
+                ) : null}
               </div>
             );
           })}
         </TabsPrimitive.List>
       </Tabs></LayoutGroup>
-      <div className="flex shrink-0 items-center gap-1" aria-label="工作台工具">
+      <div className="flex shrink-0 items-center gap-2" aria-label="工作台工具">
+        <span className="shrink-0 whitespace-nowrap font-mono text-2xs text-muted-foreground">
+          {adoptedCount} / 5 阶段已采用
+        </span>
         <div ref={actionsSlotRef} data-workbench-slot="actions" className="flex items-center gap-1 empty:hidden">{actions}</div>
         {treeAction}
         <div ref={moreActionsSlotRef} data-workbench-slot="more" className="flex items-center gap-1 empty:hidden">{moreActions}</div>

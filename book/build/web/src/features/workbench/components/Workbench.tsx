@@ -76,8 +76,9 @@ function ProjectWorkbench({
     openRunRecord(runRecordOpenRequest.recordId);
   }, [runRecordOpenRequest, openRunRecord]);
 
+  const treeToggle = <ArtifactTreeToggle open={treePanel.treeOpen} onOpenChange={treePanel.setTreeOpen} />;
   const header: WorkbenchHeaderApi = {
-    content, project: a.project, versionSlot, actionsSlot, moreActionsSlot,
+    content, project: a.project, versionSlot, actionsSlot, moreActionsSlot, treeAction: treeToggle,
     status: !content ? null : content.kind === "brief" ? (content.version === null ? "ready" : "adopted")
       : version === null ? a.project?.stages[stage].status ?? null
         : a.project?.stages[stage].reviews?.[version]?.status
@@ -93,7 +94,7 @@ function ProjectWorkbench({
         <WorkbenchTabBar activeId={tabs.activeId} project={a.project} onFocus={tabs.focusTab}
           versionSlotRef={setVersionSlot} actionsSlotRef={setActionsSlot} moreActionsSlotRef={setMoreActionsSlot}
           activeMeta={renderStageMeta?.(header)} actions={renderActions?.(header)} moreActions={renderMoreActions?.(header)}
-          treeAction={<ArtifactTreeToggle open={treePanel.treeOpen} onOpenChange={treePanel.setTreeOpen} />} />
+          treeAction={selectedTab.kind === "artifact" && activeTab.kind !== "run-record" ? undefined : treeToggle} />
         <ArtifactTreePanel panel={treePanel} treeProps={{
           projectId: id, project: a.project, activeTab,
           onOpen: openArtifactTab, onOpenRun: openRunRecord, onOpenBrief: () => openBriefTab(),

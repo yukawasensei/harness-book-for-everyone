@@ -4,6 +4,7 @@ import type { Board } from "../../../../../../src/contracts/index.js";
 export function BoardToolbar({
   board,
   revisionSummary,
+  version,
   isRevised,
 }: {
   board: Board;
@@ -16,13 +17,17 @@ export function BoardToolbar({
   const totalDuration = board.shots.reduce((sum, shot) => sum + shot.duration_s, 0);
 
   return (
-    <div className="space-y-2 border-b border-border/70 pb-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-bold text-foreground">分镜</h2>
-        <p className="text-xs font-medium text-foreground">
+    <div className="space-y-3 border-b border-border/80 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="mb-1.5 text-xs font-medium tracking-[0.04em] text-primary">
+            {version != null ? `分镜板 · 第 ${version} 版` : "分镜板"}
+          </div>
+          <h2 className="font-serif text-2xl font-bold leading-tight tracking-tight text-foreground">分镜板</h2>
+        </div>
+        <p className="text-xs font-medium text-muted-foreground">
           共 {board.shots.length} 镜 · 合计 {totalDuration} 秒
         </p>
-
       </div>
 
       {revisionSummary}

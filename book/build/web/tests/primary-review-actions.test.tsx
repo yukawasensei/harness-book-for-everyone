@@ -79,10 +79,13 @@ function renderHeader(status: "pending" | "adopted", versions = [1], canCompare 
   );
 }
 
-test("头部只留版本状态与图标组，不含决定按钮或修改入口", () => {
+test("头部只留版本状态与带文字操作组，不含决定按钮或修改入口", () => {
   for (const status of ["pending", "adopted"] as const) {
     const html = renderHeader(status);
-    assert.doesNotMatch(html, /采用并开始|要求修改|>放大<|>更多</);
+    assert.doesNotMatch(html, /采用并开始|要求修改/);
+    for (const textLabel of [">预览<", ">源文件<", ">对比<", ">放大<", ">更多<"]) {
+      assert.ok(html.includes(textLabel), `应显示文字操作 ${textLabel}`);
+    }
     for (const label of ["预览", "源文件", "放大预览", "更多操作"]) assert.match(html, new RegExp(`aria-label="${label}"`));
     assert.match(html, /<button[^>]*data-state="active"[^>]*data-slot="tabs-trigger"[^>]*aria-label="预览"/);
     assert.match(html, /v1/);

@@ -6,11 +6,12 @@ import { TechnicalDetails } from "@/components/common/TechnicalDetails";
 import { AgentOrb } from "@/components/common/AgentOrb";
 import { cn } from "@/lib/utils";
 import { formatToolArgs } from "../lib/format-tool-args.js";
-import type { ToolStepItem } from "../lib/tool-step-models.js";
+import { resolveStepDuration, type ToolStepItem } from "../lib/tool-step-models.js";
 
 export function ToolStepRow({ step }: { step: ToolStepItem }) {
   const [open, setOpen] = useState(false);
   const { expandHeight } = useMotionPresets();
+  const stepDuration = resolveStepDuration(step);
   const formatted = formatToolArgs(step.args ?? step.args_summary);
   const resultText =
     step.error ||
@@ -45,11 +46,16 @@ export function ToolStepRow({ step }: { step: ToolStepItem }) {
           {step.status === "error" && <span className="text-warning-text text-xs shrink-0 font-medium">被拒绝</span>}
           {step.isSelfCorrectionRetry && <span className="text-muted-foreground text-xs shrink-0">重试通过</span>}
         </div>
-        {hasDetails && (
-          <ChevronDown
-            className={cn("size-3 text-muted-foreground/50 shrink-0 transition-transform duration-moderate ease-fluid", open && "rotate-180")}
-          />
-        )}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {stepDuration && (
+            <span className="text-2xs font-mono text-muted-foreground/70 tabular-nums">{stepDuration}</span>
+          )}
+          {hasDetails && (
+            <ChevronDown
+              className={cn("size-3 text-muted-foreground/50 shrink-0 transition-transform duration-moderate ease-fluid", open && "rotate-180")}
+            />
+          )}
+        </div>
       </button>
       <AnimatePresence initial={false}>
         {hasDetails && open && (

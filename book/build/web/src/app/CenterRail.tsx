@@ -34,7 +34,7 @@ export function CenterRailHeader({
 }) {
   const title = projectTitle ? displayProjectTitle(projectTitle) : undefined;
   return (
-    <div className={cn("border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-panel", className)}>
+    <div className={cn("flex h-11 shrink-0 items-center justify-between gap-2 px-panel", className)}>
       <div className="flex min-w-0 items-center gap-1">
         {narrowSessionsSlot}
         {onToggleLeft ? (

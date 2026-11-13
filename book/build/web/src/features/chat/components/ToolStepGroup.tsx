@@ -48,9 +48,9 @@ export function ToolStepGroup({
         type="button"
         onClick={() => setOpen(prev => !prev)}
         className={cn(
-          "flex w-full items-center justify-between gap-2 px-2 py-1.5 rounded-md text-left transition-colors cursor-pointer select-none text-ui min-h-list-row",
+          "flex w-full items-center justify-between gap-2 px-0 py-1.5 rounded-md text-left transition-colors cursor-pointer select-none text-ui min-h-list-row",
           isError
-            ? "bg-destructive-subtle/20 text-destructive-text hover:bg-destructive-subtle/30"
+            ? "bg-destructive-subtle/20 text-destructive-text hover:bg-destructive-subtle/30 px-2"
             : "text-muted-foreground hover:text-foreground hover:bg-muted/30",
         )}
         aria-expanded={open}
@@ -111,7 +111,7 @@ export function ToolStepGroup({
             {...expandHeight}
             className="overflow-hidden"
           >
-            <div className="mt-1 ml-2.5 pl-3 border-l border-border/40 space-y-1">
+            <div className="mt-1 pl-3 border-l border-border/40 space-y-1">
               {group.selfCorrection && (
                 <div className="my-1.5 rounded border border-border/60 bg-muted/30 px-2.5 py-2 text-xs">
                   <div className="flex items-center gap-1.5 font-medium text-foreground/80 text-xs">

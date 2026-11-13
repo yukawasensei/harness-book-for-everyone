@@ -30,7 +30,7 @@ export function ProjectThreadGroup({ project, selected, onSelect, highlight, run
         <span
           className={cn(
             "relative min-w-0 flex-1 truncate text-ui",
-            selected ? "font-semibold text-foreground" : "font-normal text-sidebar-foreground/80",
+            selected ? "font-semibold text-primary" : "font-normal text-sidebar-foreground/85",
           )}
         >
           {displayProjectTitle(project.title || "未命名项目")}
@@ -43,7 +43,7 @@ export function ProjectThreadGroup({ project, selected, onSelect, highlight, run
             </span>
           ) : attention === "waiting" && waitingLabel ? (
             <span role="img" aria-label={waitingLabel} title={waitingLabel}>
-              <span aria-hidden className="pointer-events-none inline-flex"><StatusIndicator value={{ kind: "process", status: "pending_review" }} showLabel={false} /></span>
+              <span aria-hidden className="pointer-events-none inline-flex"><StatusIndicator value={{ kind: "process", status: "pending_review" }} showLabel /></span>
             </span>
           ) : null}
         </span>

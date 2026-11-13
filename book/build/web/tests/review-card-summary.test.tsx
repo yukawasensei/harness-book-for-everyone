@@ -33,7 +33,9 @@ for (const stage of ["story", "bible"] as const) test(`${stage} v2 交稿卡为�
   const html = renderToStaticMarkup(<ReviewCard stage={stage} version={2}
     revision={{ revise_from: 1, resubmitted: [], reused: [], removed: [] }} onViewArtifact={() => {}} />);
   const name = stage === "story" ? "故事" : "设定集";
-  assert.ok(html.includes(`${name} v2 · 待你审阅`));
+  assert.ok(html.includes(`${name} v2`));
+  assert.ok(html.includes("待你审阅"));
+  assert.ok(html.includes("bg-pending-subtle"));
   assert.ok(html.includes("打开"));
   assert.ok(!html.includes("查看变更"));
   assert.ok(!html.includes("查看并审阅"));
@@ -84,7 +86,8 @@ test("分镜板 v2 无改稿摘要时不标首版；有拼装标记则纯函数�
       onViewArtifact={() => {}}
     />,
   );
-  assert.ok(reassembled.includes("分镜板 v2 · 待你审阅"));
+  assert.ok(reassembled.includes("分镜板 v2"));
+  assert.ok(reassembled.includes("待你审阅"));
   assert.ok(reassembled.includes("打开"));
   assert.ok(!reassembled.includes("首版"));
 });
@@ -113,7 +116,9 @@ test("ReviewCard：单行条目、状态文案与文字链接打开/查看，无
       onViewArtifact={() => {}}
     />,
   );
-  assert.ok(pendingHtml.includes("剧本 v2 · 待你审阅"));
+  assert.ok(pendingHtml.includes("剧本 v2"));
+  assert.ok(pendingHtml.includes("待你审阅"));
+  assert.ok(pendingHtml.includes("bg-pending-subtle"));
   assert.ok(pendingHtml.includes("打开"));
   assert.ok(!pendingHtml.includes("重交 S02"));
   assert.ok(!pendingHtml.includes("沿用 S01、S03"));
@@ -123,14 +128,17 @@ test("ReviewCard：单行条目、状态文案与文字链接打开/查看，无
   const adoptedHtml = renderToStaticMarkup(
     <ReviewCard stage="board" version={1} decision="adopted" onViewArtifact={() => {}} />,
   );
-  assert.ok(adoptedHtml.includes("分镜板 v1 · 已采用"));
+  assert.ok(adoptedHtml.includes("分镜板 v1"));
+  assert.ok(adoptedHtml.includes("已采用"));
+  assert.ok(adoptedHtml.includes("bg-adopted-subtle"));
   assert.ok(adoptedHtml.includes("查看"));
   assert.ok(!adoptedHtml.includes("查看并审阅"));
 
   const replacedHtml = renderToStaticMarkup(
     <ReviewCard stage="story" version={1} isReplaced onViewArtifact={() => {}} />,
   );
-  assert.ok(replacedHtml.includes("故事 v1 (已被取代)"));
+  assert.ok(replacedHtml.includes("故事 v1"));
+  assert.ok(replacedHtml.includes("已被取代"));
   assert.ok(replacedHtml.includes("打开"));
   assert.ok(!replacedHtml.includes("待你审阅"));
 });

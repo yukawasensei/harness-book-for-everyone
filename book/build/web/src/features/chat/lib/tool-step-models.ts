@@ -124,6 +124,17 @@ export function formatStepDuration(ms: number | null | undefined): string | unde
   return `${(ms / 1000).toFixed(1)}s`;
 }
 
+/** 单步用时 = endedAt − startedAt；缺少或 ≤0 时不显示。 */
+export function resolveStepDuration(
+  step: Pick<ToolStepItem, "startedAt" | "endedAt">,
+): string | undefined {
+  if (!step.startedAt || !step.endedAt) return undefined;
+  const start = Date.parse(step.startedAt);
+  const end = Date.parse(step.endedAt);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return undefined;
+  return formatStepDuration(end - start);
+}
+
 /**
  * 组用时 = max(end) − min(start)。
  * 每步优先 startedAt / endedAt；仅有旧字段 at 时把它同时当作起止兜底（多步仍可算差，单步差为 0 不显示）。

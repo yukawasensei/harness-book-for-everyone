@@ -13,7 +13,15 @@ import {
 import { formatLocalDateTime } from "@/lib/format/date-time.js";
 import { reviewLabels, stageNames } from "../lib/presentation.js";
 
-/** 版本下拉；`compact` 时只渲染触发器，供标签头嵌入。 */
+import type { ReviewStatus } from "../../../../../src/workflow/index.js";
+
+function statusBadgeVariant(status: ReviewStatus): "adopted" | "pending" | "secondary" {
+  if (status === "adopted") return "adopted";
+  if (status === "discarded") return "secondary";
+  return "pending";
+}
+
+/** 版本下拉；`compact` 时只渲染触发器与状态徽标，供稿件栏嵌入。 */
 export function VersionPicker({
   project,
   stage,
@@ -47,7 +55,7 @@ export function VersionPicker({
   const select = versions.length > 0 && version !== null ? (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "h-8 gap-1 px-1 text-ui font-mono" : "h-8 gap-1.5 text-ui font-medium"} aria-label="选择产物版本">
+        <Button type="button" variant="outline" size="sm" className={compact ? "h-7 gap-1 bg-card px-2 font-mono text-xs" : "h-8 gap-1.5 text-ui font-medium"} aria-label="选择产物版本">
           <span>{selectLabel}</span>
           <ChevronDown className="size-3.5 opacity-60" />
         </Button>
@@ -65,12 +73,17 @@ export function VersionPicker({
       </DropdownMenuContent>
     </DropdownMenu>
   ) : (
-    <Button variant="outline" size="sm" disabled className="h-8 text-ui">暂无草稿</Button>
+    <Button variant="outline" size="sm" disabled className={compact ? "h-7 px-2 text-xs" : "h-8 text-ui"}>暂无草稿</Button>
   );
 
-  if (compact) return <div className="flex items-center gap-1 whitespace-nowrap text-xs">
+  if (compact) return <div className="flex items-center gap-2 whitespace-nowrap text-xs">
     {select}
-    {version !== null && <><span aria-hidden className="text-muted-foreground">·</span><span className="text-muted-foreground">{reviewLabels[currentStatus]}</span></>}
+    {version !== null && (
+      <Badge variant={statusBadgeVariant(currentStatus)} className="gap-1.5 py-0.5 text-xs">
+        <span className="size-1.5 rounded-full bg-current" aria-hidden />
+        <span>{reviewLabels[currentStatus]}</span>
+      </Badge>
+    )}
   </div>;
 
   return (

@@ -2,6 +2,7 @@ import type React from "react";
 import { ChevronRight, FileCheck2, FileText } from "lucide-react";
 import type { SceneChanges, Stage } from "../../../../../src/contracts/index.js";
 import type { ReviewStatus } from "../../../../../src/workflow/index.js";
+import { Badge } from "@/components/ui/badge";
 import { stageNames, type ArtifactViewMode } from "@/features/artifacts";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +59,8 @@ export function ReviewCard({
       >
         <div className="flex items-center gap-2 min-w-0">
           <FileText className="size-4 opacity-50 shrink-0" />
-          <span className="truncate">{stageLabel} v{version} (已被取代)</span>
+          <span className="truncate">{stageLabel} v{version}</span>
+          <Badge variant="outline" className="text-xs text-muted-foreground/70 shrink-0">已被取代</Badge>
         </div>
         <button
           type="button"
@@ -81,7 +83,7 @@ export function ReviewCard({
       className={cn(
         "flex w-full max-w-2xl min-h-delivery-row items-center justify-between rounded-lg border px-3.5 py-2 text-ui transition-colors",
         isAdopted
-          ? "border-success/30 bg-success-subtle/20 text-foreground"
+          ? "border-adopted-border/60 bg-paper text-foreground"
           : "border-border bg-card text-card-foreground",
         disabled && "opacity-50",
         className,
@@ -89,13 +91,14 @@ export function ReviewCard({
     >
       <div className="flex items-center gap-2 min-w-0">
         {isAdopted ? (
-          <FileCheck2 className="size-4 text-success shrink-0" />
+          <FileCheck2 className="size-4 text-adopted-text shrink-0" />
         ) : (
           <FileText className="size-4 text-primary shrink-0" />
         )}
-        <span className="font-medium truncate">
-          {stageLabel} v{version} · {isAdopted ? "已采用" : "待你审阅"}
-        </span>
+        <span className="font-medium truncate">{stageLabel} v{version}</span>
+        <Badge variant={isAdopted ? "adopted" : "pending"} className="text-xs shrink-0">
+          {isAdopted ? "已采用" : "待你审阅"}
+        </Badge>
       </div>
       <button
         type="button"

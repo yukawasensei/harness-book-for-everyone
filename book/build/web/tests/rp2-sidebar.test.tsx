@@ -78,3 +78,21 @@ test("RP2：品牌与底部设置均 44px，三个图标按钮同为 28px", () =
     for (const button of html.matchAll(/<button[^>]+>/g)) assert.match(button[0], /size-7/);
   }
 });
+
+test("R3：展开后按 今天 / 本周 / 更早 分组，当前项目重点色高亮且等待状态带文字提示", () => {
+  const now = Date.now();
+  const iso = (deltaMs: number) => new Date(now - deltaMs).toISOString();
+  const todayProj = { ...project("today"), title: "今日项目", updated_at: iso(1000 * 60 * 30) };
+  todayProj.stages.story.status = "pending_review";
+  const weekProj = { ...project("week"), title: "本周项目", updated_at: iso(1000 * 60 * 60 * 48) };
+  const olderProj = { ...project("older"), title: "更早项目", updated_at: iso(1000 * 60 * 60 * 24 * 14) };
+  const html = renderToStaticMarkup(
+    <SessionList projects={[todayProj, weekProj, olderProj]} selectedId="today" onSelect={() => {}} onCreate={() => {}} />,
+  );
+  assert.match(html, />今天</);
+  assert.match(html, />本周</);
+  assert.match(html, />更早</);
+  assert.match(html, /bg-primary\/12/);
+  assert.match(html, /text-primary/);
+  assert.match(html, /待审阅/);
+});

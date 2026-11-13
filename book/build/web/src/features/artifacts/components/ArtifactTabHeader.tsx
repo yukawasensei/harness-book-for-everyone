@@ -1,5 +1,4 @@
-import { useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, type ReactNode } from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { Columns2, Eye, FileCode2, Maximize2 } from "lucide-react";
 import type { Stage } from "../../../../../src/contracts/index.js";
@@ -10,6 +9,7 @@ import { Tabs, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useWorkbenchHeader } from "../../workbench/hooks/use-workbench-tabs";
 import type { ReviewFlow } from "../hooks/use-review-flow";
+import { stageNames } from "../lib/presentation.js";
 import { MoreActionsMenu } from "./MoreActionsMenu";
 import { VersionPicker } from "./VersionPicker";
 
@@ -20,10 +20,10 @@ const VIEWS = [
   { key: "compare", label: "对比", icon: Columns2 },
 ] as const;
 
-/** Live controls portal into T4's one-line stage navigation. */
+/** 下层稿件栏：稿名、版本选择、状态标签与带文字的操作。 */
 export function ArtifactTabHeader({
   project, stage, versions, version, state, view, onViewChange, onVersionChange,
-  initialView, viewEpoch, canCompare, canExpand, onExpand, flow, more,
+  initialView, viewEpoch, canCompare, canExpand, onExpand, flow, more, treeAction,
 }: {
   project?: ProjectDetail | null;
   stage: Stage;
@@ -40,6 +40,7 @@ export function ArtifactTabHeader({
   canExpand: boolean;
   onExpand: () => void;
   flow: ReviewFlow;
+  treeAction?: ReactNode;
   more: {
     busy?: boolean;
     isStale?: boolean;
@@ -64,41 +65,54 @@ export function ArtifactTabHeader({
     onViewChange(initialView === "compare" && !canCompare ? "preview" : initialView);
   }, [stage, version, versions, viewEpoch, initialView, onViewChange, canCompare]);
 
-  const meta = <VersionPicker project={project} stage={stage} versions={versions} version={version}
-    state={state} onVersionChange={onVersionChange} compact />;
-  const actions = <>
-    <Tabs value={view} onValueChange={v => onViewChange(v as ArtifactViewMode)} className="gap-0">
-      <TabsPrimitive.List aria-label="稿件视图" className="inline-flex h-7 gap-1 rounded-md bg-muted/40">
-        {VIEWS.map(({ key, label, icon: Icon }) => (
-          <Tooltip key={key}>
-            <TooltipTrigger asChild>
-              <span className="inline-flex"><TabsTrigger value={key} aria-label={label} disabled={key === "compare" && !canCompare} className="size-7 p-0 transition-none data-[state=active]:bg-background">
-                <Icon className="size-4" aria-hidden />
-              </TabsTrigger></span>
-            </TooltipTrigger>
-            <TooltipContent>{label}</TooltipContent>
-          </Tooltip>
-        ))}
-      </TabsPrimitive.List>
-    </Tabs>
-    <span className="mx-0.5 h-4 w-px bg-border" aria-hidden />
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button type="button" size="icon" variant="ghost" disabled={!canExpand} onClick={onExpand}
-          className="size-7 text-muted-foreground" aria-label="放大预览"><Maximize2 className="size-4" aria-hidden /></Button>
-      </TooltipTrigger>
-      <TooltipContent>放大预览</TooltipContent>
-    </Tooltip>
-  </>;
-  const menu = <MoreActionsMenu {...more} hasVersion={version !== null} stage={stage}
-    review={{ discardDisabled: Boolean(flow.discardReason), discardTitle: flow.discardReason ?? undefined,
-      onDiscard: version !== null ? () => flow.setOpen("discard") : undefined }} />;
-  if (header) return <>
-    {header.versionSlot && createPortal(meta, header.versionSlot)}
-    {header.actionsSlot && createPortal(actions, header.actionsSlot)}
-    {header.moreActionsSlot && createPortal(menu, header.moreActionsSlot)}
-  </>;
-  return <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 border-b border-border/70 h-11 px-panel">
-    {meta}<div className="flex shrink-0 items-center gap-1">{actions}{menu}</div>
-  </div>;
+  const resolvedTreeAction = treeAction ?? header?.treeAction;
+
+  return (
+    <div className="flex min-h-11 min-w-0 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-background px-panel py-1.5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="shrink-0 font-serif text-[15px] font-semibold text-foreground">{stageNames[stage]}</span>
+        <VersionPicker project={project} stage={stage} versions={versions} version={version}
+          state={state} onVersionChange={onVersionChange} compact />
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+        <Tabs value={view} onValueChange={v => onViewChange(v as ArtifactViewMode)} className="gap-0">
+          <TabsPrimitive.List aria-label="稿件视图" className="inline-flex h-7 items-center gap-0.5 rounded-md bg-muted/50 p-0.5">
+            {VIEWS.map(({ key, label, icon: Icon }) => (
+              <Tooltip key={key}>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex">
+                    <TabsTrigger
+                      value={key}
+                      aria-label={label}
+                      disabled={key === "compare" && !canCompare}
+                      className="h-6 gap-1.5 rounded-sm px-2 text-xs transition-none data-[state=active]:bg-paper data-[state=active]:text-foreground data-[state=active]:shadow-card"
+                    >
+                      <Icon className="size-3.5" aria-hidden />
+                      <span>{label}</span>
+                    </TabsTrigger>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{label}</TooltipContent>
+              </Tooltip>
+            ))}
+          </TabsPrimitive.List>
+        </Tabs>
+        <span className="mx-0.5 h-4 w-px bg-border" aria-hidden />
+        {resolvedTreeAction}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button type="button" size="sm" variant="ghost" disabled={!canExpand} onClick={onExpand}
+              className="h-7 gap-1.5 px-2 text-xs text-secondary-foreground hover:text-foreground" aria-label="放大预览">
+              <Maximize2 className="size-3.5" aria-hidden />
+              <span>放大</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>放大预览</TooltipContent>
+        </Tooltip>
+        <MoreActionsMenu {...more} hasVersion={version !== null} stage={stage}
+          review={{ discardDisabled: Boolean(flow.discardReason), discardTitle: flow.discardReason ?? undefined,
+            onDiscard: version !== null ? () => flow.setOpen("discard") : undefined }} />
+      </div>
+    </div>
+  );
 }

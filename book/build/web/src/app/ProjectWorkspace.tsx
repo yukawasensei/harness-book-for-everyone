@@ -38,6 +38,7 @@ export function ProjectWorkspace({
           sending={w.sending}
           running={w.running}
           placeholder={w.placeholder}
+          modelLabel={config.model}
           diagnosisRequest={diagnosisRequest}
           errorMessage={w.error}
           liveRows={w.liveRows}

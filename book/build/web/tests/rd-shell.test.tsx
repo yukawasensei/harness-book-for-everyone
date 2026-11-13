@@ -33,3 +33,11 @@ test("RD1 shell：设置按钮有 aria-label", () => {
   const html = renderShell();
   assert.match(html, /aria-label="偏好设置"/);
 });
+
+test("R3 shell：三栏使用层次底色 token 且左栏打开项目默认收起为图标窄栏", () => {
+  const html = renderShell("钟表店");
+  assert.match(html, /\bbg-sidebar\b/);
+  assert.match(html, /\bbg-chat\b/);
+  assert.match(html, /\bbg-desk\b/);
+  assert.match(html, /aria-label="展开项目栏"/);
+});

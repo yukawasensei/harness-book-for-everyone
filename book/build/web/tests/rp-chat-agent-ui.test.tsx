@@ -61,6 +61,8 @@ test("AssistantText: 细竖线光标常亮、标题 text-ui、正文 text-sm 新
   );
   assert.ok(!finishedHtml.includes("w-[2px]"));
   assert.ok(finishedHtml.includes("已输出完毕"));
+  assert.ok(!streamingHtml.includes("lucide-bot"));
+  assert.ok(streamingHtml.includes("织影助手"));
 });
 
 test("ToolStepGroup: 无框、运行态使用 AgentOrb 与流光文字、短句展示；完成态中性灰收折", () => {
@@ -159,12 +161,15 @@ test("ToolStepRow: 可点行 ≥32px、text-ui 工具名、运行态用 AgentOrb
     status: "success" as const,
     shortSummary: "S01",
     args_summary: '{"scene_id":"S01"}',
+    startedAt: "2026-11-12T10:00:00.000Z",
+    endedAt: "2026-11-12T10:00:01.400Z",
   };
   const html = renderToStaticMarkup(createElement(ToolStepRow, { step }));
   assert.ok(html.includes("min-h-[32px]"));
   assert.ok(html.includes("text-ui"));
   assert.ok(html.includes("lucide-check-circle-2"));
   assert.ok(html.includes("size-3"));
+  assert.ok(html.includes("1.4s"));
 });
 
 test("DirectionOptionItem: 标题 text-ui medium、描述 text-xs muted、单选圆圈 14px", () => {
@@ -249,7 +254,8 @@ test("Composer: 聚焦环与胶囊标签、发送与停止按钮同位置同尺�
   );
   assert.ok(html.includes("rounded-xl"));
   assert.ok(html.includes("focus-within:border-ring/70"));
-  assert.ok(html.includes("rounded-full"));
+  assert.ok(html.includes("rounded-md"));
+  assert.ok(html.includes("bg-running-subtle"));
   assert.ok(html.includes("active:scale-[0.96]"));
   assert.ok(html.includes("移除诊断问题"));
   assert.ok(html.includes("size-8"));
@@ -264,11 +270,12 @@ test("Composer: 聚焦环与胶囊标签、发送与停止按钮同位置同尺�
       onAbort={() => {}}
     />,
   );
-  // 同尺寸 size-8 图标按钮、方块图标
-  assert.ok(runningHtml.includes("size-8"));
+  // 停止按钮高 32px (h-8)、方块图标、可见「停止」二字
+  assert.ok(runningHtml.includes("h-8"));
   assert.ok(runningHtml.includes("lucide-square"));
   assert.ok(runningHtml.includes("active:scale-[0.96]"));
-  assert.ok(runningHtml.includes("停止"));
+  assert.ok(runningHtml.includes("<span>停止</span>"));
+  assert.ok(!runningHtml.includes("sr-only"));
   // 中性描边/次级样式，无红色突兀大块
   assert.ok(!runningHtml.includes("border-destructive"));
   assert.ok(!runningHtml.includes("text-destructive"));

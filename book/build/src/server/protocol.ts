@@ -93,6 +93,7 @@ export interface ServerConfig {
   user_id?: string;
   mode: "demo" | "model";
   runnable_stages: Stage[];
+  readonly model?: string;
 }
 type SessionEvent = (
   | { type: "agent_start" | "agent_end" }

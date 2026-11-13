@@ -35,6 +35,35 @@ export function filterProjects(projects: ProjectDetail[], search: string) {
     .filter(project => !query || (project.title || "未命名项目").toLocaleLowerCase().includes(query));
 }
 
+export type ProjectTimeGroupLabel = "今天" | "本周" | "更早";
+
+export function groupProjectsByTime(
+  projects: ProjectDetail[],
+  now = Date.now(),
+): Array<{ label: ProjectTimeGroupLabel; projects: ProjectDetail[] }> {
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const todayStart = today.getTime();
+  const weekStart = todayStart - 6 * 86400000;
+
+  const buckets: Record<ProjectTimeGroupLabel, ProjectDetail[]> = {
+    "今天": [],
+    "本周": [],
+    "更早": [],
+  };
+
+  for (const project of projects) {
+    const ts = Date.parse(project.updated_at);
+    if (!Number.isFinite(ts) || ts >= todayStart) buckets["今天"].push(project);
+    else if (ts >= weekStart) buckets["本周"].push(project);
+    else buckets["更早"].push(project);
+  }
+
+  return (["今天", "本周", "更早"] as const)
+    .filter(label => buckets[label].length > 0)
+    .map(label => ({ label, projects: buckets[label] }));
+}
+
 /** 左栏紧凑相对时间：2m / 3h / 1d / 5d / 1w。 */
 export function threadTime(value: string, now = Date.now()): string {
   const delta = Math.max(0, now - Date.parse(value));

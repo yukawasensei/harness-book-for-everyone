@@ -19,7 +19,7 @@ export function RunStatusBar({
   return (
     <div
       className={cn(
-        "flex items-center gap-2.5 py-1 px-1 text-ui text-muted-foreground select-none",
+        "flex items-center gap-2.5 py-1 text-ui text-muted-foreground select-none",
         className,
       )}
       role="status"

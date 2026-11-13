@@ -16,10 +16,14 @@ export function ArtifactTreeToggle({ open, onOpenChange }: {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="文件树" aria-pressed={open}
-          className={cn("size-7 text-muted-foreground", open && "bg-accent text-accent-foreground")}
+        <Button variant="ghost" size="sm" aria-label="文件树" aria-pressed={open}
+          className={cn(
+            "h-7 gap-1.5 px-2 text-xs text-secondary-foreground hover:text-foreground",
+            open && "bg-paper text-foreground shadow-card ring-1 ring-border",
+          )}
           onClick={event => onOpenChange(!open, event.detail !== 0)}>
-          <FolderTree className="size-4" />
+          <FolderTree className="size-3.5" aria-hidden />
+          <span>文件树</span>
         </Button>
       </TooltipTrigger>
       <TooltipContent>文件树</TooltipContent>

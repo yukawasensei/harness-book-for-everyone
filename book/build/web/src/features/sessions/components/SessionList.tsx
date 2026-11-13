@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ProjectDetail } from "../../../../../src/server/protocol.js";
+import { useShellLayout } from "@/app/shell-layout";
+import { AgentOrb } from "@/components/common/AgentOrb";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+import { displayProjectTitle } from "../lib/display-project-title";
 import { filterProjects } from "../lib/thread-list";
 import { ProjectList } from "./ProjectList";
 
@@ -81,7 +86,50 @@ export function SessionList({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [searchOpen]);
 
+  const shell = useShellLayout();
   const filtered = filterProjects(projects, search);
+
+  if (shell?.sessionsCollapsed) {
+    return (
+      <ScrollArea className="h-full min-h-0 w-full">
+        <ul className="flex flex-col items-center gap-1.5 py-2" aria-label="项目列表">
+          {filtered.map(project => {
+            const title = displayProjectTitle(project.title || "未命名项目");
+            const selected = selectedId === project.id;
+            const initial = Array.from(title)[0] ?? "项";
+            return (
+              <li key={project.id} data-project-id={project.id}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      data-project-item="true"
+                      onClick={() => onSelect(project.id)}
+                      aria-current={selected ? "page" : undefined}
+                      aria-label={title}
+                      className={cn(
+                        "flex size-9 cursor-pointer items-center justify-center rounded-lg text-ui transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                        selected
+                          ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                          : "text-sidebar-foreground/80 hover:bg-accent hover:text-foreground",
+                      )}
+                    >
+                      {project.running ? (
+                        <AgentOrb size={14} aria-label="运行中" className={selected ? "[&_svg]:text-primary-foreground" : undefined} />
+                      ) : (
+                        <span>{initial}</span>
+                      )}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">{title}</TooltipContent>
+                </Tooltip>
+              </li>
+            );
+          })}
+        </ul>
+      </ScrollArea>
+    );
+  }
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col">

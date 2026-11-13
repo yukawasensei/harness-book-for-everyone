@@ -2,8 +2,13 @@ import { revisionMetaText } from "./DecisionBar";
 import type { Artifacts, SceneChanges, Stage } from "../../../../../src/contracts/index.js";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { stageNames } from "../lib/presentation.js";
+import { BiblePreview } from "./BiblePreview";
 import { BoardPreview } from "./board";
-import { BibleRoleContext } from "./BibleRoleContext";
+
+function paperKicker(stage: Stage, version?: number | null): string {
+  return version != null ? `${stageNames[stage]} · 第 ${version} 版` : stageNames[stage];
+}
 
 const wrap = "min-w-0 max-w-full break-words break-all";
 const BEAT_LABELS = ["起", "承", "转", "合"] as const;
@@ -45,46 +50,12 @@ export function ArtifactPreview({
   }
 
   if (stage === "bible") {
-    const b = value as Artifacts["bible"];
-    const groups = [["characters", "角色"], ["props", "道具"], ["locations", "场景"]] as const;
     return (
-      <div className={cn("space-y-6 text-sm", wrap)}>
-        <header className="space-y-2"><h2 className="text-xl font-bold">设定</h2>{revisionSummary}</header>
-        {groups.map(([group, label]) => (
-          <section key={group} className="space-y-3" aria-label={label}>
-            <h3 className="font-semibold text-base text-foreground">{label} ({b[group].length})</h3>
-            {!b[group].length && <p className="text-muted-foreground text-xs">无关键{label}</p>}
-            <div className="grid gap-3">
-              {b[group].map(entry => (
-                <article key={entry.id} id={entry.id} className="setting-card">
-                  <div className={cn("rounded-lg border border-border/70 bg-card p-3.5 space-y-2.5", wrap)}>
-                    <header className="flex items-baseline justify-between gap-2">
-                      <div className="flex items-baseline gap-2 min-w-0 flex-wrap">
-                        <span className={cn("font-bold text-base text-foreground", wrap)}>{entry.name}</span>
-                        {"aliases" in entry && entry.aliases?.length ? (
-                          <span className={cn("text-muted-foreground text-xs", wrap)}>别名：{entry.aliases.join("、")}</span>
-                        ) : null}
-                      </div>
-                      <span className="text-muted-foreground text-xs font-mono shrink-0">{entry.id}</span>
-                    </header>
-                    <div className="space-y-1">
-                      <span className="text-xs font-medium text-muted-foreground">固定描述</span>
-                      <p className={cn("text-sm text-foreground", wrap)}>
-                        {"appearance" in entry ? entry.appearance : entry.description}
-                      </p>
-                    </div>
-                    <p className={cn("text-muted-foreground text-xs", wrap)}>出场场次：{entry.appears_in.join("、")}</p>
-                    {"role" in entry && <BibleRoleContext role={entry.role} personality={entry.personality} />}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        ))}
-        <p className="text-muted-foreground text-xs pt-1">
-          覆盖检查与固定描述粗筛通过仍需人工审阅：请核对人物、关键道具、场景及视觉细节。
-        </p>
-      </div>
+      <BiblePreview
+        bible={value as Artifacts["bible"]}
+        version={version}
+        revisionSummary={revisionSummary}
+      />
     );
   }
 
@@ -92,8 +63,13 @@ export function ArtifactPreview({
     const story = value as Artifacts["story"];
     return (
       <article className={cn("space-y-6 text-foreground max-w-prose", wrap)}>
-        <header className="space-y-3">
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">{story.title}</h2>
+        <header className="space-y-3 border-b border-border/80 pb-5">
+          <div>
+            <div className="mb-1.5 text-xs font-medium tracking-[0.04em] text-primary">
+              {paperKicker("story", version)}
+            </div>
+            <h2 className="font-serif text-2xl font-bold leading-tight tracking-tight text-foreground">{story.title}</h2>
+          </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <span>类型：{story.genre}</span>
             <span aria-hidden="true" className="text-border">·</span>
@@ -102,7 +78,7 @@ export function ArtifactPreview({
             <span>目标时长：{story.target_minutes} 分钟</span>
           </div>
           {revisionSummary}
-          <blockquote className="border-l-2 border-primary/40 pl-3.5 py-1.5 text-sm text-foreground/90 bg-muted/20 rounded-r">
+          <blockquote className="border-l-2 border-primary/40 pl-3.5 py-1.5 text-sm text-foreground/90 bg-paper-card rounded-r">
             <span className="font-medium text-xs text-muted-foreground block mb-0.5">一句话冲突</span>
             {story.logline}
           </blockquote>
@@ -135,9 +111,16 @@ export function ArtifactPreview({
   const script = value as Artifacts["script"];
   return (
     <div className={cn("space-y-6 text-sm", wrap)}>
-      <header className="space-y-2">
-        <h2 className="text-xl font-bold">剧本</h2>
-        <p className="text-xs text-muted-foreground">共 {script.scenes.length} 场</p>
+      <header className="space-y-3 border-b border-border/80 pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="mb-1.5 text-xs font-medium tracking-[0.04em] text-primary">
+              {paperKicker("script", version)}
+            </div>
+            <h2 className="font-serif text-2xl font-bold leading-tight tracking-tight text-foreground">剧本</h2>
+          </div>
+          <p className="text-xs text-muted-foreground">共 {script.scenes.length} 场</p>
+        </div>
         {revisionSummary}
       </header>
       {legend}
