@@ -36,11 +36,20 @@
 正文阅读区（故事段落、剧本场次）、助手对话正文、附属审阅说明与诊断结果**一律不加完整边框**。
 
 ### 阴影规范
-卡片与内容容器不加静态阴影；浮层使用 `shadow-popover`、`shadow-modal`。实心按钮保留原语中的 `shadow-xs`，按下使用 `shadow-press` / `shadow-press-strong`。
+D 版提供 `shadow-paper` 托起纸面、`shadow-card` 作为卡片微投影；仅提供 token，不在 R1 修改业务组件。浮层沿用 `shadow-popover`、`shadow-modal`；`shadow-modal` 映射纸面多层阴影。实心按钮沿用 `shadow-xs`（映射 `shadow-card`），按下使用 `shadow-press` / `shadow-press-strong`。
 
 ## 3. 排版刻度（`styles/globals.css` @theme）
 
-字号沿用下表刻度；业务组件根据正文、控件与辅助信息的层级选用：
+### 字体
+
+- `font-sans` / `--font-sans`：`Inter`、`Noto Sans SC`，再回退 Apple / Windows 系统无衬线字体；用于工具外壳与对话流。
+- `font-serif` / `--font-serif`：`Noto Serif SC`、`Songti SC`、`STSong`、`SimSun`、`Georgia`、`serif`；供稿件标题与人物小传使用，R1 仅接入主题，不改调用方。
+- `font-mono` / `--font-mono`：`JetBrains Mono`、系统等宽字体；用于编号、耗时、场次与代码。
+- 字体均按本地安装情况匹配，无外部网络字体请求；未安装时逐级回退，界面仍可阅读。
+
+### 字号 token
+
+字号映射 D 版 11 / 12 / 13 / 14 / 16 / 18 / 26px，保留既有 20px 兼容档；业务组件根据层级选用：
 
 | Utility | 字号 / 行高 | 用途 |
 |---|---|---|
@@ -51,30 +60,85 @@
 | `text-base` | 16px / 26px | 故事正文与区块标题、剧本场次小标题 |
 | `text-lg` | 18px / 28px | 面板大标题、弹窗大标题、空状态引导标题 |
 | `text-xl` | 20px / 28px | 关键欢迎页标题 |
-| `text-2xl` | 24px / 32px | 首页主标题、稿件片名主标题 |
+| `text-2xl` | 26px / 32px | 首页主标题、稿件片名主标题 |
 | `font-mono text-xs` | 等宽 12px | 角色/道具/场景 ID（如 `C01`, `S01-01`）、JSON 键值与代码段 |
 
 ## 4. 颜色与语义 Token
 
-### 主按钮（保持石墨色）
-- **浅色模式**：深石墨色底（`oklch(0.28 0.01 260)`）搭配近纯白字（`primary-foreground`），对比度约 14.2:1；
-- **暗色模式**：柔和浅灰石墨色底（`oklch(0.82 0.012 255)`）搭配深炭灰字（`oklch(0.18 0.01 260)`），对比度约 10.8:1，消除刺眼大白块；
-- **主操作唯一**：读稿待决定时，决定栏的采用按钮是阅读流程中唯一的实心主按钮；栏头工具用图标，交稿条目只提供文字打开入口。输入框空白时发送按钮为描边禁用态，有可提交文字或诊断问题时才转为实心发送按钮。方向选择使用实心「按此方向写故事」，「跳过，直接写故事」用 `outline`。
+**冷调石墨灰 + 深钴蓝重点色，不用暖黄**。表面、文字、状态与重点色以 D-final 定稿为基础；亮暗辅助文字按补充要求调整至 AA，暗色不沿用截图中的中灰纸面。
 
-### 状态色（`*-text` / `*-subtle`）
-状态文字与底色拆分为独立 token，禁止使用低对比度的透明度直出：
-- **状态文字色**：`--warning-text`、`--success-text`、`--destructive-text`、`--info-text`，浅暗两套定义，确保在各自背景和 subtle 底色上文字对比度稳定 ≥ 4.5:1；
-- **状态浅底色**：`--warning-subtle`、`--success-subtle`、`--destructive-subtle`、`--info-subtle`，用于徽标底色、横幅底色及轻量高亮；
-- 状态圆点保留使用原状态色（`warning`、`success`、`destructive`、`info`）。
+### 表面与文字
 
-### 蓝绿提示词语义专一性
-- **蓝色（`model`）**：仅代表提示词中由模型生成的镜头描写；
-- **绿色（`injected`）**：仅代表提示词中由规则程序注入的设定集内容；
-- 蓝绿两色严格专用于分镜板画面提示词来源，不作通用界面装饰色或正文高亮。
+| 语义 token / utility | 亮色 | 暗色 |
+|---|---|---|
+| `background`（外壳） | `#eceef1` | `#16181d` |
+| `sidebar` | `#e5e8ec` | `#13151a` |
+| `chat`（对话区底） | `#f4f5f7` | `#1a1d23` |
+| `desk`（工作台底） | `#e2e5ea` | `#121418` |
+| `paper`（纸面） | `#fcfdff` | `#1e2128` |
+| `paper-card` / `secondary` / `muted` | `#f5f7fa` | `#252932` |
+| `card`（输入等交互表面） | `#ffffff` | `#22262e` |
+| `popover` | `#ffffff` | `#252932` |
+| `foreground` / `card-foreground` / `popover-foreground` / `sidebar-foreground` | `#181b20` | `#eceff4` |
+| `secondary-foreground`（次要文字） | `#474e59` | `#b0b7c3` |
+| `muted-foreground`（辅助文字） | `#606774` | `#8b93a1` |
+| `border` / `input`（边线） | `rgba(24,27,32,.13)` | `rgba(236,239,244,.12)` |
+| `accent`（控件轻悬停底） | `rgba(24,27,32,.045)` | `rgba(236,239,244,.055)` |
 
-### 暗色模式调优
-- **表面梯级**：Sidebar（最深 16% L） < Background（18% L） < Card（22% L） < Muted/Accent（25-28% L） < Popover（26% L）。
-- **反差控制**：暗色下调 `--muted-foreground`（`oklch(0.66 0.01 260)`）避免抢戏，对比度保持 ≥4.5:1；下调 `--border`（`oklch(0.26 0.008 260)`），让分割线自然融入暗底。
+`accent-foreground` 沿用正文墨色；重点色由 `primary` 承担。`paper`、`paper-card`、`desk`、`chat` 均接入 Tailwind，可用 `bg-paper` 等 utility。暗色纸面比工作台亮一级，禁止改为中灰。
+
+### 主按钮与重点色
+
+| Token | 亮色 | 暗色 |
+|---|---|---|
+| `primary` / `ring` | `#2b4c7e` | `#6b93ce` |
+| `primary-hover` | `#223d66` | `#7ea3d8` |
+| `primary-foreground` | `#f8fafc` | `#10141b` |
+
+主按钮默认文字对比度：亮色 **8.23:1**，暗色 **5.88:1**；hover 使用独立的 `primary-hover`，不以透明度替代定稿色值。重点色用于主操作、当前阶段、当前项目、链接与光球。读稿待决定时，决定栏采用按钮保持阅读流程中唯一的实心主操作。
+
+### 状态 token
+
+新增四组 `--{adopted|pending|running|error}-{text|subtle|border}`，均接入 Tailwind；D 版 `writing` 映射产品 `running`。Badge 直接提供四个同名变体，文字、浅底与边框分别取相应 token。
+
+| 状态 | 亮色：文字 / 浅底 / 边框 | 暗色：文字 / 浅底 / 边框 |
+|---|---|---|
+| `adopted` | `#1f5e43` / `#eaf3ee` / `#c2ddd0` | `#7cc4a4` / `rgba(82,166,129,.14)` / `rgba(124,196,164,.28)` |
+| `pending` | `#7d5112` / `#f7f1e5` / `#e3d2b2` | `#ddb06b` / `rgba(198,146,68,.14)` / `rgba(221,176,107,.28)` |
+| `running` | `#254370` / `#edf2f8` / `#c6d4e6` | `#8eb1e3` / `rgba(107,147,206,.15)` / `rgba(142,177,227,.30)` |
+| `error` | `#8c2d2d` / `#f9ecec` / `#e4c2c2` | `#e08b8b` / `rgba(200,100,100,.15)` / `rgba(224,139,139,.30)` |
+
+既有 `success` / `warning` / `info` / `destructive` 的 `-text` 与 `-subtle` 分别映射 adopted / pending / running / error；状态点沿用 D 版各状态 dot 色。待审阅的低饱和赭石仅表达状态，不用于全局纸面或重点色。
+
+提示词来源仍使用独立 `model` / `injected` 语义：亮色 `#3b639e` / `#2f7d5b`，暗色 `#6b93ce` / `#52a681`。调用方保持来源用途，不作为通用正文色。
+
+### 对比度验证与使用边界
+
+按 sRGB 相对亮度计算，暗色纸面为 `#1e2128`，卡片为 `#252932`；三档文字均不额外降低透明度：
+
+| 文字档位 | 暗色值 | 对纸面对比度 | 对纸面卡片对比度 |
+|---|---|---|---|
+| 正文 `foreground` | `#eceff4` | **13.98:1** | **12.64:1** |
+| 次要 `secondary-foreground` | `#b0b7c3` | **7.98:1** | **7.22:1** |
+| 辅助 `muted-foreground` | `#8b93a1` | **5.21:1** | **4.71:1** |
+
+D 原稿辅助色 `#7d8594` 在深石墨纸面只有 4.34:1，本轮按补充要求改为 `#8b93a1`。眉标、计数、编号应直接使用三档语义文字色，不附加降低透明度的样式。
+
+四类状态文字相对自身浅底：亮色最低 **6.11:1**；暗色浅底叠加各石墨表面后最低 **4.80:1**，均达到小字 AA 4.5:1。
+
+亮色 `muted-foreground` 从 D 原色 `#6e7785` 调深为 **`#606774`**。取原色 HSL 色相约 216.52°、饱和度约 9.465%，仅降低亮度并量化为 8 位 sRGB；这是该路径上满足所有下列底色 AA 的最浅色值。受最不利底色 `desk: #e2e5ea` 约束，下一档更浅色 `#606874` 对工作台只有 **4.4587:1**，不达标。验收使用未四舍五入的比值判断 ≥4.5，不额外降低文字透明度。
+
+| 亮色底面 | 色值 | 辅助文字 `#606774` 对比度 |
+|---|---|---|
+| 纸面 `paper` | `#fcfdff` | **5.5922:1** |
+| 纸面卡片 `paper-card` / `muted` / `secondary` | `#f5f7fa` | **5.3033:1** |
+| 对话区 `chat` | `#f4f5f7` | **5.2175:1** |
+| 侧栏 `sidebar` | `#e5e8ec` | **4.6306:1** |
+| 工作台 `desk` | `#e2e5ea` | **4.5071:1** |
+| 外壳 `background` | `#eceef1` | **4.8966:1** |
+| 输入与浮层 `card` / `popover` | `#ffffff` | **5.6916:1** |
+
+以上为不透明 token 配色的对比度；正文、状态及暗色 token 保持既定值。
 
 ## 5. 间距基数与圆角规范
 
@@ -93,17 +157,17 @@
 
 ## 6. 动效刻度与交互动效规则
 
-所有过渡与动画时长收敛为统一刻度，严禁在业务组件中手写任意时长。Motion 使用 `motion/react`，根节点挂 `MotionConfig reducedMotion="user"`。`lib/motion.ts` 导出 `fast` / `moderate` / `slow` 及 `fastExit` / `moderateExit` / `slowExit`，duration 与 CSS 同值（Motion 单位为秒），spring bounce 默认 0，仅 `slow` 为 0.12：
+所有过渡与动画时长收敛为统一刻度，严禁在业务组件中手写任意时长。Motion 使用 `motion/react`，根节点挂 `MotionConfig reducedMotion="user"`。`lib/motion.ts` 导出 `fast` / `moderate` / `slow` 及 `fastExit` / `moderateExit` / `slowExit`，duration 与 CSS 同值（Motion 单位为秒），spring bounce 默认 0，仅 `slow` 为 0.12；保留现有预设结构：
 
 | Token | 时长 / 曲线 | 用途 |
 |---|---|---|
-| `duration-fast` / `duration-fast-exit` | 80ms / 60ms | 按钮悬停与按下、小反馈、菜单项、标签切换 |
-| `duration-moderate` / `duration-moderate-exit` | 160ms / 120ms | 下拉菜单展开收起、滚动条滑块变宽与显隐、折叠展开、列表跟随悬停滑移、标签滑块 |
-| `duration-slow` / `duration-slow-exit` | 240ms / 160ms | 模态弹窗（Dialog / AlertDialog / Sheet）进入与退出 |
+| `duration-fast` / `duration-fast-exit` | 100ms / 60ms | 按钮悬停与按下、小反馈、菜单项、标签切换 |
+| `duration-moderate` / `duration-moderate-exit` | 180ms / 120ms | 下拉菜单展开收起、滚动条滑块变宽与显隐、折叠展开、列表跟随悬停滑移、标签滑块 |
+| `duration-slow` / `duration-slow-exit` | 320ms / 160ms | 模态弹窗（Dialog / AlertDialog / Sheet）进入与退出 |
 | `ease-out-fluid` | `cubic-bezier(0.23, 1, 0.32, 1)` | 进场、展开、减速到位的平滑缓动 |
-| `ease-fluid` | `cubic-bezier(0.4, 0, 0.2, 1)` | 通用标准过渡缓动 |
+| `ease-fluid` | `cubic-bezier(0.23, 1, 0.32, 1)` | 通用标准过渡缓动 |
 
-退出使用对应的更快档（60 / 120 / 160ms）。`fadeIn`、`fadeInUp`（4px）、`expandHeight` 为常用预设；业务组件优先调用 `hooks/use-motion-presets.ts` 的 `useMotionPresets()` 再将预设展开到 motion 元素。`motionPresets(true)` 将位移与高度展开换为透明度；不要仅依赖 MotionConfig 处理高度。
+D 版 100 / 180 / 320ms 映射既有 fast / moderate / slow；定稿未另定退出时长，退出沿用原有更快档（60 / 120 / 160ms）。`fadeIn`、`fadeInUp`（4px）、`expandHeight` 为常用预设；业务组件优先调用 `hooks/use-motion-presets.ts` 的 `useMotionPresets()` 再将预设展开到 motion 元素。`motionPresets(true)` 将位移与高度展开换为透明度；不要仅依赖 MotionConfig 处理高度。
 
 `prefers-reduced-motion: reduce` 下强制去掉位移（translate）、缩放（scale）与高度展开位移动画，仅保留透明度过渡；布局变化即时完成。
 
@@ -112,10 +176,10 @@
 ### 交互动效规则
 1. **列表反馈**：
    - 文件树沿用共享轻 hover 背景（`bg-accent/50`）及独立选中态、焦点环。
-   - 项目列表使用 `LayoutGroup` 和共享背景；键盘焦点优先于悬停，悬停优先于选中项目。指针移动使用 `fast`（80ms），移出后回到选中项目；键盘与减少动态效果时即时定位，不做布局滑移。
+   - 项目列表使用 `LayoutGroup` 和共享背景；键盘焦点优先于悬停，悬停优先于选中项目。指针移动使用 `fast`（100ms），移出后回到选中项目；键盘与减少动态效果时即时定位，不做布局滑移。
    - 背景层设 `pointer-events-none`，行内操作与焦点环独立保留。
 2. **阶段导航与标签**：
-   - 工作台固定五阶段，不可关闭；导航单行横向滚动，激活项自动滚入可见区。指针选择通过 Motion 共享背景使用 `moderate`（160ms），键盘切换不滑移；减少动态效果时仅淡入。
+   - 工作台固定五阶段，不可关闭；导航单行横向滚动，激活项自动滚入可见区。指针选择通过 Motion 共享背景使用 `moderate`（180ms），键盘切换不滑移；减少动态效果时仅淡入。
    - 通用 Tabs 保留自身的选中底反馈；不再把工作台描述为可关闭的稿件多标签栏。
 3. **输入框自适应（Composer + Textarea）**：
    - 高度随内容行数自适应增长，文本区域从 56px 增长至 168px，超过上限开启内部滚动（`composer-height.ts`）；
@@ -142,20 +206,22 @@
 | `z-tooltip` | 70 | 悬停提示（Tooltip） |
 
 ### 阴影与按下刻度（Shadow Tokens）
-| Token | 值 | 用途 |
+
+| Token | 亮色 | 暗色 |
 |---|---|---|
-| `shadow-popover` | `0 1px 2px oklch(0 0 0 / 0.05), 0 4px 12px oklch(0 0 0 / 0.08)` | 菜单、Popover、Tooltip 微投影 |
-| `shadow-modal` | `0 1px 3px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.12)` | 模态弹窗（Dialog / AlertDialog / Sheet）中深度投影 |
-| `shadow-press` | `inset 0 1px 2px oklch(0 0 0 / 0.08)` | 浅底/描边按钮按下内收阴影（outline / subtle / secondary / ghost） |
-| `shadow-press-strong` | `inset 0 1px 2px oklch(0 0 0 / 0.22)` | 深色/实色按钮按下内收阴影（default / destructive） |
+| `shadow-paper` / `shadow-modal` | `0 1px 2px rgba(18,22,28,.05), 0 10px 28px rgba(18,22,28,.07), 0 0 0 1px rgba(18,22,28,.06)` | `0 2px 6px rgba(0,0,0,.28), 0 14px 36px rgba(0,0,0,.38), 0 0 0 1px rgba(236,239,244,.065)` |
+| `shadow-card` / `shadow-xs` | `0 1px 2px rgba(18,22,28,.04)` | `0 1px 2px rgba(0,0,0,.22)` |
+| `shadow-popover` | `0 6px 18px rgba(18,22,28,.09), 0 1px 3px rgba(18,22,28,.05)` | `0 8px 24px rgba(0,0,0,.45), 0 0 0 1px rgba(236,239,244,.08)` |
+| `shadow-press` | `inset 0 1px 2px rgba(18,22,28,.08)` | 同亮色 |
+| `shadow-press-strong` | `inset 0 1px 2px rgba(18,22,28,.22)` | 同亮色 |
 
 ## 8. 通用 UI 原语规范（`components/ui`）
 
 - **Card**：容器原语；`default`（`rounded-lg border bg-card`，无静态阴影，收敛至 8px 圆角）与 `plain`（`border-0 shadow-none bg-transparent py-0` 无框内容流，供正文阅读去框化复用）。
-- **Badge**：用于需要独立辨识的状态或来源；默认 13px（`text-ui`）、`rounded-md border px-2 py-0.5`。变体为 `default` / `secondary` / `outline` / `success` / `warning` / `destructive` / `info`，语义状态使用 `-subtle` 底色与 `-text` 文字色。阶段版本状态使用行内文字，左栏仅显示待办点或光球，不给每个状态额外套徽标；运行结束状态可用 `text-xs`（12px）。
+- **Badge**：用于需要独立辨识的状态或来源；默认 13px（`text-ui`）、`rounded-md border px-2 py-0.5`。变体为 `default` / `secondary` / `outline` / `success` / `warning` / `destructive` / `info` / `adopted` / `pending` / `running` / `error`，语义状态使用 `-subtle` 底色与 `-text` 文字色。阶段版本状态使用行内文字，左栏仅显示待办点或光球，不给每个状态额外套徽标；运行结束状态可用 `text-xs`（12px）。
 - **Button**：变体含 `default` / `secondary` / `outline` / `subtle` / `destructive` / `ghost` / `link`。按下采用 token 化内收阴影（`active:shadow-press` / `active:shadow-press-strong`），原语不缩放整按钮；Composer 与方向按钮保留自身 `active:scale-[0.96]`。`loading` 保留不可见子内容占位，并居中显示 14px `AgentOrb`，同时禁用按钮、设置 `aria-busy`。
-- **Dialog** / **Sheet**：层级使用 `z-modal`（50）与 `z-overlay`（40）；圆角 12px（`rounded-xl`）；进入 slow（240ms）伴随 `scale .97→1`，退出 slow-exit（160ms）。
-- **DropdownMenu** / **Popover**：层级使用 `z-popover`（60）；暗色下使用 `--popover` 表面（26% L），视觉上明确浮于 Card（22% L）上方；浅色搭配细边与小阴影（`shadow-popover`）。
+- **Dialog** / **Sheet**：层级使用 `z-modal`（50）与 `z-overlay`（40）；圆角 12px（`rounded-xl`）；进入 slow（320ms）伴随 `scale .97→1`，退出 slow-exit（160ms）。
+- **DropdownMenu** / **Popover**：层级使用 `z-popover`（60）；暗色下使用 `--popover` 表面（`#252932`），视觉上浮于 Card（`#22262e`）上方；浅色搭配细边与小阴影（`shadow-popover`）。
 - **Tooltip**：层级使用 `z-tooltip`（70）；默认保持 200ms 等待延迟；出现时伴随 4-6px 微位移与淡入。
 - **ScrollArea**：默认 `orientation="vertical"`，子层块级 + `min-w-0`；滑块静止时细（4px），悬停或拖拽时变宽至 6px；停止滚动后 120ms 渐隐退出。
 - **Alert**：内联提示横幅；变体 `info` / `warning` / `destructive` / `success`，使用独立 `-subtle` 与 `-text` 状态色 token，确保对比度 ≥ 4.5:1。
@@ -183,7 +249,7 @@
 - **工具步骤组（ToolStepGroup）**：相邻调用合并，消息或提示隔开分组。运行时默认展开，显示光球、当前动作与最近一步摘要；完成后折叠行显示中性灰「处理了 N 步」。已自动修正的拒绝不把组标题标为警告，详情保留原因与重试记录；未修正的失败使用错误色。展开后以左侧细线组织步骤，每步可进一步展开参数和结果。
 - **工具组用时**：非运行组按 `max(结束时间) − min(开始时间)` 计算，包括只有一步的组；末尾以等宽 11px、秒数一位小数显示。优先用 `startedAt` / `endedAt`（兼容服务端蛇形字段），旧记录仅有 `at` 时作起止兜底。缺少有效起止或结果 ≤0 时不显示，不以整轮运行耗时代替。
 - **输入框（Composer）**：底部固定区域内使用 `rounded-xl border border-border/80 bg-card/60 p-2.5`，文本区无边框，字号 14px，高度 56～168px。底部左侧为真实模型名（12px），右侧发送与停止按钮均为 32px；输入上限 8000 字符，保留 IME 防误发、Enter 发送与 Shift+Enter 换行。修改目标在输入区上方显示为 13px 圆角标签，诊断问题可单独移除。
-- **空状态（EmptyState）**：居中放置轻量场记板图标与 24px 大标题，说明为 14px；“补充项目简报（可选）”以高可读链接呈现；示例卡细描边无重阴影。
+- **空状态（EmptyState）**：居中放置轻量场记板图标与 26px 大标题，说明为 14px；“补充项目简报（可选）”以高可读链接呈现；示例卡细描边无重阴影。
 
 ### 产物工作台与正文排版（`features/artifacts`）
 - **单行栏头（ArtifactTabHeader / WorkbenchTabBar）**：版本、状态、预览/源文件/对比、放大、文件树与更多合并到 44px 阶段导航行；空间不足时阶段区横向滚动，工具图标保持右侧。采用操作放在正文滚动区之外的底部决定栏。

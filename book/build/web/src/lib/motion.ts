@@ -1,9 +1,9 @@
 import type { Transition } from "motion";
 
 // Seconds in Motion; kept in sync with globals.css by rp-foundation.test.tsx.
-export const fast = { type: "spring", duration: 0.08, bounce: 0 } as const satisfies Transition;
-export const moderate = { type: "spring", duration: 0.16, bounce: 0 } as const satisfies Transition;
-export const slow = { type: "spring", duration: 0.24, bounce: 0.12 } as const satisfies Transition;
+export const fast = { type: "spring", duration: 0.1, bounce: 0 } as const satisfies Transition;
+export const moderate = { type: "spring", duration: 0.18, bounce: 0 } as const satisfies Transition;
+export const slow = { type: "spring", duration: 0.32, bounce: 0.12 } as const satisfies Transition;
 export const fastExit = { type: "spring", duration: 0.06, bounce: 0 } as const satisfies Transition;
 export const moderateExit = { type: "spring", duration: 0.12, bounce: 0 } as const satisfies Transition;
 export const slowExit = { type: "spring", duration: 0.16, bounce: 0 } as const satisfies Transition;

@@ -66,3 +66,32 @@ test("图标全局描边 1.75，无结构字符与过小图标回潮", () => {
   };
   walk(new URL("../src/", import.meta.url));
 });
+
+
+test("D 版状态 Badge 只引用语义前景、浅底和边框", () => {
+  for (const variant of ["adopted", "pending", "running", "error"] as const) {
+    const html = renderToStaticMarkup(<Badge variant={variant}>状态</Badge>);
+    for (const token of [`text-${variant}-text`, `bg-${variant}-subtle`, `border-${variant}-border`]) {
+      assert.ok(html.includes(token), `${variant}: ${token}`);
+    }
+    assert.doesNotMatch(html, /border-transparent|#[a-f0-9]{3,8}/i);
+  }
+});
+
+test("D 版表面与衬线字体接入 Tailwind，主按钮使用重点色 hover", () => {
+  const css = read("styles/globals.css");
+  for (const token of ["paper", "paper-card", "desk", "chat", "primary-hover"]) {
+    assert.ok(css.includes(`--color-${token}: var(--${token});`));
+  }
+  for (const state of ["adopted", "pending", "running", "error"]) {
+    for (const part of ["text", "subtle", "border"]) {
+      assert.ok(css.includes(`--color-${state}-${part}: var(--${state}-${part});`));
+    }
+  }
+  assert.match(css, /--font-serif: "Noto Serif SC",[^;]*serif;/);
+  assert.ok(css.includes("--font-serif: var(--font-serif);"));
+  assert.ok(css.includes("--text-2xl: 1.625rem;"));
+  const button = renderToStaticMarkup(<Button>提交</Button>);
+  assert.match(button, /bg-primary text-primary-foreground/);
+  assert.match(button, /hover:bg-primary-hover/);
+});

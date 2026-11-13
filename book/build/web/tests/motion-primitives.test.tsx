@@ -13,14 +13,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 test("动效与层级 Token 在 globals.css 中完整声明", () => {
   const css = readFileSync(join(here, "../src/styles/globals.css"), "utf8");
   // 动效时长与缓动变量
-  assert.ok(css.includes("--duration-fast: 80ms;"));
-  assert.ok(css.includes("--duration-moderate: 160ms;"));
-  assert.ok(css.includes("--duration-slow: 240ms;"));
+  assert.ok(css.includes("--duration-fast: 100ms;"));
+  assert.ok(css.includes("--duration-moderate: 180ms;"));
+  assert.ok(css.includes("--duration-slow: 320ms;"));
   assert.ok(css.includes("--duration-fast-exit: 60ms;"));
   assert.ok(css.includes("--duration-moderate-exit: 120ms;"));
   assert.ok(css.includes("--duration-slow-exit: 160ms;"));
   assert.ok(css.includes("--ease-out-fluid: cubic-bezier(0.23, 1, 0.32, 1);"));
-  assert.ok(css.includes("--ease-fluid: cubic-bezier(0.4, 0, 0.2, 1);"));
+  assert.ok(css.includes("--ease-fluid: cubic-bezier(0.23, 1, 0.32, 1);"));
 
   // 层级刻度变量
   assert.ok(css.includes("--z-sticky: 30;"));
@@ -42,8 +42,8 @@ test("动效与层级 Token 在 globals.css 中完整声明", () => {
   assert.ok(css.includes("--shadow-press-strong:"));
   assert.ok(!css.includes("--percentage-97"));
 
-  // 暗色模式弹出层亮度提升一档（0.26 vs 卡片 0.22）
-  assert.ok(css.includes("--popover: oklch(0.26 0.01 260);"));
+  // 暗色浮层采用 D 版抬高一档的石墨纸面卡片色
+  assert.ok(css.includes("--popover: #252932;"));
 
   // prefers-reduced-motion 去除位移与缩放，保留颜色反馈
   assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));

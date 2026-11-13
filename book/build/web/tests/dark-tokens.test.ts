@@ -1,75 +1,63 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
+const css = readFileSync(new URL("../src/styles/globals.css", import.meta.url), "utf8");
+const tokens = (block: string) => Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, key, value]) => [key, value.trim().replace(/\s+/g, " ")]));
+const light = tokens(css.match(/:root\s*\{([^}]+)\}/s)![1]);
+const dark = tokens(css.match(/:root\.dark[^{]*\{([^}]+)\}/s)![1]);
 
-test("暗色模式次要文字与背景 Token 符合预期与层级关系", () => {
-  const css = readFileSync(join(here, "../src/styles/globals.css"), "utf8");
+const luminance = (hex: string) => {
+  assert.match(hex ?? "", /^#[a-f0-9]{6}$/i, "文字和纸面应解析为不透明色值");
+  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+};
 
-  // 1. muted-foreground 取 0.66：与正文拉开层级，且对背景对比度仍 ≥ 4.5:1（U 轮实测约 6.05）
-  assert.ok(
-    css.includes("--muted-foreground: oklch(0.66 0.01 260);"),
-    "暗色下 muted-foreground 须为 0.66",
-  );
+test("D 版亮暗表面为冷调石墨灰，正文与次要文字保持层级", () => {
+  for (const [actual, expected] of [
+    [light, { "--background": "#eceef1", "--sidebar": "#e5e8ec", "--chat": "#f4f5f7", "--desk": "#e2e5ea", "--paper": "#fcfdff", "--paper-card": "#f5f7fa", "--foreground": "#181b20", "--muted-foreground": "#606774" }],
+    [dark, { "--background": "#16181d", "--sidebar": "#13151a", "--chat": "#1a1d23", "--desk": "#121418", "--paper": "#1e2128", "--paper-card": "#252932", "--foreground": "#eceff4", "--muted-foreground": "#8b93a1" }],
+  ] as const) {
+    for (const [key, value] of Object.entries(expected)) assert.equal(actual[key], value, key);
+  }
+  // 系统暗色偏好与显式 .dark 必须得到同一套值。
+  const autoDark = tokens(css.match(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]+)\}/s)![1]);
+  assert.deepEqual(autoDark, dark);
+});
 
-  // 2. secondary 与 muted 软化至 0.25，避免灰色按钮与容器底面突兀
-  assert.ok(
-    css.includes("--secondary: oklch(0.25 0.008 260);"),
-    "暗色下 secondary 底色须为 0.25",
-  );
-  assert.ok(
-    css.includes("--muted: oklch(0.25 0.008 260);"),
-    "暗色下 muted 容器底色须为 0.25",
-  );
-  assert.ok(
-    css.includes("--accent: oklch(0.28 0.01 260);"),
-    "暗色下 accent 悬停底色须为 0.28",
-  );
+test("D 版主按钮与状态颜色均有亮暗两套定义", () => {
+  assert.equal(light["--primary"], "#2b4c7e");
+  assert.equal(light["--primary-hover"], "#223d66");
+  assert.equal(dark["--primary"], "#6b93ce");
+  assert.equal(dark["--primary-hover"], "#7ea3d8");
+  for (const palette of [light, dark]) {
+    for (const state of ["adopted", "pending", "running", "error"]) {
+      for (const part of ["text", "subtle", "border"]) assert.ok(palette[`--${state}-${part}`]);
+    }
+  }
+});
 
-  // 3. 浅色模式保持不变
-  assert.ok(
-    css.includes("--muted-foreground: oklch(0.48 0.012 260);"),
-    "亮色下 muted-foreground 保持原值",
-  );
-  assert.ok(
-    css.includes("--secondary: oklch(0.95 0.004 260);"),
-    "亮色下 secondary 保持原值",
-  );
-  assert.ok(
-    css.includes("--muted: oklch(0.955 0.004 260);"),
-    "亮色下 muted 保持原值",
-  );
 
-  // 4. 层级验证：正文 (0.92) > 次要 (0.66) > 禁用 (~0.50-0.55)
-  const fgMatch = css.match(/--foreground:\s*oklch\(([\d.]+)/);
-  const mutedMatch = css.match(/--muted-foreground:\s*oklch\(([\d.]+)/g);
-  assert.ok(fgMatch && mutedMatch);
-  const fgL = parseFloat(fgMatch[1]); // 0.24 in light, in dark 0.92
-  assert.equal(fgL, 0.24);
+test("暗色纸面及纸面卡片上的三档文字达到 AA 4.5:1", () => {
+  for (const surface of ["--paper", "--paper-card"]) {
+    for (const text of ["--foreground", "--secondary-foreground", "--muted-foreground"]) {
+      const ratio = (luminance(dark[text]) + 0.05) / (luminance(dark[surface]) + 0.05);
+      assert.ok(ratio >= 4.5, `${text} on ${surface}: ${ratio.toFixed(2)}:1`);
+    }
+  }
+});
 
-  // 检查暗色块中的前景与次要文字亮度
-  const darkMatches = css.match(/:root\.dark[^{]*\{([^}]+)\}/s);
-  assert.ok(darkMatches);
-  const darkContent = darkMatches[1];
-  const darkFgMatch = darkContent.match(/--foreground:\s*oklch\(([\d.]+)/);
-  const darkMutedMatch = darkContent.match(/--muted-foreground:\s*oklch\(([\d.]+)/);
-  assert.ok(darkFgMatch && darkMutedMatch);
-  const darkFgL = parseFloat(darkFgMatch[1]);
-  const darkMutedL = parseFloat(darkMutedMatch[1]);
 
-  assert.ok(
-    darkFgL > darkMutedL,
-    `正文亮度 (${darkFgL}) 必须高于次要文字亮度 (${darkMutedL})`,
-  );
-  assert.ok(
-    darkMutedL > 0.65,
-    `次要文字亮度 (${darkMutedL}) 必须足够明亮以满足暗色可读性`,
-  );
-  assert.ok(
-    darkMutedL < darkFgL - 0.1,
-    `次要文字与正文必须保留明显视觉阶度 (当前差值: ${darkFgL - darkMutedL})`,
-  );
+test("亮色辅助文字在全部常用底色上达到 AA 4.5:1，且为固定色相路径的最浅通过档", () => {
+  const textLuminance = luminance(light["--muted-foreground"]);
+  for (const surface of ["--paper", "--paper-card", "--chat", "--sidebar", "--desk", "--background", "--card", "--popover", "--muted", "--secondary"]) {
+    const ratio = (luminance(light[surface]) + 0.05) / (textLuminance + 0.05);
+    assert.ok(ratio >= 4.5, `亮色辅助文字 on ${surface}: ${ratio.toFixed(4)}:1`);
+  }
+  // 沿原色 #6e7785 的固定 HSL 色相/饱和度路径，下一档更浅的 8-bit 色为 #606874。
+  // 按未四舍五入的比值校验，避免 4.49 被显示成 4.5 后误判达标。
+  const nextLighter = luminance("#606874");
+  assert.ok(textLuminance < nextLighter);
+  assert.ok((luminance(light["--desk"]) + 0.05) / (nextLighter + 0.05) < 4.5);
 });
