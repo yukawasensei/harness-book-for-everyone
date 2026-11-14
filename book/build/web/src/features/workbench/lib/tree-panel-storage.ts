@@ -1,6 +1,13 @@
 export const TREE_PANEL_DEFAULT_WIDTH = 260;
 export const TREE_PANEL_MIN_WIDTH = 200;
+export const WORKBENCH_CONTENT_MIN_WIDTH = 360;
+export const TREE_INLINE_MIN_WIDTH = WORKBENCH_CONTENT_MIN_WIDTH + TREE_PANEL_MIN_WIDTH;
 export type TreePanelState = { open: boolean; width: number };
+
+export function clampInlineTreeWidth(preferredWidth: number, contentWidth: number): number {
+  const maxWidth = Math.max(TREE_PANEL_MIN_WIDTH, Math.floor(contentWidth) - WORKBENCH_CONTENT_MIN_WIDTH);
+  return Math.min(Math.max(Math.round(preferredWidth), TREE_PANEL_MIN_WIDTH), maxWidth);
+}
 const defaults = (): TreePanelState => ({ open: false, width: TREE_PANEL_DEFAULT_WIDTH });
 export function treePanelStorageKey(projectId: string): string {
   return `reelloom.workbench.tree-panel.${projectId}`;

@@ -76,7 +76,7 @@ function ProjectWorkbench({
     openRunRecord(runRecordOpenRequest.recordId);
   }, [runRecordOpenRequest, openRunRecord]);
 
-  const treeToggle = <ArtifactTreeToggle open={treePanel.treeOpen} onOpenChange={treePanel.setTreeOpen} />;
+  const treeToggle = <ArtifactTreeToggle buttonRef={treePanel.toggleRef} open={treePanel.treeOpen} onOpenChange={treePanel.setTreeOpen} />;
   const header: WorkbenchHeaderApi = {
     content, project: a.project, versionSlot, actionsSlot, moreActionsSlot, treeAction: treeToggle,
     status: !content ? null : content.kind === "brief" ? (content.version === null ? "ready" : "adopted")

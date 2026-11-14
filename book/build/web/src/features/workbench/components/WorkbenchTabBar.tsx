@@ -65,9 +65,9 @@ export function WorkbenchTabBar({
   const adoptedCount = statuses.filter(item => item.status === "adopted").length;
 
   return (
-    <div ref={root} className="flex h-11 min-w-0 shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-background px-panel lg:pr-13" aria-label="工作台阶段导航">
+    <div ref={root} className="@container flex h-11 min-w-0 shrink-0 items-center justify-between gap-1.5 border-b border-border/70 bg-background px-panel lg:pr-13 @[560px]:gap-2" aria-label="工作台阶段导航">
       <LayoutGroup id={selectionId}><Tabs value={activeId} onValueChange={onFocus} className="min-w-0 flex-1 gap-0">
-        <TabsPrimitive.List aria-label="阶段工序" className="relative inline-flex h-9 w-full items-center justify-start gap-0.5 overflow-x-auto [scrollbar-width:none]"
+        <TabsPrimitive.List aria-label="阶段工序" className="relative inline-flex h-9 w-full min-w-0 items-center justify-start gap-0 overflow-x-auto [scrollbar-width:none] @[560px]:gap-0.5"
           onPointerDownCapture={() => setPointerSelection(true)} onKeyDownCapture={() => setPointerSelection(false)}>
           {statuses.map(({ tab, stage, status }, index) => {
             const indicator: StatusIndicatorValue = status === "pending" || status === "changes_requested" || status === "discarded"
@@ -80,7 +80,7 @@ export function WorkbenchTabBar({
                 <TabsTrigger value={tab.id} data-stage={stage} data-status={status}
                   aria-label={`${labels[stage]} · ${statusLabels[status]}`}
                   className={cn(
-                    "relative min-h-list-row gap-1.5 px-2 text-ui transition-none",
+                    "relative min-h-list-row gap-1 px-1.5 text-ui transition-none @[560px]:gap-1.5 @[560px]:px-2",
                     status === "unstarted" && !isActive && "text-muted-foreground",
                     status === "adopted" && !isActive && "text-secondary-foreground",
                     status === "running" && "text-running-text",
@@ -91,7 +91,7 @@ export function WorkbenchTabBar({
                     layout={pointerSelection && !reducedMotion}
                     layoutId={pointerSelection && !reducedMotion ? "stage-selection" : undefined}
                     transition={moderate} />}
-                  <span className="relative inline-flex items-center gap-1.5">
+                  <span className="relative inline-flex items-center gap-1 @[560px]:gap-1.5">
                     {status === "adopted" ? (
                       <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-adopted-border bg-adopted-subtle text-adopted-text" aria-hidden>
                         <Check className="size-3" strokeWidth={2.5} />
@@ -112,7 +112,7 @@ export function WorkbenchTabBar({
                     aria-hidden="true"
                     data-stage-connector=""
                     className={cn(
-                      "mx-0.5 h-[1.5px] w-2.5 min-w-1 shrink rounded-full",
+                      "mx-0.5 h-[1.5px] w-1.5 min-w-0.5 shrink-0 rounded-full @[560px]:w-2.5",
                       status === "adopted" && next.status === "adopted"
                         ? "bg-adopted-text/60"
                         : status === "adopted" && (next.status === "running" || next.tab.id === activeId)

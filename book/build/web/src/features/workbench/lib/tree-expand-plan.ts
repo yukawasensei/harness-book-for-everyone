@@ -1,3 +1,5 @@
+import { TREE_INLINE_MIN_WIDTH } from "./tree-panel-storage";
+
 export type TreeExpandPlan = "inline" | "overlay";
 /** Measure the workbench itself, including both draft and tree columns. */
 export function planArtifactTreeExpand(input?: {
@@ -5,5 +7,5 @@ export function planArtifactTreeExpand(input?: {
   treeWidthPx?: number;
   sessionsCollapsed?: boolean;
 }): TreeExpandPlan {
-  return (input?.contentWidthPx ?? 0) < 720 ? "overlay" : "inline";
+  return (input?.contentWidthPx ?? 0) < TREE_INLINE_MIN_WIDTH ? "overlay" : "inline";
 }
