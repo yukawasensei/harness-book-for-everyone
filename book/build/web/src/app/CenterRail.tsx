@@ -1,17 +1,13 @@
-import type { MouseEventHandler, ReactNode } from "react";
-import { Menu, PanelLeft, PanelLeftClose, PanelRight, PanelRightClose } from "lucide-react";
+import type { ReactNode } from "react";
+import { Menu, PanelRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { displayProjectTitle } from "@/features/sessions";
 import { cn } from "@/lib/utils";
 
-/** 中栏头：左栏收展 + 项目名（全界面唯一）；右侧仅断连警告与右栏收展。 */
+/** 中栏头：项目名（全界面唯一）；右侧仅断连警告与窄屏 Sheet 入口。左右栏开关分别固定在左栏顶部与窗口右上角。 */
 export function CenterRailHeader({
   projectTitle,
-  leftCollapsed,
-  onToggleLeft,
   rightCollapsed,
-  onToggleRight,
   hasProject = true,
   connectionWarning,
   narrowSessionsSlot,
@@ -19,10 +15,7 @@ export function CenterRailHeader({
   className,
 }: {
   projectTitle?: string;
-  leftCollapsed?: boolean;
-  onToggleLeft?: MouseEventHandler<HTMLButtonElement>;
   rightCollapsed?: boolean;
-  onToggleRight?: () => void;
   hasProject?: boolean;
   /** 仅断连时传入；勿传入「实时事件已连接」类健康态文案。 */
   connectionWarning?: string | null;
@@ -34,26 +27,15 @@ export function CenterRailHeader({
 }) {
   const title = projectTitle ? displayProjectTitle(projectTitle) : undefined;
   return (
-    <div className={cn("flex h-11 shrink-0 items-center justify-between gap-2 px-panel", className)}>
+    <div
+      className={cn(
+        "flex h-11 shrink-0 items-center justify-between gap-2 px-panel",
+        hasProject && rightCollapsed && "lg:pr-13",
+        className,
+      )}
+    >
       <div className="flex min-w-0 items-center gap-1">
         {narrowSessionsSlot}
-        {onToggleLeft ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="text-muted-foreground hover:text-foreground hidden size-7 shrink-0 lg:inline-flex"
-                aria-label={leftCollapsed ? "展开项目栏" : "收起项目栏"}
-                onClick={onToggleLeft}
-              >
-                {leftCollapsed ? <PanelLeft className="size-4" /> : <PanelLeftClose className="size-4" />}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{leftCollapsed ? "展开项目栏" : "收起项目栏"}</TooltipContent>
-          </Tooltip>
-        ) : null}
         {title ? (
           <h2 className="text-ui text-foreground truncate font-medium" title={title}>
             {title}
@@ -67,23 +49,6 @@ export function CenterRailHeader({
           </span>
         ) : null}
         {narrowArtifactsSlot}
-        {hasProject && onToggleRight ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="text-muted-foreground hover:text-foreground hidden size-7 lg:inline-flex"
-                aria-label={rightCollapsed ? "展开工作台" : "收起工作台"}
-                onClick={onToggleRight}
-              >
-                {rightCollapsed ? <PanelRight className="size-4" /> : <PanelRightClose className="size-4" />}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{rightCollapsed ? "展开工作台" : "收起工作台"}</TooltipContent>
-          </Tooltip>
-        ) : null}
       </div>
     </div>
   );
@@ -93,10 +58,7 @@ export function CenterRailHeader({
 export function CenterRailColumn({
   children,
   projectTitle,
-  leftCollapsed,
-  onToggleLeft,
   rightCollapsed,
-  onToggleRight,
   hasProject = true,
   connectionWarning,
   onOpenSessions,
@@ -104,10 +66,7 @@ export function CenterRailColumn({
 }: {
   children: ReactNode;
   projectTitle?: string;
-  leftCollapsed?: boolean;
-  onToggleLeft?: MouseEventHandler<HTMLButtonElement>;
   rightCollapsed?: boolean;
-  onToggleRight?: () => void;
   hasProject?: boolean;
   connectionWarning?: string | null;
   onOpenSessions?: () => void;
@@ -117,10 +76,7 @@ export function CenterRailColumn({
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
       <CenterRailHeader
         projectTitle={projectTitle}
-        leftCollapsed={leftCollapsed}
-        onToggleLeft={onToggleLeft}
         rightCollapsed={rightCollapsed}
-        onToggleRight={onToggleRight}
         hasProject={hasProject}
         connectionWarning={connectionWarning}
         narrowSessionsSlot={

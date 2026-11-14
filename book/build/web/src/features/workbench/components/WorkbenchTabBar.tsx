@@ -65,7 +65,7 @@ export function WorkbenchTabBar({
   const adoptedCount = statuses.filter(item => item.status === "adopted").length;
 
   return (
-    <div ref={root} className="flex h-11 min-w-0 shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-background px-panel" aria-label="工作台阶段导航">
+    <div ref={root} className="flex h-11 min-w-0 shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-background px-panel lg:pr-13" aria-label="工作台阶段导航">
       <LayoutGroup id={selectionId}><Tabs value={activeId} onValueChange={onFocus} className="min-w-0 flex-1 gap-0">
         <TabsPrimitive.List aria-label="阶段工序" className="relative inline-flex h-9 w-full items-center justify-start gap-0.5 overflow-x-auto [scrollbar-width:none]"
           onPointerDownCapture={() => setPointerSelection(true)} onKeyDownCapture={() => setPointerSelection(false)}>

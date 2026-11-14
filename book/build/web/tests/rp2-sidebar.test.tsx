@@ -15,8 +15,10 @@ const project = (id: string): ProjectDetail => ({
   running: null, last_run: null, run_blocked_reasons: { story: null, script: null, bible: null, board: null },
 });
 const list = (selectedId = "one", searchQuery = "") => renderToStaticMarkup(
-  <SessionList projects={[project("one"), project("two")]} selectedId={selectedId}
-    searchQuery={searchQuery} onSelect={() => {}} onCreate={() => {}} />,
+  <TooltipProvider>
+    <SessionList projects={[project("one"), project("two")]} selectedId={selectedId}
+      searchQuery={searchQuery} onSelect={() => {}} onCreate={() => {}} />
+  </TooltipProvider>,
 );
 
 test("RP2：选中行只有一个共享底块，行自身不叠加选中背景", () => {
@@ -42,8 +44,12 @@ test("RP2：搜索隐藏选中项或没有选中项时不留下错误底块", ()
 test("RP2：运行中指示可替换，插槽保留运行中语义并只渲染一次", () => {
   const running = project("running");
   running.running = { id: "run", stage: "story", started_at: running.updated_at, abort_requested: false };
-  const html = renderToStaticMarkup(<ProjectThreadGroup project={running} selected onSelect={() => {}}
-    runningIndicator={<span data-custom-indicator="true" />} />);
+  const html = renderToStaticMarkup(
+    <TooltipProvider>
+      <ProjectThreadGroup project={running} selected onSelect={() => {}}
+        runningIndicator={<span data-custom-indicator="true" />} />
+    </TooltipProvider>,
+  );
   assert.equal((html.match(/aria-label="运行中"/g) ?? []).length, 1);
   assert.equal((html.match(/data-custom-indicator="true"/g) ?? []).length, 1);
   assert.doesNotMatch(html, /animate-spin/);
@@ -52,14 +58,20 @@ test("RP2：运行中指示可替换，插槽保留运行中语义并只渲染�
 test("RP2：默认运行指示为 12px AgentOrb，aria 不重复，空闲项目不渲染插槽", () => {
   const running = project("running");
   running.running = { id: "run", stage: "story", started_at: running.updated_at, abort_requested: false };
-  const html = renderToStaticMarkup(<ProjectThreadGroup project={running} selected={false} onSelect={() => {}} />);
+  const html = renderToStaticMarkup(
+    <TooltipProvider><ProjectThreadGroup project={running} selected={false} onSelect={() => {}} /></TooltipProvider>,
+  );
   assert.equal((html.match(/aria-label="运行中"/g) ?? []).length, 1);
   assert.match(html, /data-size="12px"/);
   assert.match(html, /width="12"/);
   assert.doesNotMatch(html, /animate-spin/);
   assert.doesNotMatch(html, /role="status"/);
-  const idle = renderToStaticMarkup(<ProjectThreadGroup project={project("idle")} selected={false}
-    onSelect={() => {}} runningIndicator={<span data-custom-indicator="true" />} />);
+  const idle = renderToStaticMarkup(
+    <TooltipProvider>
+      <ProjectThreadGroup project={project("idle")} selected={false}
+        onSelect={() => {}} runningIndicator={<span data-custom-indicator="true" />} />
+    </TooltipProvider>,
+  );
   assert.doesNotMatch(idle, /运行中|data-custom-indicator|data-size="12px"/);
 });
 
@@ -67,36 +79,53 @@ test("RP2：SessionList 运行中项目渲染 AgentOrb 且 aria 只报一次", (
   const running = project("running");
   running.running = { id: "run", stage: "story", started_at: running.updated_at, abort_requested: false };
   const html = renderToStaticMarkup(
-    <SessionList projects={[running]} selectedId="running" onSelect={() => {}} onCreate={() => {}} />,
+    <TooltipProvider>
+      <SessionList projects={[running]} selectedId="running" onSelect={() => {}} onCreate={() => {}} />
+    </TooltipProvider>,
   );
   assert.match(html, /data-size="12px"/);
   assert.equal((html.match(/aria-label="运行中"/g) ?? []).length, 1);
 });
 
-test("RP2：品牌与底部设置均 44px，三个图标按钮同为 28px", () => {
-  for (const node of [<LeftRailHeader />, <LeftRailSettings />]) {
+test("RP2：品牌与底部设置均 44px，图标按钮同为 28px（含左栏顶部收起按钮）", () => {
+  for (const node of [<LeftRailHeader onToggleCollapse={() => {}} />, <LeftRailSettings />]) {
     const html = renderToStaticMarkup(<TooltipProvider>{node}</TooltipProvider>);
     assert.match(html, /class="[^"]*h-11[^"]*px-panel/);
     for (const button of html.matchAll(/<button[^>]+>/g)) assert.match(button[0], /size-7/);
   }
+  const headerWithToggle = renderToStaticMarkup(
+    <TooltipProvider><LeftRailHeader onToggleCollapse={() => {}} /></TooltipProvider>,
+  );
+  assert.match(headerWithToggle, /aria-label="收起项目栏"/);
 });
 
-test("R3：展开后按 今天 / 本周 / 更早 分组，当前项目重点色高亮且等待状态带文字提示", () => {
+test("R3/M1/L1：展开后按 今天 / 本周 / 更早 分组，常态只保留待办小圆点、状态词移入提示且待选方向显示待选择", () => {
   const now = Date.now();
   const iso = (deltaMs: number) => new Date(now - deltaMs).toISOString();
   const todayProj = { ...project("today"), title: "今日项目", updated_at: iso(1000 * 60 * 30) };
   todayProj.stages.story.status = "pending_review";
+  const dirProj = {
+    ...project("dir"),
+    title: "待选方向项目",
+    updated_at: iso(1000 * 60 * 40),
+    directions: { current_version: 1, versions: [1], selection: null },
+  };
   const weekProj = { ...project("week"), title: "本周项目", updated_at: iso(1000 * 60 * 60 * 48) };
   const olderProj = { ...project("older"), title: "更早项目", updated_at: iso(1000 * 60 * 60 * 24 * 14) };
   const html = renderToStaticMarkup(
-    <SessionList projects={[todayProj, weekProj, olderProj]} selectedId="today" onSelect={() => {}} onCreate={() => {}} />,
+    <TooltipProvider>
+      <SessionList projects={[todayProj, dirProj, weekProj, olderProj]} selectedId="today" onSelect={() => {}} onCreate={() => {}} />
+    </TooltipProvider>,
   );
   assert.match(html, />今天</);
   assert.match(html, />本周</);
   assert.match(html, />更早</);
   assert.match(html, /bg-primary\/12/);
   assert.match(html, /text-primary/);
-  assert.match(html, /待审阅/);
+  assert.match(html, /aria-label="待你审阅"[^>]*title="待审阅"/);
+  assert.match(html, /aria-label="待你选择方向"[^>]*title="待选择"/);
+  assert.doesNotMatch(html, /<span[^>]*text-xs[^>]*>待审阅</);
+  assert.doesNotMatch(html, /<span[^>]*text-xs[^>]*>待选择</);
 });
 
 test("VR-V-03：窄栏当前项目用浅重点色底+细描边，且仅显示当前项目与最近 5 个项目", () => {

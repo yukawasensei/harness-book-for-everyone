@@ -1,23 +1,42 @@
 import type { MouseEventHandler, ReactNode } from "react";
-import { Clapperboard, PanelLeft, Plus, Search, Settings } from "lucide-react";
+import { Clapperboard, PanelLeft, PanelLeftClose, Plus, Search, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-/** 左栏头：品牌「织影」+ 搜索/新建图标插槽。 */
+/** 左栏头：左栏收展 + 品牌「织影」+ 搜索/新建图标插槽。 */
 export function LeftRailHeader({
+  onToggleCollapse,
   onSearchProjects,
   onCreateProject,
   className,
 }: {
+  onToggleCollapse?: MouseEventHandler<HTMLButtonElement>;
   onSearchProjects?: () => void;
   onCreateProject?: () => void;
   className?: string;
 }) {
   return (
-    <div className={cn("flex h-11 shrink-0 items-center justify-between px-panel", className)}>
-      <div className="flex min-w-0 items-center gap-2">
+    <div className={cn("flex h-11 shrink-0 items-center justify-between gap-1 px-panel", className)}>
+      <div className="flex min-w-0 items-center gap-1.5">
+        {onToggleCollapse ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground hover:text-foreground size-7 shrink-0"
+                aria-label="收起项目栏"
+                onClick={onToggleCollapse}
+              >
+                <PanelLeftClose className="size-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>收起项目栏</TooltipContent>
+          </Tooltip>
+        ) : null}
         <Clapperboard className="text-primary size-4 shrink-0" aria-hidden="true" />
         <span className="text-ui truncate font-semibold tracking-tight">织影</span>
       </div>
@@ -122,7 +141,7 @@ export function LeftRailColumn({
   if (collapsed) {
     return (
       <div className="flex h-full min-h-0 flex-col items-center overflow-hidden">
-        <div className="flex shrink-0 flex-col items-center gap-1 pt-2 pb-1">
+        <div className="flex h-11 w-full shrink-0 items-center pl-panel">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -138,6 +157,8 @@ export function LeftRailColumn({
             </TooltipTrigger>
             <TooltipContent side="right">展开项目栏</TooltipContent>
           </Tooltip>
+        </div>
+        <div className="flex shrink-0 flex-col items-center gap-1 pb-1">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -177,7 +198,7 @@ export function LeftRailColumn({
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <LeftRailHeader onSearchProjects={onSearchProjects} onCreateProject={onCreateProject} />
+      <LeftRailHeader onToggleCollapse={onToggleCollapse} onSearchProjects={onSearchProjects} onCreateProject={onCreateProject} />
       <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
       <LeftRailSettings modeLabel={modeLabel} settingsContent={settingsContent} />
     </div>

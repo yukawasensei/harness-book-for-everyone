@@ -19,7 +19,7 @@ const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.met
 const render = (node: ReactNode) => renderToStaticMarkup(<TooltipProvider>{node}</TooltipProvider>);
 
 test("三栏头同为 44px / 16px，头部图标为 16px / 28px 方形按钮", () => {
-  const headers = [render(<LeftRailHeader />), render(<CenterRailHeader projectTitle="测试" onToggleLeft={() => {}} onToggleRight={() => {}} />),
+  const headers = [render(<LeftRailHeader onToggleCollapse={() => {}} />), render(<CenterRailHeader projectTitle="测试" />),
     render(<WorkbenchTabBar activeId="brief" onFocus={() => {}} />)];
   for (const html of headers) assert.match(html, /class="[^"]*h-11[^"]*px-panel/);
   for (const html of headers.slice(0, 2)) {

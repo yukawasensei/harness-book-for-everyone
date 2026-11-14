@@ -42,8 +42,8 @@ test("动效与层级 Token 在 globals.css 中完整声明", () => {
   assert.ok(css.includes("--shadow-press-strong:"));
   assert.ok(!css.includes("--percentage-97"));
 
-  // 暗色浮层采用 D 版抬高一档的石墨纸面卡片色
-  assert.ok(css.includes("--popover: #252932;"));
+  // 暗色浮层采用中性石墨纸面卡片色
+  assert.ok(css.includes("--popover: #262626;"));
 
   // prefers-reduced-motion 去除位移与缩放，保留颜色反馈
   assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
@@ -92,7 +92,7 @@ test("ScrollArea 原语 thumb 4→6px 悬停过渡，保留 Viewport 修复与 f
   assert.ok(html.includes("滚动内容"));
 });
 
-test("ResizableHandle 支持 hover/drag/focus 三态，透明命中区拓宽至 10px 并配置 z-sticky", () => {
+test("ResizableHandle 支持 hover/drag/focus 三态，透明命中区拓宽至 8px 并配置 z-sticky", () => {
   const html = renderToStaticMarkup(
     <ResizablePanelGroup orientation="horizontal">
       <ResizablePanel defaultSize={50}>左</ResizablePanel>
@@ -106,7 +106,7 @@ test("ResizableHandle 支持 hover/drag/focus 三态，透明命中区拓宽至 
   assert.ok(html.includes("focus-visible:ring-ring"));
   assert.ok(html.includes("focus-visible:bg-ring"));
   assert.ok(html.includes("z-sticky"));
-  assert.ok(html.includes("after:w-2.5"));
+  assert.ok(html.includes("after:w-2"));
   // 不对宽度加 transition
   assert.ok(!html.includes("transition-all"));
   assert.ok(html.includes("transition-colors"));
