@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { Stage } from "../../../../../src/contracts/index.js";
 import type { ProjectDetail, ServerConfig } from "../../../../../src/server/protocol.js";
 import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { resolveDiffBaseVersion } from "@/lib/json-diff";
 import { ArtifactPreview } from "./ArtifactPreview";
@@ -134,7 +135,18 @@ export function ArtifactPanel({
           {preview.previewError ? (
             <p className="text-destructive text-xs" role="alert">{preview.previewError}</p>
           ) : !preview.visiblePreview ? (
-            <p className="text-muted-foreground text-xs">{version === null ? guidance.empty : "正在读取版本…"}</p>
+            version === null ? (
+              <div className="flex flex-col items-start gap-3">
+                <p className="text-muted-foreground text-xs">{guidance.empty}</p>
+                {implemented && (
+                  <Button type="button" size="sm" variant="outline" className="h-8 text-ui"
+                    disabled={Boolean(busy || blockedReason)} title={blockedReason ?? undefined}
+                    onClick={() => requestRun()}>
+                    继续
+                  </Button>
+                )}
+              </div>
+            ) : <p className="text-muted-foreground text-xs">正在读取版本…</p>
           ) : visibleView === "source" ? (
             <div className="rounded-sm bg-paper p-5 shadow-paper sm:p-8">
               <SourceView value={preview.visiblePreview.value} />
@@ -179,20 +191,12 @@ export function ArtifactPanel({
           }}
         />
       )}
-      {version !== null && (
-        <RatingDialog
-          key={`rating:${id}:${stage}:${version}`} open={ratingOpen} onOpenChange={setRatingOpen}
-          path={preview.path} stage={stage} version={version} rating={currentRating} busy={busy}
-          onSave={(scores, note) => onAction(async () => { await api(`${preview.path}/stages/${stage}/rating`, { version, scores, note }); })}
-        />
-      )}
-      {preview.expanded && preview.visiblePreview && (
-        <ExpandedPreview
-          dialogRef={preview.previewDialog} stage={stage} version={version} projectId={id}
-          value={preview.visiblePreview.value} bible={preview.bible} script={preview.script}
-          revision={revision} onClose={() => preview.setExpanded(false)}
-        />
-      )}
+      {version !== null && <RatingDialog key={`rating:${id}:${stage}:${version}`} open={ratingOpen} onOpenChange={setRatingOpen}
+        path={preview.path} stage={stage} version={version} rating={currentRating} busy={busy}
+        onSave={(scores, note) => onAction(async () => { await api(`${preview.path}/stages/${stage}/rating`, { version, scores, note }); })} />}
+      {preview.expanded && preview.visiblePreview && <ExpandedPreview dialogRef={preview.previewDialog} stage={stage} version={version}
+        projectId={id} value={preview.visiblePreview.value} bible={preview.bible} script={preview.script}
+        revision={revision} onClose={() => preview.setExpanded(false)} />}
     </div>
   );
 }

@@ -141,6 +141,13 @@ test("ReviewCard：单行条目、状态文案与文字链接打开/查看，无
   assert.ok(replacedHtml.includes("已被取代"));
   assert.ok(replacedHtml.includes("打开"));
   assert.ok(!replacedHtml.includes("待你审阅"));
+
+  // L2: 整行单一可访问 <button>，无嵌套按钮，高度 >= 32px (min-h-delivery-row) 且有焦点环
+  for (const html of [pendingHtml, adoptedHtml, replacedHtml]) {
+    assert.equal((html.match(/<button\b/g) ?? []).length, 1);
+    assert.ok(html.includes("min-h-delivery-row"));
+    assert.ok(html.includes("focus-visible:ring-2"));
+  }
 });
 
 test("查看变更经 App/ChatPane 写入 openRequest 且 ReviewCard 为单行打开入口", () => {

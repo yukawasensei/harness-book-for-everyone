@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
 import { fast } from "@/lib/motion";
@@ -13,13 +13,19 @@ export function DirectionOptionItem({
   selected,
   readOnly,
   isChosen,
+  tabIndex = 0,
+  radioRef,
   onSelect,
+  onNavigate,
 }: {
   option: DirectionOption;
   selected: boolean;
   readOnly: boolean;
   isChosen: boolean;
+  tabIndex?: number;
+  radioRef?: Ref<HTMLDivElement>;
   onSelect?: () => void;
+  onNavigate?: (delta: 1 | -1) => void;
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -37,17 +43,26 @@ export function DirectionOptionItem({
       )}
     >
       <div
+        ref={readOnly ? undefined : radioRef}
         role={readOnly ? undefined : "radio"}
-        tabIndex={readOnly ? undefined : 0}
+        tabIndex={readOnly ? undefined : tabIndex}
         onClick={readOnly ? undefined : onSelect}
         onKeyDown={readOnly ? undefined : (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             onSelect?.();
+          } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+            e.preventDefault();
+            onNavigate?.(1);
+          } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            onNavigate?.(-1);
           }
         }}
         aria-checked={readOnly ? undefined : Boolean(selected)}
-        className={cn(!readOnly && "cursor-pointer")}
+        className={cn(
+          !readOnly && "cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        )}
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">

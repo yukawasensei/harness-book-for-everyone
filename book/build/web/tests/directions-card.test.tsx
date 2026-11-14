@@ -187,3 +187,19 @@ test("方向选项是单选语义：radiogroup 内每项为 radio，并用 aria-
   assert.match(off, /role="radio"[^>]*aria-checked="false"/);
   assert.ok(!on.includes("aria-pressed"));
 });
+
+test("M4: DirectionsCard 单选组使用 roving tabindex，仅当前项在 Tab 顺序中并支持方向键循环切换", () => {
+  const html = renderToStaticMarkup(
+    <DirectionsCard version={1} options={sampleOptions} />,
+  );
+  const radios = [...html.matchAll(/role="radio"[^>]*tabindex="(-?\d+)"/gi)].map(m => m[1]);
+  assert.deepEqual(radios, ["0", "-1"]);
+  const itemSrc = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "../src/features/chat/components/DirectionOptionItem.tsx"),
+    "utf8",
+  );
+  assert.match(itemSrc, /ArrowDown/);
+  assert.match(itemSrc, /ArrowRight/);
+  assert.match(itemSrc, /ArrowUp/);
+  assert.match(itemSrc, /ArrowLeft/);
+});

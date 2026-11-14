@@ -140,3 +140,15 @@ test("菜单保留业务动作、运行与检查回调，不再包含查看分�
   assert.equal(opened, 1);
   assert.ok(nodes.some(node => text(node.props.children as React.ReactNode) === "导出分镜板" && node.props.onClick === onExport));
 });
+
+test("M2：MoreActionsMenu 非 stale 时也提供继续写当前阶段入口，ArtifactPanel 空态提供继续入口", async () => {
+  const { readFileSync } = await import("node:fs");
+  const menu = MoreActionsMenu({ ...more, hasVersion: false, stage: "bible", isStale: false });
+  const nodes = elements(menu);
+  const labels = nodes.map(node => text(node.props.children as React.ReactNode));
+  assert.ok(labels.includes("继续写设定集"));
+
+  const panelSrc = readFileSync(new URL("../src/features/artifacts/components/ArtifactPanel.tsx", import.meta.url), "utf8");
+  assert.match(panelSrc, /requestRun\(\)/);
+  assert.match(panelSrc, />\s*继续\s*</);
+});

@@ -10,10 +10,15 @@ function renderNote(fields: Partial<Extract<TimelineItem, { kind: "assistant_not
   }]} placeholder="说说你的想法" onSend={() => {}} />);
 }
 
-for (const [notice_kind, icon] of [["quota", "clock"], ["stale", "circle-alert"], ["error", "circle-alert"], ["interrupted", "circle-alert"]] as const) {
+for (const [notice_kind, icon, title] of [
+  ["quota", "clock", "系统提示"],
+  ["stale", "circle-alert", "系统提示"],
+  ["error", "circle-alert", "系统提示"],
+  ["interrupted", "circle-alert", "已停止"],
+] as const) {
   test(`ChatPane 按 ${notice_kind} 字段渲染提示，文案不含关键词`, () => {
     const html = renderNote({ notice_kind });
-    assert.match(html, /系统提示/);
+    assert.match(html, new RegExp(title));
     assert.match(html, new RegExp(`lucide-${icon}`));
     assert.match(html, /暂时无法继续/);
   });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Compass } from "lucide-react";
 import type { DirectionSelection } from "../../../../../src/contracts/directions.js";
 import type { DirectionDecision } from "../../../../../src/project/directions.js";
@@ -50,6 +50,7 @@ export function DirectionsCard({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const radioRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => { setOptions(optionsProp); }, [optionsProp]);
   useEffect(() => { setSelection(selectionProp); }, [selectionProp]);
@@ -96,16 +97,30 @@ export function DirectionsCard({
     }
   }
 
+  const tabbableId = selectedId ?? options?.[0]?.option_id ?? null;
+
+  function navigateOption(currentIndex: number, delta: 1 | -1) {
+    if (!options?.length) return;
+    const nextIndex = (currentIndex + delta + options.length) % options.length;
+    const nextOption = options[nextIndex];
+    if (!nextOption) return;
+    setSelectedId(nextOption.option_id);
+    radioRefs.current[nextOption.option_id]?.focus();
+  }
+
   const optionsList = options && options.length > 0 && (
     <div className="space-y-2.5" role={isReadOnly ? undefined : "radiogroup"} aria-label="故事方向选项">
-      {options.map(option => (
+      {options.map((option, index) => (
         <DirectionOptionItem
           key={option.option_id}
           option={option}
           selected={selectedId === option.option_id}
           readOnly={isReadOnly}
           isChosen={selection?.selected_option_id === option.option_id}
+          tabIndex={option.option_id === tabbableId ? 0 : -1}
+          radioRef={el => { radioRefs.current[option.option_id] = el; }}
           onSelect={() => setSelectedId(option.option_id)}
+          onNavigate={delta => navigateOption(index, delta)}
         />
       ))}
     </div>
@@ -169,35 +184,16 @@ export function DirectionsCard({
         {error && <p className="text-destructive text-xs" role="alert">{error}</p>}
         {!isReadOnly && (
           <div className="space-y-2.5 pt-1">
-            <Input
-              value={note}
-              onChange={e => setNote(e.target.value)}
-              placeholder="补充意见（可选）"
-              maxLength={1000}
-              disabled={disabled || submitting}
-              className="text-xs h-8"
-              aria-label="补充意见"
-            />
+            <Input value={note} onChange={e => setNote(e.target.value)} placeholder="补充意见（可选）"
+              maxLength={1000} disabled={disabled || submitting} className="text-xs h-8" aria-label="补充意见" />
             <div className="flex flex-wrap items-center justify-end gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={disabled || submitting}
-                onClick={() => submit(true)}
-                className="h-8 text-ui font-medium active:scale-[0.96] transition-transform duration-fast"
-              >
+              <Button type="button" size="sm" variant="outline" disabled={disabled || submitting} onClick={() => submit(true)}
+                className="h-8 text-ui font-medium active:scale-[0.96] transition-transform duration-fast">
                 跳过，直接写故事
               </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="default"
-                disabled={!selectedId || disabled || submitting}
-                loading={submitting}
-                onClick={() => submit(false)}
-                className="h-8 text-ui font-medium active:scale-[0.96] transition-transform duration-fast"
-              >
+              <Button type="button" size="sm" variant="default" disabled={!selectedId || disabled || submitting}
+                loading={submitting} onClick={() => submit(false)}
+                className="h-8 text-ui font-medium active:scale-[0.96] transition-transform duration-fast">
                 按此方向写故事
               </Button>
             </div>

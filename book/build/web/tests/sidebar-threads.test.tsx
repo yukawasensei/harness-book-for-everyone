@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient } from "@tanstack/react-query";
+import { TooltipProvider } from "../src/components/ui/tooltip.js";
 import type { ProjectDetail, ProjectEvent, TimelineItem } from "../../src/server/protocol.js";
 import { initialWorkflow } from "../../src/workflow/index.js";
 import { SessionList } from "../src/features/sessions/components/SessionList.js";
@@ -25,8 +26,12 @@ const project = (id: string, title: string): ProjectDetail => ({
 });
 const projects = [project("p1", "钟表店"), project("p2", "孤舰")];
 function sidebar(selectedId = "p1", extras: { searchOpen?: boolean } = {}) {
-  return renderToStaticMarkup(<SessionList projects={projects} selectedId={selectedId}
-    onSelect={() => {}} onCreate={() => {}} {...extras} />);
+  return renderToStaticMarkup(
+    <TooltipProvider>
+      <SessionList projects={projects} selectedId={selectedId}
+        onSelect={() => {}} onCreate={() => {}} {...extras} />
+    </TooltipProvider>,
+  );
 }
 test("左栏只列项目：标题+相对时间，无新建大按钮、默认无搜索框", () => {
   projects[0].stages.story.status = "pending_review";
@@ -47,10 +52,14 @@ test("搜索由 searchOpen 控制；空结果提示无项目", () => {
   assert.deepEqual(filterProjects(projects, "不存在"), []);
   const open = sidebar("p1", { searchOpen: true });
   assert.match(open, /aria-label="搜索项目"/);
-  const empty = renderToStaticMarkup(<SessionList projects={[]} selectedId="" onSelect={() => {}} onCreate={() => {}} />);
+  const empty = renderToStaticMarkup(
+    <TooltipProvider><SessionList projects={[]} selectedId="" onSelect={() => {}} onCreate={() => {}} /></TooltipProvider>,
+  );
   assert.match(empty, /尚无项目/);
   const noMatch = renderToStaticMarkup(
-    <SessionList projects={projects} selectedId="p1" onSelect={() => {}} onCreate={() => {}} searchOpen searchQuery="不存在" />,
+    <TooltipProvider>
+      <SessionList projects={projects} selectedId="p1" onSelect={() => {}} onCreate={() => {}} searchOpen searchQuery="不存在" />
+    </TooltipProvider>,
   );
   assert.match(noMatch, /没有匹配的项目/);
 });
@@ -168,27 +177,33 @@ test("等待点仅审阅/选方向；运行中为转圈；相对时间为紧凑�
   assert.equal(threadTime("bad-date"), "时间未知");
 
   const reviewHtml = renderToStaticMarkup(
-    <SessionList projects={[project("p-review", "审阅中")].map(row => {
-      row.stages.story.status = "pending_review";
-      return row;
-    })} selectedId="p-review" onSelect={() => {}} onCreate={() => {}} />,
+    <TooltipProvider>
+      <SessionList projects={[project("p-review", "审阅中")].map(row => {
+        row.stages.story.status = "pending_review";
+        return row;
+      })} selectedId="p-review" onSelect={() => {}} onCreate={() => {}} />
+    </TooltipProvider>,
   );
   assert.match(reviewHtml, /aria-label="待你审阅"/);
   assert.doesNotMatch(reviewHtml, /animate-spin/);
 
   const dirHtml = renderToStaticMarkup(
-    <SessionList projects={[{
-      ...project("p-dir", "待选方向"),
-      directions: { current_version: 1, versions: [1], selection: null },
-    }]} selectedId="p-dir" onSelect={() => {}} onCreate={() => {}} />,
+    <TooltipProvider>
+      <SessionList projects={[{
+        ...project("p-dir", "待选方向"),
+        directions: { current_version: 1, versions: [1], selection: null },
+      }]} selectedId="p-dir" onSelect={() => {}} onCreate={() => {}} />
+    </TooltipProvider>,
   );
   assert.match(dirHtml, /aria-label="待你选择方向"/);
 
   const runHtml = renderToStaticMarkup(
-    <SessionList projects={[{
-      ...project("p-run", "跑着"),
-      running: { id: "r1", stage: "story", started_at: at, abort_requested: false },
-    }]} selectedId="p-run" onSelect={() => {}} onCreate={() => {}} />,
+    <TooltipProvider>
+      <SessionList projects={[{
+        ...project("p-run", "跑着"),
+        running: { id: "r1", stage: "story", started_at: at, abort_requested: false },
+      }]} selectedId="p-run" onSelect={() => {}} onCreate={() => {}} />
+    </TooltipProvider>,
   );
   assert.match(runHtml, /data-size="12px"/);
   assert.equal((runHtml.match(/aria-label="运行中"/g) ?? []).length, 1);
@@ -196,7 +211,18 @@ test("等待点仅审阅/选方向；运行中为转圈；相对时间为紧凑�
   assert.doesNotMatch(runHtml, /aria-label="待你审阅"|aria-label="待你选择方向"/);
 
   const idleHtml = renderToStaticMarkup(
-    <SessionList projects={[project("p-idle", "空闲")]} selectedId="p-idle" onSelect={() => {}} onCreate={() => {}} />,
+    <TooltipProvider>
+      <SessionList projects={[project("p-idle", "空闲")]} selectedId="p-idle" onSelect={() => {}} onCreate={() => {}} />
+    </TooltipProvider>,
   );
   assert.doesNotMatch(idleHtml, /aria-label="待你审阅"|aria-label="待你选择方向"|animate-spin|data-size="12px"/);
+});
+
+test("M5：SessionList Escape 关闭搜索时清空过滤词并将焦点还给搜索触发按钮", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../src/features/sessions/components/SessionList.tsx", import.meta.url), "utf8");
+  assert.match(src, /event\.key === "Escape"/);
+  assert.match(src, /returnFocusRef\.current/);
+  assert.match(src, /button\[aria-label="搜索项目"\]/);
+  assert.match(src, /target\?\.focus\(\)/);
 });

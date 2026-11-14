@@ -291,3 +291,42 @@ test("ChatPane: 时间线条目间距 20px (space-y-chat-item)", () => {
   );
   assert.ok(html.includes("space-y-chat-item"));
 });
+
+test("M2: ChatPane 停止提示明确标为已停止，采用中性样式，并提供继续按钮与可选检查运行记录入口", () => {
+  const html = renderToStaticMarkup(
+    <ChatPane
+      items={[
+        { kind: "run", id: "r1", at: "2026-11-12T10:00:00Z", run_id: "r1", stage: "bible", status: "interrupted", stop_reason: "aborted" },
+        { kind: "assistant_note", id: "n1", at: "2026-11-12T10:00:00Z", notice_kind: "interrupted", text: "设定集运行已中断，已停下。请检查运行记录后重试。" },
+      ]}
+      placeholder="说说你的想法"
+      onSend={() => {}}
+    />,
+  );
+  assert.ok(html.includes("已停止"));
+  assert.ok(!html.includes("请检查运行记录后重试"));
+  assert.ok(!html.includes("border-destructive"));
+  assert.ok(!html.includes("text-destructive"));
+  assert.ok(html.includes("border-border"));
+  assert.ok(html.includes("text-muted-foreground"));
+  assert.match(html, />继续</);
+
+  const withChecksHtml = renderToStaticMarkup(
+    <ChatPane
+      items={[
+        { kind: "run", id: "r1", at: "2026-11-12T10:00:00Z", run_id: "r1", stage: "bible", status: "interrupted", stop_reason: "aborted" },
+        { kind: "assistant_note", id: "n1", at: "2026-11-12T10:00:00Z", notice_kind: "interrupted", text: "设定集运行已中断，已停下。请检查运行记录后重试。" },
+      ]}
+      placeholder="说说你的想法"
+      onSend={() => {}}
+      onOpenRunChecks={() => {}}
+    />,
+  );
+  assert.match(withChecksHtml, />检查运行记录</);
+});
+
+test("M3: EmptyState 示例卡具备可见焦点环（ring token）", async () => {
+  const { EmptyState } = await import("../src/features/chat/components/EmptyState.js");
+  const html = renderToStaticMarkup(<EmptyState onSelectPrompt={() => {}} />);
+  assert.match(html, /focus-visible:ring-2 focus-visible:ring-ring/);
+});

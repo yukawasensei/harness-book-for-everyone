@@ -1,5 +1,6 @@
-import { MoreHorizontal, Star, RefreshCw, CheckCircle, Layers, Download, Trash2, ListChecks } from "lucide-react";
+import { MoreHorizontal, Star, RefreshCw, CheckCircle, Layers, Download, Trash2, ListChecks, Play } from "lucide-react";
 import type { Stage } from "../../../../../src/contracts/index.js";
+import { stageNames } from "../lib/presentation.js";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -83,6 +84,12 @@ export function MoreActionsMenu({
           <DropdownMenuItem disabled={!hasVersion || busy} onClick={onExport} className="gap-2 text-ui">
             <Download className="size-3.5 shrink-0" />
             <span>导出分镜板</span>
+          </DropdownMenuItem>
+        )}
+        {!isStale && (
+          <DropdownMenuItem disabled={runDisabled} onClick={onRun} title={busyReason ?? runReason ?? `继续写${stageNames[stage]}`} className="gap-2 text-ui">
+            <Play className="size-3.5 shrink-0" />
+            <span>继续写{stageNames[stage]}</span>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem disabled={!hasVersion || busy} onClick={onOpenRating} className="gap-2 text-ui">

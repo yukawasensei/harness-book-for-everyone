@@ -88,7 +88,7 @@ export function EmptyState({
             key={sample.title}
             type="button"
             onClick={() => handleSelectSample(sample.prompt)}
-            className="group text-left focus-visible:outline-none cursor-pointer"
+            className="group rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
           >
             <Card className="hover:border-border hover:bg-accent/40 border-border/70 bg-card/60 h-full rounded-xl transition-all">
               <CardContent className="flex flex-col gap-1 p-3">

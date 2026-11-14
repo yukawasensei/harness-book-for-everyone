@@ -8,7 +8,7 @@ import type { TimelineRow } from "../lib/append-event.js";
 import { renderLiveRows, renderRunTranscript } from "../lib/render-timeline.js";
 import { findReviewDecision, isFirstDirectionNote } from "../lib/direction-status.js";
 import { threadTimeline } from "@/lib/api";
-import { progressChip, ReworkDialog, type ArtifactViewMode } from "@/features/artifacts";
+import { progressChip, ReworkDialog, stageNames, type ArtifactViewMode } from "@/features/artifacts";
 import { useRevisionComposer, type DiagnosisContextRequest, type RevisionSend } from "../hooks/use-revision-composer";
 import { EmptyState } from "./EmptyState";
 import { UserMessage } from "./UserMessage";
@@ -30,10 +30,21 @@ function openChipArtifact(
   onViewArtifact?.(chip.stage, version);
 }
 
+function inferStoppedStage(items: TimelineItem[], index: number, text: string, project?: ProjectDetail | null): Stage {
+  for (let i = index - 1; i >= 0; i--) if (items[i]?.kind === "run") return (items[i] as Extract<TimelineItem, { kind: "run" }>).stage;
+  if (project?.last_run?.stage) return project.last_run.stage;
+  for (const [stage, label] of Object.entries(stageNames) as [Stage, string][]) if (text.includes(label)) return stage;
+  return "story";
+}
+function formatStoppedMessage(text: string, hasRunChecks: boolean): string {
+  const normalized = text.replace(/运行已中断，已停下。?/g, "运行已停止。").replace(/已中断/g, "已停止");
+  return hasRunChecks ? normalized : normalized.replace(/请检查运行记录后重试。?/g, "").trim() || "已停止。";
+}
+
 export function ChatPane({
   items: allItems, threadId, project, loading, sending, running, placeholder,
   diagnosisRequest, modelLabel, errorMessage, liveRows = [],
-  onSend, onAbort, onViewArtifact, onAdopt, onDiscard, onRequestChanges, onSelectDirection,
+  onSend, onAbort, onViewArtifact, onAdopt, onDiscard, onRequestChanges, onSelectDirection, onOpenRunChecks,
 }: {
   items: TimelineItem[]; threadId?: string; project?: ProjectDetail | null;
   loading?: boolean; sending?: boolean; running?: boolean; placeholder: string;
@@ -44,6 +55,7 @@ export function ChatPane({
   onDiscard?: (stage: Stage, version: number) => Promise<void> | void;
   onRequestChanges?: (stage: Stage, version: number, note: string) => Promise<void> | void;
   onSelectDirection?: (selection: DirectionSelection) => Promise<void> | void;
+  onOpenRunChecks?: (stage: Stage) => void;
 }) {
   const items = threadId ? threadTimeline(allItems, threadId) : allItems;
   const revision = useRevisionComposer(project ?? null, threadId ?? "main", diagnosisRequest, onSend);
@@ -111,23 +123,21 @@ export function ChatPane({
               const selection = curVer === dirVer ? project?.directions?.selection : null;
               return (
                 <motion.div key={item.id} {...motionProps}>
-                  <DirectionsCard
-                    version={dirVer}
-                    isReplaced={isReplaced}
-                    selection={selection}
-                    projectId={project?.id}
-                    threadId={threadId}
-                    disabled={running || sending || revision.submitting}
-                    onSelect={onSelectDirection}
-                  />
+                  <DirectionsCard version={dirVer} isReplaced={isReplaced} selection={selection}
+                    projectId={project?.id} threadId={threadId}
+                    disabled={running || sending || revision.submitting} onSelect={onSelectDirection} />
                 </motion.div>
               );
             }
             if (item.notice_kind && item.notice_kind !== "info") {
-              const noticeType = item.notice_kind === "interrupted" ? "error" : item.notice_kind;
+              const isInterrupted = item.notice_kind === "interrupted";
+              const targetStage = isInterrupted ? inferStoppedStage(items, index, item.text, project) : null;
               return (
                 <motion.div key={item.id} {...motionProps}>
-                  <SystemNotice type={noticeType} title="系统提示" message={item.text} />
+                  <SystemNotice type={item.notice_kind} title={isInterrupted ? "已停止" : "系统提示"}
+                    message={isInterrupted ? formatStoppedMessage(item.text, Boolean(onOpenRunChecks)) : item.text}
+                    action={isInterrupted && targetStage ? { label: "继续", disabled: Boolean(running || sending || revision.submitting), onClick: () => { void onSend(`继续写${stageNames[targetStage]}`, null); } } : undefined}
+                    secondaryAction={isInterrupted && onOpenRunChecks && targetStage ? { label: "检查运行记录", onClick: () => onOpenRunChecks(targetStage) } : undefined} />
                 </motion.div>
               );
             }
@@ -153,19 +163,11 @@ export function ChatPane({
             const decision = findReviewDecision(items, item.stage, item.version);
             return (
               <motion.div key={item.id} {...motionProps}>
-                <ReviewCard
-                  stage={item.stage}
-                  version={item.version}
-                  projectId={project?.id}
+                <ReviewCard stage={item.stage} version={item.version} projectId={project?.id}
                   isReplaced={(project?.stages[item.stage].versions.some(version => version > item.version) ?? false)
                     || items.some(row => row.kind === "review_request" && row.stage === item.stage && row.version > item.version)}
-                  decision={decision?.decision}
-                  note={decision?.note}
-                  onViewArtifact={onViewArtifact}
-                  onAdopt={onAdopt}
-                  onDiscard={onDiscard}
-                  onRequestChanges={onRequestChanges}
-                />
+                  decision={decision?.decision} note={decision?.note}
+                  onViewArtifact={onViewArtifact} onAdopt={onAdopt} onDiscard={onDiscard} onRequestChanges={onRequestChanges} />
               </motion.div>
             );
           }

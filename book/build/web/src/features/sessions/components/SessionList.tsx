@@ -46,6 +46,7 @@ export function SessionList({
   const searchOpen = searchOpenProp ?? uncontrolledOpen;
   const search = searchQueryProp ?? uncontrolledQuery;
   const inputRef = useRef<HTMLInputElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const searchOpenPropRef = useRef(searchOpenProp);
   const searchQueryPropRef = useRef(searchQueryProp);
   const onSearchOpenChangeRef = useRef(onSearchOpenChange);
@@ -71,6 +72,10 @@ export function SessionList({
 
   useEffect(() => {
     if (!searchOpen) return;
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== inputRef.current) {
+      returnFocusRef.current = active;
+    }
     inputRef.current?.focus();
   }, [searchOpen]);
 
@@ -79,7 +84,12 @@ export function SessionList({
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
+        const candidate = returnFocusRef.current;
+        const target = (candidate && candidate.isConnected ? candidate : null)
+          ?? document.querySelector<HTMLElement>('button[aria-label="搜索项目"]');
+        returnFocusRef.current = null;
         setSearchOpen(false);
+        target?.focus();
       }
     }
     window.addEventListener("keydown", onKeyDown);

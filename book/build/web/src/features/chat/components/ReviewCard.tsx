@@ -41,19 +41,12 @@ export function ReviewCard({
 
   if (isReplaced) {
     return (
-      <div
-        role="button"
-        tabIndex={0}
+      <button
+        type="button"
+        disabled={disabled}
         onClick={handleOpen}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            handleOpen();
-          }
-        }}
         className={cn(
-          "flex w-full max-w-2xl min-h-delivery-row items-center justify-between rounded-lg border border-border/40 bg-muted/20 px-3.5 py-2 text-ui text-muted-foreground/60 transition-colors select-none cursor-pointer hover:bg-muted/30 hover:text-muted-foreground",
-          disabled && "opacity-50 cursor-not-allowed",
+          "group flex w-full max-w-2xl min-h-delivery-row items-center justify-between rounded-lg border border-border/40 bg-muted/20 px-3.5 py-2 text-left text-ui text-muted-foreground/60 transition-colors select-none cursor-pointer hover:bg-muted/30 hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed",
           className,
         )}
       >
@@ -62,30 +55,24 @@ export function ReviewCard({
           <span className="truncate">{stageLabel} v{version}</span>
           <Badge variant="outline" className="text-xs text-muted-foreground/70 shrink-0">已被取代</Badge>
         </div>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={(e) => {
-            e.stopPropagation();
-            handleOpen();
-          }}
-          className="inline-flex items-center gap-1 text-ui text-muted-foreground/70 hover:text-foreground hover:underline shrink-0 ml-2 cursor-pointer disabled:opacity-50"
-        >
+        <span className="inline-flex items-center gap-1 text-ui text-muted-foreground/70 group-hover:text-foreground group-hover:underline shrink-0 ml-2">
           打开
           <ChevronRight className="size-3" />
-        </button>
-      </div>
+        </span>
+      </button>
     );
   }
 
   return (
-    <div
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={handleOpen}
       className={cn(
-        "flex w-full max-w-2xl min-h-delivery-row items-center justify-between rounded-lg border px-3.5 py-2 text-ui transition-colors",
+        "group flex w-full max-w-2xl min-h-delivery-row items-center justify-between rounded-lg border px-3.5 py-2 text-left text-ui transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed",
         isAdopted
-          ? "border-adopted-border/60 bg-paper text-foreground"
-          : "border-border bg-card text-card-foreground",
-        disabled && "opacity-50",
+          ? "border-adopted-border/60 bg-paper text-foreground hover:bg-accent/40"
+          : "border-border bg-card text-card-foreground hover:bg-accent/40",
         className,
       )}
     >
@@ -100,15 +87,10 @@ export function ReviewCard({
           {isAdopted ? "已采用" : "待你审阅"}
         </Badge>
       </div>
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={handleOpen}
-        className="inline-flex items-center gap-1 text-ui font-medium text-primary hover:underline shrink-0 ml-2 cursor-pointer disabled:opacity-50"
-      >
+      <span className="inline-flex items-center gap-1 text-ui font-medium text-primary group-hover:underline shrink-0 ml-2">
         {isAdopted ? "查看" : "打开"}
         <ChevronRight className="size-3" />
-      </button>
-    </div>
+      </span>
+    </button>
   );
 }
