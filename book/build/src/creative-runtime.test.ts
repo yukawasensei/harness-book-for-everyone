@@ -24,8 +24,8 @@ test('同一简报的两组经假模型产出，保存实际上下文与完整�
     assert.equal(single.stop_reason, 'completed');
     assert.equal(harness.selection.strategy, 'D1');
     assert.equal(harness.selection.option_id, 'D1');
-    assert.ok(harness.calls.some(c => c.stop_reason === 'directions_proposed'));
-    assert.ok(harness.calls.some(c => c.rejected_calls > 0));
+    assert.ok(harness.calls.some(c => c.stop_reason === 'waiting_for_user'));
+    assert.ok(harness.calls.some(c => c.tools.includes('deliver')));
   } finally { f.cleanup(); }
 });
 
@@ -40,7 +40,7 @@ test('非法直出保留原文、结构失败且不重试；模型未交稿也�
     assert.equal(invalid.stop_reason, 'structure_failure');
     const failed = await evaluateCreative(packageRoot, f.dir, spec, 'harness', { fake: true, turns: () => [{ text: '未交稿' }] });
     assert.equal(failed.structure_pass, false);
-    assert.equal(failed.stop_reason, 'no_draft');
+    assert.equal(failed.stop_reason, 'structure_failure');
     assert.equal(failed.model_calls, 1);
     assert.ok(failed.usage && failed.errors.length);
   } finally { f.cleanup(); }
@@ -53,12 +53,11 @@ test('两种消融走真实跳过/诊断返工路径，默认不诊断；第三�
     const noDirections = await evaluateCreative(packageRoot, f.dir, spec, 'harness-no-directions', { fake: true });
     assert.equal(noDirections.structure_pass, true, noDirections.errors.join('\n'));
     assert.equal(noDirections.selection.strategy, 'skip');
-    assert.ok(!noDirections.calls.some(c => c.purpose === 'directions' || c.purpose === 'diagnosis'));
+    assert.ok(!noDirections.calls.some(c => c.purpose === 'directions' || c.purpose === 'diagnosis-revision'));
     const diagnosis = await evaluateCreative(packageRoot, f.dir, spec, 'harness+diagnosis', { fake: true });
     assert.equal(diagnosis.structure_pass, true, diagnosis.errors.join('\n'));
-    assert.equal(diagnosis.calls.filter(c => c.purpose === 'diagnosis').length, 4);
-    assert.equal(diagnosis.calls.filter(c => c.purpose === 'revision').length, 4);
-    assert.ok(diagnosis.calls.filter(c => c.purpose === 'diagnosis').every(c => c.tools.length === 3));
+    assert.equal(diagnosis.calls.filter(c => c.purpose === 'diagnosis-revision').length, 1);
+    assert.ok(diagnosis.calls.some(c => c.purpose === 'diagnosis-revision' && c.tools.includes('check')));
     const chosen = await evaluateCreative(packageRoot, f.dir, spec, 'harness', { fake: true, strategy: 'third-party', selectorModel: { provider: 'deepseek', id: 'deepseek-flash' } });
     assert.equal(chosen.structure_pass, true, chosen.errors.join('\n'));
     assert.equal(chosen.selection.strategy, 'third-party');

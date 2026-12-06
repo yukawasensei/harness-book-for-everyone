@@ -5,9 +5,9 @@ export class HttpError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
 
-export function json(response: ServerResponse, status: number, data: unknown) {
+export function json(response: ServerResponse, status: number, data: unknown, clean = scrubSecrets) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-  response.end(scrubSecrets(JSON.stringify(data)));
+  response.end(JSON.stringify(data, (_key, value) => typeof value === "string" ? clean(value) : value));
 }
 
 export function localAllowedOrigins(host: string, webPort = process.env.WEB_PORT ?? "5173") {

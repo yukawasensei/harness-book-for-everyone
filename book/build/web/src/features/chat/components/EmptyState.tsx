@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Clapperboard } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import type { SendMessagePayload } from "../hooks/use-project-workspace";
+import type { SkillOption } from "../lib/composer-triggers";
 import { Composer } from "./Composer";
 
 const SAMPLE_PROMPTS = [
@@ -24,16 +26,17 @@ const SAMPLE_PROMPTS = [
 export function EmptyState({
   onSend,
   sending,
+  skills,
+  modelLabel,
   errorMessage,
   onSelectPrompt,
-  onOpenBrief,
 }: {
-  onSend?: (text: string) => Promise<void> | void;
+  onSend?: (payload: SendMessagePayload) => Promise<void> | void;
   sending?: boolean;
+  skills?: readonly SkillOption[];
+  modelLabel?: string;
   errorMessage?: string;
   onSelectPrompt?: (text: string) => void;
-  /** 次要入口：先创建空项目并打开工作台「项目简报」。 */
-  onOpenBrief?: () => Promise<void> | void;
 }) {
   const [text, setText] = useState("");
 
@@ -45,7 +48,7 @@ export function EmptyState({
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center justify-center gap-6 px-4 py-8 text-center">
       <div className="space-y-2">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted/40 text-foreground/80">
+        <div className="bg-surface-2 border-hairline mx-auto flex size-12 items-center justify-center rounded-xl border text-foreground/80">
           <Clapperboard className="size-4" />
         </div>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
@@ -53,34 +56,24 @@ export function EmptyState({
         </h1>
       </div>
 
-      {onSend && (
+      {onSend ? (
         <div className="w-full text-left">
           <Composer
             value={text}
             onChange={setText}
-            onSend={async (content) => {
-              await onSend(content);
+            onSend={async payload => {
+              await onSend(payload);
               setText("");
             }}
-            placeholder="描述你想拍的短片，例如题材、主角或一个画面…"
+            skills={skills}
+            modelLabel={modelLabel}
+            placeholder="描述你想拍的短片，输入 / 选择技能…"
             sending={sending}
             errorMessage={errorMessage}
-            className="border-0 bg-transparent p-0 sm:p-0 shadow-none backdrop-blur-none"
+            className="p-0 sm:p-0"
           />
-          {onOpenBrief && (
-            <p className="pt-2.5 text-center">
-              <button
-                type="button"
-                disabled={sending}
-                className="text-ui text-muted-foreground hover:text-foreground font-medium underline-offset-4 hover:underline disabled:opacity-50 transition-colors cursor-pointer"
-                onClick={() => { void onOpenBrief(); }}
-              >
-                补充项目简报（可选）
-              </button>
-            </p>
-          )}
         </div>
-      )}
+      ) : null}
 
       <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
         {SAMPLE_PROMPTS.map(sample => (
@@ -88,11 +81,11 @@ export function EmptyState({
             key={sample.title}
             type="button"
             onClick={() => handleSelectSample(sample.prompt)}
-            className="group rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            className="group cursor-pointer rounded-xl text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <Card className="hover:border-border hover:bg-accent/40 border-border/70 bg-card/60 h-full rounded-xl transition-all">
+            <Card className="border-hairline bg-surface-2/60 hover:border-border hover:bg-surface-2 h-full rounded-xl transition-colors duration-fast">
               <CardContent className="flex flex-col gap-1 p-3">
-                <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                <span className="text-sm font-semibold text-foreground transition-colors">
                   {sample.title}
                 </span>
                 <p className="text-muted-foreground line-clamp-3 text-xs leading-relaxed">

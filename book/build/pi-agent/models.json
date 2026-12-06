@@ -36,8 +36,8 @@
           "name": "DeepSeek Flash (thinking off)",
           "reasoning": true,
           "input": ["text"],
-          "contextWindow": 32768,
-          "maxTokens": 2048,
+          "contextWindow": 131072,
+          "maxTokens": 8192,
           "cost": { "input": 0.30, "output": 1.20, "cacheRead": 0.006, "cacheWrite": 0 }
         }
       ]

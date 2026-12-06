@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { ProjectDetail } from "../../../../../src/server/protocol.js";
+import type { WorkspaceProject } from "@server/protocol";
 import { useShellLayout } from "@/app/shell-layout";
 import { AgentOrb } from "@/components/common/AgentOrb";
 import { Input } from "@/components/ui/input";
@@ -7,19 +7,17 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { displayProjectTitle } from "../lib/display-project-title";
-import { collapsedRailProjects, filterProjects } from "../lib/thread-list";
+import { collapsedRailProjects, filterProjects, projectAttention } from "../lib/project-groups";
 import { ProjectList } from "./ProjectList";
 
-/**
- * 左栏项目列表。
- * 搜索/新建大按钮已移到栏头图标：由 app 把 AppShell 的 onSearchProjects
- * 接到本组件的 searchOpen / onSearchOpenChange（打开为 true）；新建接到 onCreate。
- */
+/** 左栏项目列表：按时间分组、运行/待处理标记、悬停菜单与收起态图标栏。 */
 export function SessionList({
   projects,
   selectedId,
   onSelect,
   onCreate: _onCreate,
+  onRename,
+  onDelete,
   creating: _creating,
   searchOpen: searchOpenProp,
   onSearchOpenChange,
@@ -27,18 +25,17 @@ export function SessionList({
   onSearchQueryChange,
   runningIndicator,
 }: {
-  projects: ProjectDetail[];
+  projects: readonly WorkspaceProject[];
   selectedId: string;
   onSelect: (id: string) => void;
   onCreate: () => void;
+  onRename?: (id: string, title: string) => Promise<void> | void;
+  onDelete?: (id: string) => Promise<void> | void;
   creating?: boolean;
-  /** 栏头搜索图标打开后为 true；不传则组件内自管。 */
   searchOpen?: boolean;
   onSearchOpenChange?: (open: boolean) => void;
-  /** 可选受控搜索词（测试/外层同步）。 */
   searchQuery?: string;
   onSearchQueryChange?: (query: string) => void;
-  /** Visual slot shared by running rows; the row retains its accessible label. */
   runningIndicator?: ReactNode;
 }) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -108,6 +105,7 @@ export function SessionList({
             const title = displayProjectTitle(project.title || "未命名项目");
             const selected = selectedId === project.id;
             const initial = Array.from(title)[0] ?? "项";
+            const attention = projectAttention(project);
             return (
               <li key={project.id} data-project-id={project.id}>
                 <Tooltip>
@@ -119,17 +117,23 @@ export function SessionList({
                       aria-current={selected ? "page" : undefined}
                       aria-label={title}
                       className={cn(
-                        "flex size-9 cursor-pointer items-center justify-center rounded-lg border text-ui transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                        "text-ui relative flex size-9 cursor-pointer items-center justify-center rounded-lg border transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring",
                         selected
-                          ? "border-primary/35 bg-primary/12 text-primary font-semibold"
-                          : "border-transparent text-sidebar-foreground/80 hover:bg-accent hover:text-foreground",
+                          ? "bg-surface-3 border-border text-foreground shadow-session-active font-semibold"
+                          : "text-sidebar-foreground/80 hover:bg-accent hover:text-foreground border-transparent",
                       )}
                     >
-                      {project.running ? (
+                      {attention === "running" ? (
                         <AgentOrb size={14} aria-label="运行中" />
                       ) : (
                         <span>{initial}</span>
                       )}
+                      {attention === "waiting" ? (
+                        <span
+                          aria-label="待处理"
+                          className="bg-warning absolute top-1 right-1 size-1.5 rounded-full"
+                        />
+                      ) : null}
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="right">{title}</TooltipContent>
@@ -145,20 +149,27 @@ export function SessionList({
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col">
       {searchOpen ? (
-        <div className="border-border/70 border-b px-panel py-2">
+        <div className="border-hairline border-b px-panel py-2">
           <Input
             ref={inputRef}
             aria-label="搜索项目"
             placeholder="搜索项目"
             value={search}
             onChange={event => setSearch(event.target.value)}
-            className="bg-muted/40 border-border/60 placeholder:text-muted-foreground/70 h-8 text-ui"
+            className="bg-surface-2 border-border placeholder:text-muted-foreground text-ui h-8"
           />
         </div>
       ) : null}
       <ScrollArea className="min-h-0 flex-1">
-        <ProjectList projects={filtered} selectedId={selectedId} onSelect={onSelect}
-          runningIndicator={runningIndicator} empty={search.trim() ? "没有匹配的项目" : "尚无项目"} />
+        <ProjectList
+          projects={filtered}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          onRename={onRename}
+          onDelete={onDelete}
+          runningIndicator={runningIndicator}
+          empty={search.trim() ? "没有匹配的项目" : "尚无项目"}
+        />
       </ScrollArea>
     </div>
   );

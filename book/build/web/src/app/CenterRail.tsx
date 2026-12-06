@@ -99,7 +99,7 @@ export function CenterRailColumn({
               onClick={onOpenArtifacts}
               className="h-8 gap-1.5 text-ui lg:hidden"
             >
-              <PanelRight className="size-4" /> 产物
+              <PanelRight className="size-4" /> 工作区
             </Button>
           ) : null
         }

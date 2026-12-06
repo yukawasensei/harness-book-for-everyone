@@ -1,25 +1,49 @@
+import { FileText, Sparkles } from "lucide-react";
 import { formatLocalDateTime } from "@/lib/format/date-time.js";
 import { cn } from "@/lib/utils";
 
 export function UserMessage({
   text,
   at,
+  skillId,
+  refs,
   className,
 }: {
   text: string;
   at?: string;
+  skillId?: string;
+  refs?: readonly string[];
   className?: string;
 }) {
   return (
     <div className={cn("flex flex-col items-end gap-1 pl-10 sm:pl-16", className)}>
-      <div className="bg-secondary/70 text-foreground border border-border/50 max-w-[85%] rounded-2xl rounded-tr-xs px-4 py-2.5 text-sm whitespace-pre-wrap break-words leading-relaxed">
+      {(skillId || (refs && refs.length > 0)) ? (
+        <div className="flex max-w-[85%] flex-wrap justify-end gap-1">
+          {skillId ? (
+            <span className="bg-surface-2 border-hairline text-muted-foreground inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-2xs">
+              <Sparkles className="size-3 shrink-0" aria-hidden />
+              <span>/{skillId}</span>
+            </span>
+          ) : null}
+          {refs?.map(ref => (
+            <span
+              key={ref}
+              className="bg-surface-2 border-hairline text-muted-foreground inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-2xs"
+            >
+              <FileText className="size-3 shrink-0" aria-hidden />
+              <span>{ref}</span>
+            </span>
+          ))}
+        </div>
+      ) : null}
+      <div className="bg-bubble-user border-hairline max-w-[85%] rounded-2xl rounded-tr-xs border px-4 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground">
         {text}
       </div>
-      {at && (
-        <time dateTime={at} className="text-muted-foreground/70 px-1 text-2xs tabular-nums">
+      {at ? (
+        <time dateTime={at} className="text-muted-foreground/80 px-1 text-2xs tabular-nums">
           {formatLocalDateTime(at)}
         </time>
-      )}
+      ) : null}
     </div>
   );
 }

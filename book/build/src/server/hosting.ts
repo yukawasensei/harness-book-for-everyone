@@ -3,8 +3,7 @@ import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } fr
 import type { IncomingMessage } from "node:http";
 import { resolve } from "node:path";
 import { assertId, containedPath, tenantRoot } from "../project/paths.js";
-import type { RunOutcome } from "./protocol.js";
-import type { Stage } from "../contracts/index.js";
+import type { Usage } from "@earendil-works/pi-ai";
 import { HttpError } from "./http.js";
 
 export interface HostingOptions {
@@ -72,7 +71,8 @@ export function publicData(data: unknown, root: string, tokens: string[] = []): 
 interface DayUsage {
   day: string;
   runs: number;
-  stages: Partial<Record<Stage, { runs: number; tokens: number; usage_unknown: number }>>;
+  tokens: number;
+  usage_unknown: number;
 }
 /** 单服务进程的同步预占；日计数落盘，启动失败和中断也占一次。日期按 UTC。 */
 export class TenantQuota {
@@ -84,39 +84,41 @@ export class TenantQuota {
   }
   private path(name: string) { tenantRoot(this.packageRoot, this.userId); return containedPath(this.root, name); }
   snapshot(): DayUsage & { active: number; max_concurrent: number; daily_limit: number } {
-    let saved: DayUsage | undefined;
+    let saved: (DayUsage & { stages?: Record<string, { tokens: number; usage_unknown: number }> }) | undefined;
     try { saved = JSON.parse(readFileSync(this.path("quota.json"), "utf8")); }
     catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
     const day = new Date().toISOString().slice(0, 10);
-    const value = saved?.day === day ? saved : { day, runs: 0, stages: {} };
+    const legacy = Object.values(saved?.stages ?? {});
+    const value = saved?.day === day ? { day, runs: saved.runs,
+      tokens: saved.tokens ?? legacy.reduce((sum, stage) => sum + stage.tokens, 0),
+      usage_unknown: saved.usage_unknown ?? legacy.reduce((sum, stage) => sum + stage.usage_unknown, 0) }
+      : { day, runs: 0, tokens: 0, usage_unknown: 0 };
     return { ...value, active: this.active, max_concurrent: this.limits.maxConcurrent ?? 1, daily_limit: this.limits.dailyRuns ?? 20 };
   }
   private save(value: DayUsage) {
-    writeFileSync(this.path("quota.json.tmp"), JSON.stringify({ day: value.day, runs: value.runs, stages: value.stages }) + "\n", { mode: 0o600 });
+    writeFileSync(this.path("quota.json.tmp"), JSON.stringify({ day: value.day, runs: value.runs, tokens: value.tokens, usage_unknown: value.usage_unknown }) + "\n", { mode: 0o600 });
     renameSync(this.path("quota.json.tmp"), this.path("quota.json"));
   }
-  reserve(projectId: string, stage: Stage) {
+  reserve(projectId: string) {
     const value = this.snapshot();
     const reason = value.active >= value.max_concurrent ? "已达到每用户并发运行上限，请等待运行结束" : value.runs >= value.daily_limit ? "已达到今日运行次数上限，请在 UTC 次日重试" : null;
     if (reason) {
-      appendFileSync(this.path("quota-audit.jsonl"), JSON.stringify({ actor: this.userId, action: "quota_denied", at: new Date().toISOString(), project_id: projectId, stage, reason }) + "\n", { mode: 0o600 });
+      appendFileSync(this.path("quota-audit.jsonl"), JSON.stringify({ actor: this.userId, action: "quota_denied", at: new Date().toISOString(), project_id: projectId, reason }) + "\n", { mode: 0o600 });
       throw new HttpError(429, reason);
     }
     value.runs++;
-    (value.stages[stage] ??= { runs: 0, tokens: 0, usage_unknown: 0 }).runs++;
     this.save(value);
     this.active++;
     const day = value.day;
     let released = false;
-    return (result?: RunOutcome) => {
+    return (result?: { usage?: Usage }) => {
       if (released) return;
       released = true; this.active--;
       const current = this.snapshot();
       // 跨日完成的运行仍归启动日；新一天只保留当日统计。
       if (current.day !== day) return;
-      const summary = current.stages[stage]!;
-      if (result?.usage) summary.tokens += result.usage.totalTokens;
-      else summary.usage_unknown++;
+      if (result?.usage) current.tokens += result.usage.totalTokens;
+      else current.usage_unknown++;
       this.save(current);
     };
   }

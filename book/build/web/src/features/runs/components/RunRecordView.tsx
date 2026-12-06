@@ -2,7 +2,6 @@ import type { RunRecordResponse, RunRecordSummary } from "@server/protocol";
 import { Alert } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { stageNames } from "@/features/artifacts";
 import { formatLocalDateTime } from "@/lib/format/date-time";
 import { eventModels } from "../lib/event-model";
 import { recordModel } from "../lib/record-model";
@@ -13,7 +12,7 @@ export function RunRecordView({ record, summary }: { record: RunRecordResponse; 
   const model = recordModel(record, summary);
   const events = eventModels(record.events);
   const fields = [
-    ["工序", model.stage ? stageNames[model.stage] : "工序未知"], ["模型", model.model ?? "暂无记录"],
+    ["模型", model.model ?? "暂无记录"],
     ["开始时间", formatLocalDateTime(model.startedAt)],
     ["耗时", model.durationMs === null ? "暂无记录" : `${(model.durationMs / 1000).toFixed(1)} 秒`],
     ["轮数", model.turns ?? "暂无记录"],
@@ -21,7 +20,7 @@ export function RunRecordView({ record, summary }: { record: RunRecordResponse; 
     ["输入 token", model.input ?? "暂无记录"], ["输出 token", model.output ?? "暂无记录"],
   ];
   return (
-    <ScrollArea className="h-full">
+    <ScrollArea className="h-[min(65dvh,38rem)]">
       <div className="space-y-3 p-3" aria-label="运行记录">
         <Card className="gap-2.5 py-3">
           <CardHeader className="px-3 py-0">

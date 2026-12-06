@@ -1,11 +1,15 @@
 import type { ReactNode } from "react";
+import { Download } from "lucide-react";
 import type { Board } from "../../../../../../src/contracts/index.js";
+import { Button } from "@/components/ui/button";
 
 export function BoardToolbar({
   board,
   revisionSummary,
   version,
   isRevised,
+  title,
+  onExport,
 }: {
   board: Board;
   revisionSummary?: ReactNode;
@@ -13,6 +17,7 @@ export function BoardToolbar({
   version?: number | null;
   onExport?: () => void;
   isRevised?: boolean;
+  title?: string;
 }) {
   const totalDuration = board.shots.reduce((sum, shot) => sum + shot.duration_s, 0);
 
@@ -23,11 +28,21 @@ export function BoardToolbar({
           <div className="mb-1.5 text-xs font-medium tracking-[0.04em] text-primary">
             {version != null ? `分镜板 · 第 ${version} 版` : "分镜板"}
           </div>
-          <h2 className="font-serif text-2xl font-bold leading-tight tracking-tight text-foreground">分镜板</h2>
+          <h2 className="font-serif text-2xl font-bold leading-tight tracking-tight text-foreground">
+            {title || "分镜板"}
+          </h2>
         </div>
-        <p className="text-xs font-medium text-muted-foreground">
-          共 {board.shots.length} 镜 · 合计 {totalDuration} 秒
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="text-xs font-medium text-muted-foreground">
+            共 {board.shots.length} 镜 · 合计 {totalDuration} 秒
+          </p>
+          {onExport && (
+            <Button type="button" variant="outline" size="sm" onClick={onExport} className="h-8 gap-1.5 px-2.5 text-xs">
+              <Download className="size-3.5" aria-hidden />
+              <span>导出分镜</span>
+            </Button>
+          )}
+        </div>
       </div>
 
       {revisionSummary}

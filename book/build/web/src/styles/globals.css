@@ -4,25 +4,30 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* 中性石墨灰，无彩色重点色，状态色低饱和。 */
-  --background: #ededed;
-  --foreground: #1a1a1a;
+  /* Hachi Bot 四级冷中性表面（H≈220°），发丝线分隔，克制阴影；状态色低饱和。 */
+  --surface-0: #f7f8fa;
+  --surface-1: #ffffff;
+  --surface-2: #f4f5f7;
+  --surface-3: #ffffff;
+  --background: #f7f8fa;
+  --foreground: #14171f;
   --card: #ffffff;
-  --card-foreground: #1a1a1a;
+  --card-foreground: #14171f;
   --popover: #ffffff;
-  --popover-foreground: #1a1a1a;
-  --primary: #2b2b2b;
-  --primary-hover: #1f1f1f;
+  --popover-foreground: #14171f;
+  --primary: #1c2028;
+  --primary-hover: #11141a;
   --primary-foreground: #fafafa;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #4a4a4a;
-  --muted: #f5f5f5;
-  /* 中性灰阶；最不利的工作台底色 #e4e4e4 上对比度为 4.7974:1。 */
-  --muted-foreground: #626262;
-  --accent: rgba(26, 26, 26, 0.045);
-  --accent-foreground: #1a1a1a;
-  --sidebar: #e8e8e8;
-  --sidebar-foreground: #1a1a1a;
+  --secondary: #f4f5f7;
+  --secondary-foreground: #454b57;
+  --muted: #f4f5f7;
+  --muted-foreground: #5c6370;
+  --accent: rgba(15, 23, 42, 0.045);
+  --accent-foreground: #14171f;
+  --sidebar: #f7f8fa;
+  --sidebar-foreground: #14171f;
+  --bubble-user: #f0f1f4;
+  --hairline: rgba(15, 23, 42, 0.07);
   --destructive: #8f4848;
   --destructive-foreground: #fafafa;
   --destructive-text: #6e3232;
@@ -36,17 +41,17 @@
   --info: #5a5a5a;
   --info-text: #3d3d3d;
   --info-subtle: #efefef;
-  --border: rgba(26, 26, 26, 0.13);
-  --input: rgba(26, 26, 26, 0.13);
-  --ring: #2b2b2b;
+  --border: rgba(15, 23, 42, 0.10);
+  --input: rgba(15, 23, 42, 0.12);
+  --ring: #1c2028;
   --model: #5a5a5a;
   --model-foreground: #fafafa;
   --injected: #4e6352;
   --injected-foreground: #fafafa;
   --paper: #fcfcfc;
-  --paper-card: #f6f6f6;
-  --desk: #e4e4e4;
-  --chat: #f5f5f5;
+  --paper-card: #f6f7f9;
+  --desk: #f3f5f8;
+  --chat: #ffffff;
   --adopted-text: #3f4f42;
   --adopted-subtle: #eef0ee;
   --adopted-border: #ced4cf;
@@ -59,15 +64,23 @@
   --error-text: #6e3232;
   --error-subtle: #f3eded;
   --error-border: #dccaca;
-  --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.05),
-        0 10px 28px rgba(0, 0, 0, 0.07),
-        0 0 0 1px rgba(0, 0, 0, 0.06);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-popover: 0 6px 18px rgba(0, 0, 0, 0.09), 0 1px 3px rgba(0, 0, 0, 0.05);
-  --overlay: rgba(0, 0, 0, 0.4);
+  --shadow-paper: 0 1px 2px rgba(15, 23, 42, 0.05),
+        0 10px 28px rgba(15, 23, 42, 0.07),
+        0 0 0 1px rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 2px 3px -1px rgba(15, 23, 42, 0.07),
+        0 1px 0 0 rgba(25, 28, 33, 0.02),
+        0 0 0 1px rgba(25, 28, 33, 0.07);
+  --shadow-popover: 0 0 0 1px rgba(15, 23, 42, 0.06),
+        0 1px 1px -0.5px rgba(15, 23, 42, 0.05),
+        0 3px 3px -1.5px rgba(15, 23, 42, 0.05),
+        0 6px 6px -3px rgba(15, 23, 42, 0.05),
+        0 12px 12px -6px rgba(15, 23, 42, 0.05);
+  --shadow-session-active: 0 1px 2px rgba(15, 23, 42, 0.05),
+        0 0 0 1px rgba(15, 23, 42, 0.075);
+  --overlay: rgba(15, 23, 42, 0.36);
   --shadow-modal: var(--shadow-paper);
-  --shadow-press: inset 0 1px 2px rgba(0, 0, 0, 0.08);
-  --shadow-press-strong: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+  --shadow-press: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+  --shadow-press-strong: inset 0 1px 2px rgba(15, 23, 42, 0.22);
 
   /* 4 / 6 / 8 / 12px 映射到原有 rounded-sm / md / lg / xl。 */
   --radius: 0.5rem;
@@ -96,25 +109,31 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #171717;
-    --foreground: #ededed;
-    --card: #232323;
-    --card-foreground: #ededed;
-    --popover: #262626;
-    --popover-foreground: #ededed;
-    --primary: #e5e5e5;
-    --primary-hover: #f2f2f2;
-    --primary-foreground: #141414;
-    --secondary: #262626;
-    --secondary-foreground: #b3b3b3;
-    --muted: #262626;
-    --muted-foreground: #8f8f8f;
-    --accent: rgba(237, 237, 237, 0.055);
-    --accent-foreground: #ededed;
-    --sidebar: #141414;
-    --sidebar-foreground: #ededed;
+    --surface-0: #16181c;
+    --surface-1: #131518;
+    --surface-2: #1a1c20;
+    --surface-3: #202227;
+    --background: #131518;
+    --foreground: #eceef2;
+    --card: #202227;
+    --card-foreground: #eceef2;
+    --popover: #262930;
+    --popover-foreground: #eceef2;
+    --primary: #e6e8ec;
+    --primary-hover: #f3f4f6;
+    --primary-foreground: #131518;
+    --secondary: #1a1c20;
+    --secondary-foreground: #b4b9c3;
+    --muted: #1a1c20;
+    --muted-foreground: #9298a4;
+    --accent: rgba(236, 238, 242, 0.06);
+    --accent-foreground: #eceef2;
+    --sidebar: #16181c;
+    --sidebar-foreground: #eceef2;
+    --bubble-user: #23252a;
+    --hairline: rgba(255, 255, 255, 0.08);
     --destructive: #a86868;
-    --destructive-foreground: #141414;
+    --destructive-foreground: #131518;
     --destructive-text: #c78b8b;
     --destructive-subtle: rgba(168, 104, 104, 0.14);
     --success: #6b7d6d;
@@ -126,17 +145,17 @@
     --info: #a3a3a3;
     --info-text: #c4c4c4;
     --info-subtle: rgba(163, 163, 163, 0.12);
-    --border: rgba(237, 237, 237, 0.12);
-    --input: rgba(237, 237, 237, 0.12);
-    --ring: #e5e5e5;
+    --border: rgba(255, 255, 255, 0.10);
+    --input: rgba(255, 255, 255, 0.12);
+    --ring: #e6e8ec;
     --model: #a3a3a3;
-    --model-foreground: #171717;
+    --model-foreground: #131518;
     --injected: #6b7d6d;
-    --injected-foreground: #171717;
-    --paper: #202020;
-    --paper-card: #262626;
-    --desk: #121212;
-    --chat: #1b1b1b;
+    --injected-foreground: #131518;
+    --paper: #1c1e23;
+    --paper-card: #23262c;
+    --desk: #131518;
+    --chat: #131518;
     --adopted-text: #8fa392;
     --adopted-subtle: rgba(107, 125, 109, 0.12);
     --adopted-border: rgba(143, 163, 146, 0.25);
@@ -151,10 +170,16 @@
     --error-border: rgba(199, 139, 139, 0.26);
     --shadow-paper: 0 2px 6px rgba(0, 0, 0, 0.28),
           0 14px 36px rgba(0, 0, 0, 0.38),
-          0 0 0 1px rgba(237, 237, 237, 0.065);
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22);
-    --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(237, 237, 237, 0.08);
-    --overlay: rgba(0, 0, 0, 0.8);
+          0 0 0 1px rgba(236, 238, 242, 0.065);
+    --shadow-card: 0 2px 6px -1px rgba(0, 0, 0, 0.45),
+          0 0 0 1px rgba(255, 255, 255, 0.09),
+          inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    --shadow-popover: 0 12px 32px -8px rgba(0, 0, 0, 0.72),
+          0 0 0 1px rgba(255, 255, 255, 0.11),
+          inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    --shadow-session-active: inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+          0 0 0 1px rgba(255, 255, 255, 0.085);
+    --overlay: rgba(0, 0, 0, 0.78);
     --shadow-modal: var(--shadow-paper);
     --shadow-press: inset 0 1px 2px rgba(0, 0, 0, 0.12);
     --shadow-press-strong: inset 0 1px 2px rgba(0, 0, 0, 0.28);
@@ -162,26 +187,31 @@
 }
 
 :root.dark, html.dark, .dark {
-  /* 中性深石墨纸面 #202020；辅助文字 #8f8f8f，纸面与纸面卡片均满足 AA。 */
-  --background: #171717;
-  --foreground: #ededed;
-  --card: #232323;
-  --card-foreground: #ededed;
-  --popover: #262626;
-  --popover-foreground: #ededed;
-  --primary: #e5e5e5;
-  --primary-hover: #f2f2f2;
-  --primary-foreground: #141414;
-  --secondary: #262626;
-  --secondary-foreground: #b3b3b3;
-  --muted: #262626;
-  --muted-foreground: #8f8f8f;
-  --accent: rgba(237, 237, 237, 0.055);
-  --accent-foreground: #ededed;
-  --sidebar: #141414;
-  --sidebar-foreground: #ededed;
+  --surface-0: #16181c;
+  --surface-1: #131518;
+  --surface-2: #1a1c20;
+  --surface-3: #202227;
+  --background: #131518;
+  --foreground: #eceef2;
+  --card: #202227;
+  --card-foreground: #eceef2;
+  --popover: #262930;
+  --popover-foreground: #eceef2;
+  --primary: #e6e8ec;
+  --primary-hover: #f3f4f6;
+  --primary-foreground: #131518;
+  --secondary: #1a1c20;
+  --secondary-foreground: #b4b9c3;
+  --muted: #1a1c20;
+  --muted-foreground: #9298a4;
+  --accent: rgba(236, 238, 242, 0.06);
+  --accent-foreground: #eceef2;
+  --sidebar: #16181c;
+  --sidebar-foreground: #eceef2;
+  --bubble-user: #23252a;
+  --hairline: rgba(255, 255, 255, 0.08);
   --destructive: #a86868;
-  --destructive-foreground: #141414;
+  --destructive-foreground: #131518;
   --destructive-text: #c78b8b;
   --destructive-subtle: rgba(168, 104, 104, 0.14);
   --success: #6b7d6d;
@@ -193,17 +223,17 @@
   --info: #a3a3a3;
   --info-text: #c4c4c4;
   --info-subtle: rgba(163, 163, 163, 0.12);
-  --border: rgba(237, 237, 237, 0.12);
-  --input: rgba(237, 237, 237, 0.12);
-  --ring: #e5e5e5;
+  --border: rgba(255, 255, 255, 0.10);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #e6e8ec;
   --model: #a3a3a3;
-  --model-foreground: #171717;
+  --model-foreground: #131518;
   --injected: #6b7d6d;
-  --injected-foreground: #171717;
-  --paper: #202020;
-  --paper-card: #262626;
-  --desk: #121212;
-  --chat: #1b1b1b;
+  --injected-foreground: #131518;
+  --paper: #1c1e23;
+  --paper-card: #23262c;
+  --desk: #131518;
+  --chat: #131518;
   --adopted-text: #8fa392;
   --adopted-subtle: rgba(107, 125, 109, 0.12);
   --adopted-border: rgba(143, 163, 146, 0.25);
@@ -218,16 +248,28 @@
   --error-border: rgba(199, 139, 139, 0.26);
   --shadow-paper: 0 2px 6px rgba(0, 0, 0, 0.28),
         0 14px 36px rgba(0, 0, 0, 0.38),
-        0 0 0 1px rgba(237, 237, 237, 0.065);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22);
-  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(237, 237, 237, 0.08);
-  --overlay: rgba(0, 0, 0, 0.8);
+        0 0 0 1px rgba(236, 238, 242, 0.065);
+  --shadow-card: 0 2px 6px -1px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.09),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  --shadow-popover: 0 12px 32px -8px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.11),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  --shadow-session-active: inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+        0 0 0 1px rgba(255, 255, 255, 0.085);
+  --overlay: rgba(0, 0, 0, 0.78);
   --shadow-modal: var(--shadow-paper);
   --shadow-press: inset 0 1px 2px rgba(0, 0, 0, 0.12);
   --shadow-press-strong: inset 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 
 @theme inline {
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-bubble-user: var(--bubble-user);
+  --color-hairline: var(--hairline);
   --color-primary-hover: var(--primary-hover);
   --color-paper: var(--paper);
   --color-paper-card: var(--paper-card);
@@ -309,7 +351,7 @@
   --text-2xl: 1.625rem;
   --text-2xl--line-height: 2rem;
 
-  /* P1 密度：列表 32px、交稿条目 40px、栏内边距 16px、中栏条目间距 20px */
+  /* 密度 token：列表 32px、交稿条目 40px、栏内边距 16px、中栏条目间距 20px */
   --spacing-list-row: 2rem;
   --spacing-delivery-row: 2.5rem;
   --spacing-panel: 1rem;
@@ -338,11 +380,11 @@
   --z-index-popover: var(--z-popover);
   --z-index-tooltip: var(--z-tooltip);
 
-  /* 现有浮层阴影和 D 版纸面、卡片阴影共用主题刻度。 */
   --shadow-xs: var(--shadow-card);
   --shadow-card: var(--shadow-card);
   --shadow-paper: var(--shadow-paper);
   --shadow-popover: var(--shadow-popover);
+  --shadow-session-active: var(--shadow-session-active);
   --shadow-modal: var(--shadow-modal);
   --shadow-press: var(--shadow-press);
   --shadow-press-strong: var(--shadow-press-strong);
@@ -353,7 +395,7 @@
     @apply border-border outline-ring/50;
   }
   .lucide {
-    stroke-width: 1.75;
+    stroke-width: 1.5;
   }
   html {
     color-scheme: light;

@@ -250,13 +250,10 @@ test("TabsList 与 ClosableTabsTrigger 提供滑块、hover 轻扫与稳定关�
   assert.ok(html.includes("hover:opacity-100"));
 });
 
-test("WorkbenchTabBar 五阶段固定导航可横向滚动并自动滚入可见区", () => {
-  const barCode = readFileSync(
-    join(here, "../src/features/workbench/components/WorkbenchTabBar.tsx"),
-    "utf8",
-  );
-  assert.ok(barCode.includes("scrollIntoView({ block: \"nearest\", inline: \"nearest\" })"));
+test("当前文件标签可横向滚入可见区，并能关闭", () => {
+  const barCode = readFileSync(join(here, "../src/features/workbench/components/FileTabBar.tsx"), "utf8");
+  assert.ok(barCode.includes('activeTab.current?.scrollIntoView({ block: "nearest", inline: "nearest" })'));
   assert.ok(barCode.includes("overflow-x-auto"));
-  assert.ok(barCode.includes("defaultTabsState().tabs.map"));
-  assert.ok(!barCode.includes("ClosableTabsTrigger"));
+  assert.ok(barCode.includes("ref={active ? activeTab : undefined}"));
+  assert.ok(barCode.includes("onCloseTab(tab.path)"));
 });

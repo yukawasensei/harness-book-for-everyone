@@ -39,7 +39,7 @@ export function BoardSceneSection({
       <header className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="flex items-center gap-2 min-w-0">
           <h3 className="font-semibold text-base text-foreground break-words">
-            {formatSceneNumber(sceneId)} · {headingText}
+            {headingText ? `${formatSceneNumber(sceneId)} · ${headingText}` : formatSceneNumber(sceneId)}
           </h3>
           <span className="font-mono text-xs text-muted-foreground shrink-0">{sceneId}</span>
           {isRevised && (

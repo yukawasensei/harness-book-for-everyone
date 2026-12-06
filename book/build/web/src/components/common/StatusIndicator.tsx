@@ -1,8 +1,20 @@
-import type { ReviewStatus, StageStatus } from "../../../../src/workflow/index.js";
 import { cn } from "@/lib/utils";
 
-/** 工序展示态：workflow StageStatus + 运行中。 */
-export type ProcessStatus = StageStatus | "running";
+/** 运行与状态指示：涵盖工作区待处理态及现有审阅/工序展示态。 */
+export type ProcessStatus =
+  | "locked"
+  | "ready"
+  | "running"
+  | "pending_review"
+  | "adopted"
+  | "stale"
+  | "waiting";
+
+export type ReviewStatus =
+  | "pending"
+  | "adopted"
+  | "discarded"
+  | "changes_requested";
 
 export type StatusIndicatorValue =
   | { kind: "process"; status: ProcessStatus }
@@ -17,6 +29,7 @@ const PROCESS_LABELS: Record<ProcessStatus, string> = {
   pending_review: "待审阅",
   adopted: "已采用",
   stale: "待更新",
+  waiting: "待处理",
 };
 
 const REVIEW_LABELS: Record<ReviewStatus, string> = {
@@ -33,6 +46,7 @@ const PROCESS_TONE: Record<ProcessStatus, Tone> = {
   pending_review: "primary",
   adopted: "success",
   stale: "warning",
+  waiting: "warning",
 };
 
 const REVIEW_TONE: Record<ReviewStatus, Tone> = {

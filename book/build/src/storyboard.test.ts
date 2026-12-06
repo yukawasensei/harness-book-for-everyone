@@ -1,18 +1,9 @@
 import { boardInput } from "./contracts/board.js";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 import { validateArtifact, validateBoardSceneInput, validateStoryboardReferences, storyboardWarnings } from "./contracts/index.js";
-import { BoardDraft } from "./agent/board-draft.js";
-import { fixture, sample } from "./testing/fixtures.js";
+import { sample } from "./testing/fixtures.js";
 
-function ready() {
-  const f = fixture();
-  for (const stage of ["story", "script", "bible"] as const) {
-    f.store.writeDraft(f.project.id, stage, sample(stage)); f.store.adopt(f.project.id, stage, 1);
-  }
-  return f;
-}
 const group = (id = "S01", board = sample("board")) => ({ scene_id: id, shots: boardInput(board).shots.filter(shot => shot.scene_id === id) });
 const check = (board: unknown) => { validateArtifact("board", board); validateStoryboardReferences(board, sample("script"), sample("bible")); };
 
@@ -95,55 +86,12 @@ test("说话人支持采用设定的名称、别名与 ID；每行分别核对",
     validateBoardSceneInput({ scene_id: "S01", shots: [{ ...group().shots[0], dialogue }] }, sample("script"), bible);
 });
 
-test("时长偏差超过 20% 只警告；边界不警告，写入与采用仍成功", () => {
-  const f = ready();
-  try {
-    for (const ratio of [0.8, 1.2]) {
-      const board = sample("board"); board.shots.forEach(s => s.duration_s *= ratio);
-      assert.deepEqual(storyboardWarnings(board, sample("story")), []);
-    }
-    const draft = new BoardDraft(f.store, f.project.id);
-    const board = sample("board"); board.shots.forEach(s => s.duration_s = 1);
-    for (const id of ["S03", "S01", "S02"]) draft.write(group(id, board));
-    const result = draft.finalize();
-    assert.match(result.warnings[0], /6 秒.*180 秒.*20%/);
-    assert.equal(f.store.adopt(f.project.id, "board", 1).stages.board.status, "adopted");
-  } finally { f.cleanup(); }
-});
 
-test("存储层按采用上游复核；坏稿、损坏版本读取/采用/修改不落盘不解锁", () => {
-  const f = ready();
-  try {
-    const board = sample("board"); board.shots[0].prop_ids = ["P99"];
-    const before = readFileSync(f.store.projectDir(f.project.id) + "/project.json", "utf8");
-    assert.throws(() => f.store.writeDraft(f.project.id, "board", board), /P99/);
-    assert.equal(existsSync(f.store.artifactPath(f.project.id, "board", 1)), false);
-    assert.equal(readFileSync(f.store.projectDir(f.project.id) + "/project.json", "utf8"), before);
-    f.store.writeDraft(f.project.id, "board", sample("board"));
-    writeFileSync(f.store.artifactPath(f.project.id, "board", 1), JSON.stringify(board));
-    assert.throws(() => f.store.readVersion(f.project.id, "board", 1), /P99/);
-    assert.throws(() => f.store.adopt(f.project.id, "board", 1), /P99/);
-    assert.equal(f.store.load(f.project.id).stages.board.status, "pending_review");
-    f.store.requestChanges(f.project.id, "board", 1, "修正");
-    assert.throws(() => f.store.revisionContext(f.project.id, "board", 1), /P99/);
-  } finally { f.cleanup(); }
-});
-
-test("按场暂存乱序拼装、坏重交不覆盖、删除可补齐，未汇总无版本、成功封口", () => {
-  const f = ready();
-  try {
-    const d = new BoardDraft(f.store, f.project.id);
-    d.write(group("S03")); d.write(group());
-    assert.throws(() => d.write({ ...group(), shots: [{ ...group().shots[0], prop_ids: ["P99"] }] }), /P99/);
-    assert.deepEqual(f.store.load(f.project.id).stages.board.versions, []);
-    assert.throws(() => d.finalize(), /S02 没有镜头/);
-    d.write(group("S02")); d.remove("S01");
-    assert.throws(() => d.remove("S01"), /不存在/);
-    assert.throws(() => d.finalize(), /S01 没有镜头/);
-    d.write(group()); d.finalize();
-    assert.deepEqual(f.store.readVersion(f.project.id, "board", 1), sample("board"));
-    assert.throws(() => d.write(group()), /已生成/);
-    assert.throws(() => d.finalize(), /已生成/);
-    d.reset(); assert.deepEqual(d.snapshot().scenes, []);
-  } finally { f.cleanup(); }
+test("时长偏差超过 20% 只警告，边界不警告", () => {
+  for (const ratio of [0.8, 1.2]) {
+    const board = sample("board"); board.shots.forEach(shot => shot.duration_s *= ratio);
+    assert.deepEqual(storyboardWarnings(board, sample("story")), []);
+  }
+  const board = sample("board"); board.shots.forEach(shot => { shot.duration_s = 1; });
+  assert.match(storyboardWarnings(board, sample("story"))[0], /6 秒.*180 秒.*20%/);
 });

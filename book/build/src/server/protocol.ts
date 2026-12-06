@@ -57,9 +57,16 @@ export interface RunRecordEvent {
   /** JSON Pointer；字符串长度以 UTF-16 code units 计，容器以元素/属性数计。 */
   truncations?: { path: string; original_length: number; unit: "utf16" | "items" | "properties" | "depth" }[];
 }
+export interface RunRecordCompaction {
+  turn: number;
+  tokens_before: number;
+  tokens_after: number;
+}
+
 export interface RunRecordResponse {
   id: string;
   events: RunRecordEvent[];
+  compactions?: RunRecordCompaction[];
   truncated: boolean;
   limits: { field_chars: number; line_bytes: number; scan_bytes: number; response_bytes: number; events: number; depth: number; container_items: number };
 }
@@ -108,3 +115,289 @@ export type ProjectEvent = (SessionEvent
   | { type: "project_state"; project: ProjectDetail }
   | { type: "run_started"; run: RunInfo }
   | { type: "run_ended"; run: RunResult }) & { thread_id?: string };
+
+// B2 工作区 HTTP 与 SSE 协议。现行工序路由仍使用上方的类型。
+export interface WorkspaceProjectParams {
+  id: string;
+}
+
+export interface WorkspaceQuestionParams extends WorkspaceProjectParams {
+  question_id: string;
+}
+
+export interface WorkspaceDeliveryParams extends WorkspaceProjectParams {
+  delivery_id: string;
+}
+
+export interface WorkspaceSnapshotParams extends WorkspaceProjectParams {
+  snapshot_id: string;
+}
+
+export interface WorkspaceProject {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  active_run: { id: string; started_at: string; status: "running" | "stopping" } | null;
+  attention: "question" | "delivery" | null;
+}
+
+export interface WorkspaceCreateProjectRequest {
+  title?: string;
+}
+
+export interface WorkspaceRenameProjectRequest {
+  title: string;
+}
+
+export type WorkspaceDeleteProjectResponse = void;
+
+export interface WorkspaceIssue {
+  severity: "warning" | "error";
+  path: string;
+  line?: number;
+  field?: string;
+  message: string;
+  hint: string;
+}
+
+export interface WorkspaceCheck {
+  status: "unchecked" | "ok" | "warning" | "error";
+  issues: WorkspaceIssue[];
+}
+
+export interface WorkspaceFileVersion {
+  path: string;
+  hash: string;
+}
+
+export interface WorkspaceFileEntry extends WorkspaceFileVersion {
+  kind: "file";
+  read_only: boolean;
+  check: WorkspaceCheck;
+  stale: boolean;
+}
+
+export type WorkspaceEntry = { path: string; kind: "directory" } | WorkspaceFileEntry;
+
+export interface WorkspaceFilesResponse {
+  entries: WorkspaceEntry[];
+}
+
+export interface WorkspaceFile extends WorkspaceFileEntry {
+  content: string;
+}
+
+export interface WorkspaceFileQuery {
+  path: string;
+}
+
+export interface WorkspaceSaveFileRequest {
+  path: string;
+  content: string;
+  base_hash: string | null;
+}
+
+export interface WorkspaceDeleteFileRequest {
+  path: string;
+  base_hash: string;
+}
+
+export interface WorkspaceDeleteFileResponse {
+  path: string;
+  check: WorkspaceCheck;
+}
+
+export interface WorkspaceMoveFileRequest {
+  from: string;
+  to: string;
+  base_hash: string;
+}
+
+export interface WorkspaceMoveFileResponse {
+  from: string;
+  file: WorkspaceFile;
+}
+
+export interface WorkspaceSendMessageRequest {
+  text: string;
+  request_id: string;
+  skill_id?: string;
+  refs?: string[];
+}
+
+export interface WorkspaceAccepted {
+  run_id: string;
+  message_id: string;
+}
+
+export interface WorkspaceAbortRequest {
+  run_id: string;
+}
+
+export interface WorkspaceAbortResponse {
+  run_id: string;
+  status: "stopping";
+}
+
+export interface WorkspaceAnswerQuestionRequest {
+  option_id: string;
+  request_id: string;
+}
+
+export interface WorkspaceAdoptDeliveryRequest {
+  force?: true;
+}
+
+export interface WorkspaceRequestChangesRequest {
+  text: string;
+  request_id: string;
+}
+
+export interface WorkspaceChangedFile {
+  path: string;
+  current_hash: string | null;
+}
+
+export interface WorkspaceSnapshot {
+  id: string;
+  delivery_id: string;
+  created_at: string;
+  files: WorkspaceFileVersion[];
+  changed_since_delivery: WorkspaceChangedFile[];
+}
+
+export interface WorkspaceSnapshotsResponse {
+  snapshots: WorkspaceSnapshot[];
+}
+
+export type WorkspaceDiffVersion =
+  | "workspace"
+  | `snapshot:${string}`
+  | `run:${string}:before`
+  | `run:${string}:after`
+  | `change:${string}:before`
+  | `change:${string}:after`;
+
+export interface WorkspaceDiffQuery {
+  path: string;
+  base: WorkspaceDiffVersion;
+  target: WorkspaceDiffVersion;
+}
+
+export interface WorkspaceDiffResponse {
+  path: string;
+  before_hash: string | null;
+  after_hash: string | null;
+  patch: string;
+}
+
+export interface WorkspaceRestoreFileRequest {
+  path: string;
+  base_hash: string | null;
+}
+
+export type WorkspaceAssembleBoardRequest = Record<string, never>;
+
+export interface WorkspaceAssembleBoardResponse {
+  file: WorkspaceFile | null;
+  check: WorkspaceCheck;
+}
+
+export interface WorkspaceExportBoardQuery {
+  snapshot_id?: string;
+}
+
+export interface WorkspaceExportBoardResponse {
+  body: string;
+  headers: {
+    "Content-Type": "text/markdown; charset=utf-8";
+    "Content-Disposition": string;
+    "X-Reelloom-Stale": "true" | "false";
+  };
+}
+
+export interface WorkspaceSkillsResponse {
+  skills: { id: string; title: string; summary: string }[];
+}
+
+export type WorkspaceErrorResponse = { error: string } & (
+  | { code: "version_conflict"; details: WorkspaceChangedFile | { changed: WorkspaceChangedFile[] } }
+  | { code: "destination_exists"; details: WorkspaceChangedFile }
+  | {
+      code: "invalid_request" | "unauthorized" | "forbidden" | "path_denied" |
+        "not_found" | "quota_exceeded" | "run_busy" | "run_not_active" |
+        "card_closed" | "request_id_conflict" | "internal_error";
+      details?: unknown;
+    }
+);
+
+export type WorkspaceStopReason =
+  | "stop" | "waiting_for_user" | "awaiting_review" | "aborted"
+  | "max_turns" | "length" | "error" | "interrupted";
+
+export interface WorkspaceEventData {
+  run_started: { message_id: string; model: string };
+  run_stopping: Record<string, never>;
+  message: {
+    id: string;
+    role: "user" | "assistant";
+    text: string;
+    skill_id?: string;
+    refs?: string[];
+    question_id?: string;
+    delivery_id?: string;
+  };
+  assistant_delta: { message_id: string; delta: string };
+  tool: {
+    step_id: string;
+    tool: string;
+    title: string;
+    status: "running" | "succeeded" | "failed" | "cancelled";
+    detail?: string;
+    duration_ms?: number;
+  };
+  file_changed: {
+    path: string;
+    before_hash: string | null;
+    after_hash: string | null;
+    actor: "agent" | "user" | "system";
+    change_id: string;
+    step_id?: string;
+  };
+  validation: {
+    scope: Stage | "brief" | "all";
+    check: WorkspaceCheck;
+    step_id?: string;
+    change_id?: string;
+  };
+  question: { id: string; prompt: string; options: { id: string; label: string; description?: string }[] };
+  question_answered: { id: string; option_id: string; message_id: string; next_run_id: string };
+  delivery: { id: string; summary: string; files: WorkspaceFileVersion[] };
+  delivery_decided:
+    | { id: string; decision: "adopted"; snapshot_id: string }
+    | { id: string; decision: "changes_requested"; note: string; next_run_id: string };
+  card_superseded: { kind: "question" | "delivery"; id: string };
+  error: { code: string; message: string; step_id?: string };
+  run_finished: { stop_reason: WorkspaceStopReason; duration_ms: number; turns: number };
+}
+
+export type WorkspaceEvent = {
+  [Type in keyof WorkspaceEventData]: {
+    seq: number;
+    at: string;
+    type: Type;
+    run_id: string | null;
+    data: WorkspaceEventData[Type];
+  };
+}[keyof WorkspaceEventData];
+
+export interface WorkspaceTimelineResponse {
+  events: WorkspaceEvent[];
+  cursor: number;
+}
+
+export interface WorkspaceEventsRequest {
+  query?: { after?: number };
+  headers?: { "Last-Event-ID"?: string };
+}

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "tsx src/cli.ts",
-    "test": "tsx --tsconfig ./web/tsconfig.json --import ./scripts/register-web-aliases.mjs --test src/*.test.ts web/tests/*.test.ts web/tests/*.test.tsx",
+    "test": "tsx --tsconfig ./web/tsconfig.json --import ./scripts/register-web-aliases.mjs --test src/*.test.ts src/agent-v2/*.test.ts web/tests/*.test.ts web/tests/*.test.tsx",
     "test:one": "node scripts/test-one.mjs",
     "lint": "eslint web/src",
     "typecheck": "tsc --noEmit && tsc -p web/tsconfig.json --noEmit",
@@ -16,14 +16,22 @@
     "dev:web": "vite --config web/vite.config.ts",
     "build": "vite build --config web/vite.config.ts",
     "context:compare": "tsx scripts/context-budget.ts",
-    "eval": "tsx src/eval/run-evals.ts",
+    "eval": "tsx scripts/b2-acceptance.ts",
     "eval:creative": "tsx src/creative/run.ts",
     "eval:creative:score": "tsx src/creative/score-cli.ts",
-    "eval:creative:render": "tsx src/creative/render-cli.ts"
+    "eval:creative:render": "tsx src/creative/render-cli.ts",
+    "test:server": "tsx --test src/*.test.ts src/agent-v2/*.test.ts",
+    "migrate:legacy": "tsx scripts/migrate-legacy.ts"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
     "@earendil-works/pi-ai": "1.4.0",
     "@earendil-works/pi-coding-agent": "1.4.0",
+    "@lezer/highlight": "^1.2.5",
     "@radix-ui/react-alert-dialog": "1.2.1",
     "@radix-ui/react-collapsible": "1.2.1",
     "@radix-ui/react-dialog": "1.3.1",

@@ -1,38 +1,57 @@
-export { useTimeline } from "./hooks/use-timeline";
-export { useSendMessage } from "./hooks/use-messages";
-export { useProjectWorkspace } from "./hooks/use-project-workspace";
-export { appendEvent, type TimelineRow } from "./lib/append-event.js";
-export { formatToolArgs, TOOL_ARG_LABELS, type FormattedToolArgs } from "./lib/format-tool-args.js";
+export { useProjectWorkspace, type DeliveryConflictState, type SendMessagePayload } from "./hooks/use-project-workspace";
+export { useSkills } from "./hooks/use-skills";
+export { useProjectFileList } from "./hooks/use-project-files";
 export { ChatPane } from "./components/ChatPane";
 export { EmptyState } from "./components/EmptyState";
 export { UserMessage } from "./components/UserMessage";
 export { AssistantText } from "./components/AssistantText";
-export { ToolCallCard } from "./components/ToolCallCard";
-export { ToolStepGroup } from "./components/ToolStepGroup";
-export { ToolStepRow } from "./components/ToolStepRow";
-export { ReviewCard } from "./components/ReviewCard";
-export { DirectionsCard } from "./components/DirectionsCard";
-export { DirectionOptionItem, type DirectionOption } from "./components/DirectionOptionItem";
-export { buildDirectionSelection, getDirectionStatus, type DirectionStatusInfo } from "./lib/direction-status.js";
+export { ProcessLine } from "./components/ProcessLine";
+export { ProcessStepList } from "./components/ProcessStepList";
+export { ComposerDock } from "./components/ComposerDock";
+export { QuestionCard, QuestionAnsweredLine } from "./components/QuestionCard";
+export { DeliveryCard, DeliveryResolvedLine } from "./components/DeliveryCard";
 export { SystemNotice, type SystemNoticeType } from "./components/SystemNotice";
-export { RunStatusBar } from "./components/RunStatusBar";
-export { SelfCorrectionCard } from "./components/SelfCorrectionCard";
 export { Composer } from "./components/Composer";
-export { foldSelfCorrectionTranscript, foldSelfCorrectionLiveRows } from "./lib/self-correction.js";
-export { groupTranscriptItems, groupLiveRows } from "./lib/group-tool-steps.js";
 export {
-  TOOL_NAMES,
-  getToolDisplayName,
-  extractShortSummary,
-  formatToolsSummary,
+  aggregateTimeline,
+  hasPendingCard,
+  type AggregatedTimeline,
+  type TimelineEntry,
+  type ProcessRunEntry,
+  type ProcessToolStep,
+  type ProcessFileChange,
+  type ProcessValidationItem,
+  type PendingCard,
+  type PendingQuestionCard,
+  type PendingDeliveryCard,
+  type QuestionResolvedEntry,
+  type DeliveryResolvedEntry,
+} from "./lib/aggregate-timeline.js";
+export {
+  TOOL_LABELS,
+  SCOPE_LABELS,
+  CHECK_STATUS_LABELS,
+  STOP_REASON_LABELS,
+  getToolDisplayLabel,
+  getScopeDisplayLabel,
+  getStopReasonLabel,
+  formatRunDuration,
   formatStepDuration,
-  resolveGroupDuration,
-  buildStepGroupTitle,
-  MOCK_TOOL_STEP_GROUPS,
-  type ToolStepItem,
-  type ToolStepGroup as ToolStepGroupModel,
-  type TranscriptSegment,
-  type LiveRowSegment,
-} from "./lib/tool-step-models.js";
-
-export { revisionContext, currentRevisionContext, revisionDraftReducer, sendWithRevisionContext, type RevisionContext, type RevisionDraft } from "./lib/revision-context";
+  formatFileAction,
+  type OpenFileTabRequest,
+} from "./lib/labels.js";
+export {
+  resolveProcessOpenState,
+  shouldDeferProcessCollapse,
+} from "./lib/process-reading-lock.js";
+export {
+  resolveQuestionShortcutIndex,
+  isEditableOrOverlayTarget,
+} from "./lib/question-keyboard.js";
+export {
+  matchComposerTrigger,
+  filterSkills,
+  filterWorkspaceFiles,
+  type SkillOption,
+  type TriggerMatch,
+} from "./lib/composer-triggers.js";

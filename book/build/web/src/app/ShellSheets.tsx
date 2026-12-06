@@ -33,7 +33,7 @@ export function ShellSheets({
         <Sheet open={artifactsOpen} onOpenChange={onArtifactsOpenChange}>
           <SheetContent side="right" className="flex w-[min(28rem,95vw)] flex-col p-0">
             <SheetHeader className="flex h-11 shrink-0 justify-center border-b px-panel py-0">
-              <SheetTitle className="text-ui">产物</SheetTitle>
+              <SheetTitle className="text-ui">工作面板</SheetTitle>
             </SheetHeader>
             <div className="min-h-0 flex-1 overflow-y-auto">{artifactsContent}</div>
           </SheetContent>

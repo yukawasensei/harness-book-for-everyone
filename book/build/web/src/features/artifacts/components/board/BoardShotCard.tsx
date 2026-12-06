@@ -82,23 +82,29 @@ export function BoardShotCard({
           </p>
         </div>
 
-        <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-baseline gap-2">
-          <span className="text-xs font-medium text-muted-foreground shrink-0">出场角色与场景</span>
-          <div className="flex flex-wrap items-center gap-y-1 text-xs">
-            <span className="text-muted-foreground mr-1">场景：</span>
-            {renderRef(shot.location_id)}
-            <span className="text-muted-foreground mx-1.5">·</span>
-            <span className="text-muted-foreground mr-1">角色：</span>
-            {shot.character_ids.length ? shot.character_ids.map(renderRef) : <span className="text-muted-foreground">无</span>}
-            {shot.prop_ids.length > 0 && (
-              <>
-                <span className="text-muted-foreground mx-1.5">·</span>
-                <span className="text-muted-foreground mr-1">道具：</span>
-                {shot.prop_ids.map(renderRef)}
-              </>
-            )}
+        {(shot.location_id || shot.character_ids.length > 0 || shot.prop_ids.length > 0) && (
+          <div className="grid grid-cols-[4.5rem_1fr] sm:grid-cols-[5.5rem_1fr] items-baseline gap-2">
+            <span className="text-xs font-medium text-muted-foreground shrink-0">出场角色与场景</span>
+            <div className="flex flex-wrap items-center gap-y-1 text-xs">
+              {shot.location_id && (
+                <>
+                  <span className="text-muted-foreground mr-1">场景：</span>
+                  {renderRef(shot.location_id)}
+                  <span className="text-muted-foreground mx-1.5">·</span>
+                </>
+              )}
+              <span className="text-muted-foreground mr-1">角色：</span>
+              {shot.character_ids.length ? shot.character_ids.map(renderRef) : <span className="text-muted-foreground">无</span>}
+              {shot.prop_ids.length > 0 && (
+                <>
+                  <span className="text-muted-foreground mx-1.5">·</span>
+                  <span className="text-muted-foreground mr-1">道具：</span>
+                  {shot.prop_ids.map(renderRef)}
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* 预留扩展位：画面预览（即将支持） / 配音试听（即将支持） */}

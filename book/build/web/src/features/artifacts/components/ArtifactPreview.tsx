@@ -1,10 +1,14 @@
-import { revisionMetaText } from "./DecisionBar";
 import type { Artifacts, SceneChanges, Stage } from "../../../../../src/contracts/index.js";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { stageNames } from "../lib/presentation.js";
+import { stageNames } from "../lib/stage-names.js";
 import { BiblePreview } from "./BiblePreview";
 import { BoardPreview } from "./board";
+
+function revisionMetaText(revision?: SceneChanges): string | null {
+  if (revision?.revise_from == null) return null;
+  return `基于 v${revision.revise_from} 修改${revision.resubmitted.length ? ` · 重交 ${revision.resubmitted.join("、")}` : ""}`;
+}
 
 function paperKicker(stage: Stage, version?: number | null): string {
   return version != null ? `${stageNames[stage]} · 第 ${version} 版` : stageNames[stage];

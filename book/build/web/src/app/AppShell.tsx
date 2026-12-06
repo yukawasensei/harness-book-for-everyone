@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup, useGroupRef, usePanelRef } from "@/components/ui/resizable";
-import { usePanelMotion } from "@/features/workbench";
 import { cn } from "@/lib/utils";
 import { CenterRailColumn } from "./CenterRail";
 import { LeftRailColumn } from "./LeftRail";
+import { usePanelMotion } from "./shell-panel-motion";
 import { buildShellLayoutApi } from "./shell-panel-api";
 import {
   type AppShellProps, CHAT_RAIL_MIN_WIDTH, LEFT_RAIL_COLLAPSED_WIDTH,

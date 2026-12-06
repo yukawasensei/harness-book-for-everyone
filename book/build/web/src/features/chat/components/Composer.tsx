@@ -1,27 +1,42 @@
-import { useState, useRef, useEffect, type KeyboardEvent, type FormEvent } from "react";
-import { AlertCircle, ArrowUp, Square, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { fast, fastExit, moderate, moderateExit } from "@/lib/motion";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { AlertCircle, ArrowUp, AtSign, Sparkles, Square } from "lucide-react";
+import type { WorkspaceEntry } from "@server/protocol";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import type { RevisionContext } from "../lib/revision-context";
-import { stageNames } from "@/features/artifacts";
 import { cn } from "@/lib/utils";
-import { calculateComposerHeight, COMPOSER_MIN_HEIGHT, COMPOSER_MAX_HEIGHT } from "../lib/composer-height";
+import type { SendMessagePayload } from "../hooks/use-project-workspace";
+import { calculateComposerHeight, COMPOSER_MAX_HEIGHT, COMPOSER_MIN_HEIGHT } from "../lib/composer-height";
+import { matchComposerTrigger, type SkillOption, type TriggerMatch } from "../lib/composer-triggers";
+import { ComposerChips } from "./ComposerChips";
+import { FileRefPopupMenu, SkillPopupMenu, type ComposerMenuHandle } from "./ComposerMenus";
 
 export function Composer({
-  value, onChange, onSend, onAbort, placeholder, revision, onClearRevision,
-  modelLabel, running, sending, errorMessage, className,
+  value, onChange, onSend, onAbort, placeholder, skills = [], files = [],
+  modelLabel, running, sending, stopping, errorMessage, className,
 }: {
-  value: string; onChange: (val: string) => void; onSend: (text: string) => Promise<void> | void;
-  onAbort?: () => void; placeholder?: string; revision?: RevisionContext | null;
-  onClearRevision?: () => void; modelLabel?: string; running?: boolean; sending?: boolean;
-  errorMessage?: string; className?: string;
+  value: string;
+  onChange: (val: string) => void;
+  onSend: (payload: SendMessagePayload) => Promise<void> | void;
+  onAbort?: () => void;
+  placeholder?: string;
+  skills?: readonly SkillOption[];
+  files?: readonly WorkspaceEntry[];
+  modelLabel?: string;
+  running?: boolean;
+  sending?: boolean;
+  stopping?: boolean;
+  errorMessage?: string;
+  className?: string;
 }) {
   const submissionRef = useRef(false);
   const isComposingRef = useRef(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const menuRef = useRef<ComposerMenuHandle | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [skillId, setSkillId] = useState<string | undefined>();
+  const [refs, setRefs] = useState<string[]>([]);
+  const [trigger, setTrigger] = useState<TriggerMatch | null>(null);
+  const [manualMenu, setManualMenu] = useState<"slash" | "at" | null>(null);
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -32,14 +47,59 @@ export function Composer({
     el.style.overflowY = overflowY;
   }, [value]);
 
+  const activeSkill = skills.find(s => s.id === skillId);
+  const hasFileChoices = files.some(entry => entry.kind === "file" && !entry.path.startsWith(".reelloom/"));
+  const activeMenu = trigger?.kind ?? manualMenu;
+
+  function syncTrigger(el: HTMLTextAreaElement) {
+    const caret = el.selectionStart ?? el.value.length;
+    if (el.selectionEnd !== caret) { setTrigger(null); return; }
+    const next = matchComposerTrigger(el.value.slice(0, caret), caret);
+    if ((next?.kind === "slash" && !skills.length) || (next?.kind === "at" && !hasFileChoices)) {
+      setTrigger(null);
+      return;
+    }
+    setTrigger(next);
+    if (next) setManualMenu(null);
+  }
+
+  function applyTriggerRemoval() {
+    if (!trigger) return;
+    onChange(value.slice(0, trigger.start) + value.slice(trigger.end));
+    setTrigger(null);
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus();
+      textareaRef.current?.setSelectionRange(trigger.start, trigger.start);
+    });
+  }
+
+  function handleSelectSkill(skill: SkillOption) {
+    setSkillId(skill.id);
+    setManualMenu(null);
+    if (trigger?.kind === "slash") applyTriggerRemoval();
+    else textareaRef.current?.focus();
+  }
+
+  function handleSelectFile(path: string) {
+    setRefs(prev => (prev.includes(path) ? prev : [...prev, path]));
+    setManualMenu(null);
+    if (trigger?.kind === "at") applyTriggerRemoval();
+    else textareaRef.current?.focus();
+  }
+
   async function handleSubmit(e?: FormEvent) {
     e?.preventDefault();
     const text = value.trim();
-    if ((!text && !revision?.diagnosis?.issueIds.length) || running || sending || submissionRef.current) return;
+    if (!text || running || sending || submissionRef.current) return;
     submissionRef.current = true;
     setSubmitting(true);
     try {
-      await onSend(text);
+      await onSend({ text, skillId, refs: refs.length ? refs : undefined });
+      onChange("");
+      setSkillId(undefined);
+      setRefs([]);
+      setTrigger(null);
+      setManualMenu(null);
     } finally {
       submissionRef.current = false;
       setSubmitting(false);
@@ -47,6 +107,10 @@ export function Composer({
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (activeMenu && menuRef.current?.handleKeyDown(e.key)) {
+      e.preventDefault();
+      return;
+    }
     if (e.key === "Enter" && !e.shiftKey) {
       if (isComposingRef.current || e.nativeEvent.isComposing) return;
       e.preventDefault();
@@ -55,108 +119,70 @@ export function Composer({
   }
 
   const disabled = !!running || !!sending || submitting;
-  const canSend = !disabled && Boolean(value.trim() || revision?.diagnosis?.issueIds.length);
+  const canSend = !disabled && Boolean(value.trim());
 
   return (
-    <div className={cn("p-3 sm:p-3.5 space-y-2", className)}>
-      {errorMessage && (
-        <div role="alert" className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-1.5 text-xs text-destructive">
+    <div className={cn("space-y-2 p-3 sm:p-3.5", className)}>
+      {errorMessage ? (
+        <div role="alert" className="border-error-border bg-error-subtle text-error-text flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs">
           <AlertCircle className="size-3.5 shrink-0" />
-          <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{errorMessage}</span>
+          <span className="min-w-0 flex-1 break-words whitespace-pre-wrap">{errorMessage}</span>
         </div>
-      )}
+      ) : null}
+      <form onSubmit={e => void handleSubmit(e)} className="relative">
+        {!disabled && activeMenu === "slash" && skills.length > 0 ? (
+          <SkillPopupMenu menuRef={menuRef} skills={skills} query={trigger?.kind === "slash" ? trigger.query : ""}
+            activeId={skillId} onSelect={handleSelectSkill} onDismiss={() => { setTrigger(null); setManualMenu(null); }} />
+        ) : null}
+        {!disabled && activeMenu === "at" && hasFileChoices ? (
+          <FileRefPopupMenu menuRef={menuRef} entries={files} query={trigger?.kind === "at" ? trigger.query : ""}
+            selectedPaths={refs} onSelect={handleSelectFile} onDismiss={() => { setTrigger(null); setManualMenu(null); }} />
+        ) : null}
 
-      <form onSubmit={e => void handleSubmit(e)}>
-        <div className="rounded-xl border border-border/80 bg-card/60 backdrop-blur-sm focus-within:border-ring/70 focus-within:ring-2 focus-within:ring-ring/20 p-2.5 transition-all duration-fast ease-fluid">
-          <AnimatePresence initial={false}>
-            {revision && (
-              <motion.div
-                layout
-                initial={{ opacity: 0, y: -4, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -4, scale: 0.96, transition: moderateExit }}
-                transition={moderate}
-                className="mb-2 inline-flex items-center gap-1.5 rounded-md border border-running-border bg-running-subtle px-2.5 py-0.5 text-ui text-running-text select-none"
-                aria-label="修改上下文"
-              >
-                <span>
-                  修改：{stageNames[revision.stage]} v{revision.version}
-                  {revision.diagnosis?.issueIds.length ? ` · 诊断问题 ×${revision.diagnosis.issueIds.length}` : ""}
-                </span>
-                {!!revision.diagnosis?.issueIds.length && (
-                  <button
-                    type="button"
-                    aria-label="移除诊断问题"
-                    disabled={disabled}
-                    onClick={onClearRevision}
-                    className="inline-flex size-4 items-center justify-center rounded-full hover:bg-muted-foreground/20 hover:text-foreground transition-colors cursor-pointer"
-                  >
-                    <X className="size-3" />
-                  </button>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
+        <div className="border-border bg-surface-3 shadow-card focus-within:border-ring/70 focus-within:ring-ring/20 rounded-xl border p-2.5 transition-all duration-fast ease-fluid focus-within:ring-2">
+          <ComposerChips skillId={skillId} activeSkill={activeSkill} refs={refs} disabled={disabled}
+            onClearSkill={() => setSkillId(undefined)} onRemoveRef={path => setRefs(prev => prev.filter(p => p !== path))} />
           <Textarea
-            ref={textareaRef}
-            value={value}
-            onChange={e => onChange(e.target.value)}
+            ref={textareaRef} value={value}
+            onChange={e => { onChange(e.target.value); syncTrigger(e.target); }}
+            onClick={e => syncTrigger(e.currentTarget)} onKeyUp={e => syncTrigger(e.currentTarget)}
             onKeyDown={handleKeyDown}
             onCompositionStart={() => { isComposingRef.current = true; }}
             onCompositionEnd={() => { isComposingRef.current = false; }}
-            placeholder={placeholder ?? (revision ? "说说修改意见…" : "描述你的想法…")}
-            maxLength={8000}
-            disabled={disabled}
-            rows={2}
+            placeholder={placeholder ?? "描述你的想法…"} maxLength={8000} disabled={disabled} rows={2}
             className="h-[var(--composer-height,3.5rem)] min-h-[3.5rem] max-h-[10.5rem] w-full resize-none border-0 bg-transparent p-1 text-sm shadow-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:outline-none"
           />
-
-          <div className="mt-1 flex items-center justify-between gap-2 pt-0.5 min-h-[32px]">
-            <div className="flex items-center min-w-0">
-              {modelLabel && <span className="text-muted-foreground text-xs pl-1 truncate select-none">{modelLabel}</span>}
+          <div className="mt-1 flex min-h-8 items-center justify-between gap-2 pt-0.5">
+            <div className="flex min-w-0 items-center gap-1">
+              {skills.length > 0 ? (
+                <Button type="button" variant="ghost" size="sm" disabled={disabled} aria-label="选择技能"
+                  onClick={() => { setTrigger(null); setManualMenu(m => (m === "slash" ? null : "slash")); }}
+                  className="text-muted-foreground hover:text-foreground h-7 gap-1 px-2 text-xs">
+                  <Sparkles className="size-3.5" /><span>技能</span>
+                </Button>
+              ) : null}
+              {hasFileChoices ? (
+                <Button type="button" variant="ghost" size="sm" disabled={disabled} aria-label="引用文件"
+                  onClick={() => { setTrigger(null); setManualMenu(m => (m === "at" ? null : "at")); }}
+                  className="text-muted-foreground hover:text-foreground h-7 gap-1 px-2 text-xs">
+                  <AtSign className="size-3.5" /><span>文件</span>
+                </Button>
+              ) : null}
+              {modelLabel ? <span className="text-muted-foreground truncate pl-1 text-xs select-none">{modelLabel}</span> : null}
             </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <AnimatePresence mode="wait" initial={false}>
-                {running ? (
-                  <motion.div key="stop-action" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fastExit }} transition={fast} className="inline-flex">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={onAbort}
-                      disabled={sending || !onAbort}
-                      aria-label="停止"
-                      title="停止"
-                      className="h-8 gap-1.5 rounded-lg border-border/80 bg-background/80 px-2.5 text-ui text-foreground/80 hover:bg-muted hover:text-foreground active:scale-[0.96] transition-transform duration-fast cursor-pointer shrink-0"
-                    >
-                      <Square className="size-3 fill-current" />
-                      <span>停止</span>
-                    </Button>
-                  </motion.div>
-                ) : (
-                  <motion.div key="send-action" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fastExit }} transition={fast} className="inline-flex">
-                    <Button
-                      type="submit"
-                      size="icon"
-                      loading={sending || submitting}
-                      variant={canSend ? "default" : "outline"}
-                      disabled={disabled || !canSend}
-                      aria-label="发送"
-                      title="发送"
-                      className={cn(
-                        "size-8 rounded-lg active:scale-[0.96] transition-transform duration-fast shrink-0",
-                        canSend ? "bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer" : "text-muted-foreground/40 border-border/40 bg-muted/30 cursor-not-allowed",
-                      )}
-                    >
-                      <ArrowUp className="size-3.5" />
-                      <span className="sr-only">发送</span>
-                    </Button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            {running ? (
+              <Button type="button" size="sm" variant="outline" onClick={onAbort} disabled={Boolean(stopping) || !onAbort}
+                aria-label="停止" title="停止" className="border-border bg-surface-1 hover:bg-accent h-8 shrink-0 cursor-pointer gap-1.5 rounded-lg px-2.5 text-ui active:scale-[0.96]">
+                <Square className="size-3 fill-current" /><span>{stopping ? "停止中" : "停止"}</span>
+              </Button>
+            ) : (
+              <Button type="submit" size="icon" loading={sending || submitting} variant={canSend ? "default" : "outline"}
+                disabled={disabled || !canSend} aria-label="发送" title="发送"
+                className={cn("size-8 shrink-0 rounded-lg active:scale-[0.96]",
+                  canSend ? "bg-primary text-primary-foreground hover:bg-primary-hover cursor-pointer" : "text-muted-foreground/40 border-border/40 bg-surface-2 cursor-not-allowed")}>
+                <ArrowUp className="size-3.5" /><span className="sr-only">发送</span>
+              </Button>
+            )}
           </div>
         </div>
       </form>

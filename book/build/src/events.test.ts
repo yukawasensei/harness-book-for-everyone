@@ -2,13 +2,18 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import type { ServerResponse } from "node:http";
 import { test, type TestContext } from "node:test";
+import { WorkspaceProjects } from "./agent-v2/project.js";
+import { fixture } from "./testing/fixtures.js";
 import { ProjectEvents } from "./server/events.js";
 
-const snapshot = { type: "agent_start" as const, stage: "story" as const, run_id: "run" };
+const event = { type: "run_started" as const, run_id: "run", data: { model: "fake", message_id: "idea" } };
 
 function loggingFixture(t: TestContext) {
   const lines: string[] = [];
   t.mock.method(process.stderr, "write", (line: string) => { lines.push(line); return true; });
+  const storage = fixture();
+  const project = new WorkspaceProjects(storage.dir, String).create("SSE");
+  project.history.publish(event);
   const events = new ProjectEvents();
   const emitter = new EventEmitter();
   const response = Object.assign(emitter, {
@@ -17,12 +22,12 @@ function loggingFixture(t: TestContext) {
     destroy() { this.destroyed = true; emitter.emit("close"); },
     writeHead() {}, flushHeaders() {}, end() { emitter.emit("close"); },
   });
-  t.after(() => events.close());
+  t.after(() => { events.close(); storage.cleanup(); });
   const records = () => lines.map(line => {
     assert.equal(line.split("\n").length, 2, "每个日志事件只占一行");
     return JSON.parse(line);
   });
-  return { events, response, records, lines, connect: () => events.connect("project-1", response as unknown as ServerResponse, snapshot) };
+  return { events, project, response, records, lines, connect: () => events.connect(project, response as unknown as ServerResponse, 0, "sse-request") };
 }
 
 test("SSE open/client-close 可关联，含 ISO 时间、持续时长、待发字节；正常推送与心跳不记日志", t => {
@@ -31,7 +36,7 @@ test("SSE open/client-close 可关联，含 ISO 时间、持续时长、待发�
   t.mock.method(performance, "now", () => now);
   const f = loggingFixture(t);
   f.connect();
-  f.events.publish("project-1", snapshot);
+  f.project.history.publish(event);
   t.mock.timers.tick(30_000);
   assert.equal(f.records().length, 1);
   now += 30_000;
@@ -45,7 +50,7 @@ test("SSE open/client-close 可关联，含 ISO 时间、持续时长、待发�
   assert.equal(records[0].duration_ms, 0);
   assert.equal(records[1].duration_ms, 30_000);
   for (const row of records) {
-    assert.equal(row.project_id, "project-1");
+    assert.equal(row.project_id, f.project.meta.id);
     assert.ok(row.request_id);
     assert.equal(row.request_id, records[0].request_id);
     assert.equal(new Date(row.timestamp).toISOString(), row.timestamp);
@@ -81,7 +86,7 @@ for (const mode of ["emit", "throw"] as const) test(`SSE ${mode} 写入异常记
   assert.match(f.lines.join(""), /REDACTED/);
   assert.doesNotMatch(f.lines.join(""), /synthetic-(?:token|bearer|cookie)/);
   const count = f.lines.length;
-  f.events.publish("project-1", snapshot);
+  f.project.history.publish(event);
   assert.equal(f.lines.length, count, "已断开的客户端不再写入或重复记录");
 });
 
@@ -104,6 +109,9 @@ test("SSE 初始化异常记录 error 原因后继续交给 HTTP 异常分支", 
 });
 
 test("SSE 写入暂时背压仍保留连接与已入队快照，持续积压才断开", () => {
+  const storage = fixture();
+  const project = new WorkspaceProjects(storage.dir, String).create("SSE");
+  project.history.publish(event);
   const events = new ProjectEvents();
   const emitter = new EventEmitter();
   const response = Object.assign(emitter, {
@@ -112,15 +120,14 @@ test("SSE 写入暂时背压仍保留连接与已入队快照，持续积压才�
     destroy() { this.destroyed = true; emitter.emit("close"); },
     writeHead() {}, flushHeaders() {}, end() { emitter.emit("close"); },
   });
-  const event = { type: "agent_start" as const, stage: "story" as const, run_id: "run" };
   try {
-    events.connect("p", response as unknown as ServerResponse, event);
+    events.connect(project, response as unknown as ServerResponse, 0, "sse-request");
     assert.equal(response.destroyed, false, "write(false) 表示已入队，不能丢弃快照");
     response.writableLength = 0;
-    events.publish("p", event);
+    project.history.publish(event);
     assert.equal(response.frames.length, 2);
     response.writableLength = 2 * 1024 * 1024;
-    events.publish("p", event);
+    project.history.publish(event);
     assert.equal(response.destroyed, true, "真正慢客户端仍有缓冲上限");
-  } finally { events.close(); }
+  } finally { events.close(); storage.cleanup(); }
 });

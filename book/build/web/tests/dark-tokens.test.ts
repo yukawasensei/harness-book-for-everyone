@@ -3,61 +3,85 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("../src/styles/globals.css", import.meta.url), "utf8");
-const tokens = (block: string) => Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, key, value]) => [key, value.trim().replace(/\s+/g, " ")]));
+const tokens = (block: string) =>
+  Object.fromEntries(
+    [...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, key, value]) => [
+      key,
+      value.trim().replace(/\s+/g, " "),
+    ]),
+  );
 const light = tokens(css.match(/:root\s*\{([^}]+)\}/s)![1]);
 const dark = tokens(css.match(/:root\.dark[^{]*\{([^}]+)\}/s)![1]);
 
 const luminance = (hex: string) => {
   assert.match(hex ?? "", /^#[a-f0-9]{6}$/i, "文字和纸面应解析为不透明色值");
-  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-    .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const rgb = [1, 3, 5]
+    .map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
 };
 
-test("R4 亮暗表面为中性石墨灰（无蓝色偏移），正文与次要文字保持层级", () => {
+test("亮暗四级冷中性表面与纸面 Token 完整声明且系统暗色与 .dark 一致", () => {
   for (const [actual, expected] of [
-    [light, { "--background": "#ededed", "--sidebar": "#e8e8e8", "--chat": "#f5f5f5", "--desk": "#e4e4e4", "--paper": "#fcfcfc", "--paper-card": "#f6f6f6", "--foreground": "#1a1a1a", "--muted-foreground": "#626262" }],
-    [dark, { "--background": "#171717", "--sidebar": "#141414", "--chat": "#1b1b1b", "--desk": "#121212", "--paper": "#202020", "--paper-card": "#262626", "--foreground": "#ededed", "--muted-foreground": "#8f8f8f" }],
+    [
+      light,
+      {
+        "--surface-0": "#f7f8fa",
+        "--surface-1": "#ffffff",
+        "--surface-2": "#f4f5f7",
+        "--surface-3": "#ffffff",
+        "--background": "#f7f8fa",
+        "--sidebar": "#f7f8fa",
+        "--chat": "#ffffff",
+        "--desk": "#f3f5f8",
+        "--paper": "#fcfcfc",
+        "--paper-card": "#f6f7f9",
+        "--bubble-user": "#f0f1f4",
+        "--foreground": "#14171f",
+        "--muted-foreground": "#5c6370",
+      },
+    ],
+    [
+      dark,
+      {
+        "--surface-0": "#16181c",
+        "--surface-1": "#131518",
+        "--surface-2": "#1a1c20",
+        "--surface-3": "#202227",
+        "--background": "#131518",
+        "--sidebar": "#16181c",
+        "--chat": "#131518",
+        "--desk": "#131518",
+        "--paper": "#1c1e23",
+        "--paper-card": "#23262c",
+        "--bubble-user": "#23252a",
+        "--foreground": "#eceef2",
+        "--muted-foreground": "#9298a4",
+      },
+    ],
   ] as const) {
     for (const [key, value] of Object.entries(expected)) assert.equal(actual[key], value, key);
   }
-  // 系统暗色偏好与显式 .dark 必须得到同一套值。
   const autoDark = tokens(css.match(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]+)\}/s)![1]);
   assert.deepEqual(autoDark, dark);
 });
 
-test("R4 主按钮为纯中性石墨灰（R=G=B），状态颜色均有亮暗两套定义", () => {
-  assert.equal(light["--primary"], "#2b2b2b");
-  assert.equal(light["--primary-hover"], "#1f1f1f");
-  assert.equal(light["--ring"], "#2b2b2b");
-  assert.equal(dark["--primary"], "#e5e5e5");
-  assert.equal(dark["--primary-hover"], "#f2f2f2");
-  assert.equal(dark["--ring"], "#e5e5e5");
-  for (const hex of [light["--primary"], light["--ring"], light["--running-text"], dark["--primary"], dark["--ring"], dark["--running-text"]]) {
-    assert.equal(hex.slice(1, 3), hex.slice(3, 5), `${hex} R=G`);
-    assert.equal(hex.slice(3, 5), hex.slice(5, 7), `${hex} G=B`);
-  }
-  // 暗色成功/采用色收拢为中性灰绿（B <= R+3，G 略高）
-  assert.equal(dark["--success-text"], "#8fa392");
-  assert.equal(dark["--adopted-text"], "#8fa392");
-  assert.equal(dark["--success"], "#6b7d6d");
-  for (const hex of [dark["--success-text"], dark["--success"]]) {
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    assert.ok(b <= r + 3, `${hex} B<=R+3`);
-    assert.ok(g > r, `${hex} G>R`);
-  }
+test("主按钮、发丝线与四套状态颜色均有亮暗两套定义", () => {
+  assert.equal(light["--primary"], "#1c2028");
+  assert.equal(light["--primary-hover"], "#11141a");
+  assert.equal(dark["--primary"], "#e6e8ec");
+  assert.equal(dark["--primary-hover"], "#f3f4f6");
   for (const palette of [light, dark]) {
+    assert.ok(palette["--hairline"]);
+    assert.ok(palette["--shadow-session-active"]);
     for (const state of ["adopted", "pending", "running", "error"]) {
       for (const part of ["text", "subtle", "border"]) assert.ok(palette[`--${state}-${part}`]);
     }
   }
 });
 
-
-test("暗色纸面及纸面卡片上的三档文字达到 AA 4.5:1", () => {
-  for (const surface of ["--paper", "--paper-card"]) {
+test("暗色纸面、卡片与浮层上的三档文字达到 AA 4.5:1", () => {
+  for (const surface of ["--paper", "--paper-card", "--surface-0", "--surface-2", "--surface-3", "--popover"]) {
     for (const text of ["--foreground", "--secondary-foreground", "--muted-foreground"]) {
       const ratio = (luminance(dark[text]) + 0.05) / (luminance(dark[surface]) + 0.05);
       assert.ok(ratio >= 4.5, `${text} on ${surface}: ${ratio.toFixed(2)}:1`);
@@ -65,10 +89,23 @@ test("暗色纸面及纸面卡片上的三档文字达到 AA 4.5:1", () => {
   }
 });
 
-
 test("亮色辅助文字在全部常用底色上达到 AA 4.5:1", () => {
   const textLuminance = luminance(light["--muted-foreground"]);
-  for (const surface of ["--paper", "--paper-card", "--chat", "--sidebar", "--desk", "--background", "--card", "--popover", "--muted", "--secondary"]) {
+  for (const surface of [
+    "--surface-0",
+    "--surface-1",
+    "--surface-2",
+    "--surface-3",
+    "--paper",
+    "--paper-card",
+    "--chat",
+    "--sidebar",
+    "--desk",
+    "--bubble-user",
+    "--background",
+    "--card",
+    "--popover",
+  ]) {
     const ratio = (luminance(light[surface]) + 0.05) / (textLuminance + 0.05);
     assert.ok(ratio >= 4.5, `亮色辅助文字 on ${surface}: ${ratio.toFixed(4)}:1`);
   }

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { assembleBoard, boardInput, validateBoard } from "./contracts/board.js";
 import { assembleShotPrompt, validateShotPart } from "./contracts/prompts.js";
 import { brief } from "./testing/brief.js";
-import { fixture, sample } from "./testing/fixtures.js";
+import { sample } from "./testing/fixtures.js";
 
 test("shot-v2 固定顺序注入已确认风格与所引用实体例外；无简报保留原正文", () => {
   const bible = sample("bible"), script = sample("script"), old = sample("board");
@@ -25,18 +25,6 @@ test("shot-v2 固定顺序注入已确认风格与所引用实体例外；无简
 test("分镜阶段拒绝不存在的例外目标，即使镜头没有引用该目标", () => {
   const value = brief(); value.visual_style!.exceptions![0].target_id = "P99";
   assert.throws(() => assembleBoard(boardInput(sample("board")), sample("script"), sample("bible"), value), /例外.*P99.*不存在/);
-});
-
-test("旧 shot-v1 板按原模板读取；历史版本不因新简报而重新拼装", () => {
-  const f = fixture();
-  try {
-    const id = f.project.id;
-    for (const stage of ["story", "script", "bible"] as const) { f.store.writeDraft(id, stage, sample(stage)); f.store.adopt(id, stage, 1); }
-    const legacy = sample("board"); legacy.assembly_template = "shot-v1";
-    f.store.writeDraft(id, "board", legacy);
-    f.store.saveBrief(id, brief());
-    assert.deepEqual(f.store.readVersion(id, "board", 1), legacy);
-  } finally { f.cleanup(); }
 });
 
 test("旧 shot-v1 镜头原本允许的风格字样仍可读取，新输入继续禁止夹带保留标记", () => {

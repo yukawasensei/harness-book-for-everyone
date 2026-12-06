@@ -42,8 +42,8 @@ test("动效与层级 Token 在 globals.css 中完整声明", () => {
   assert.ok(css.includes("--shadow-press-strong:"));
   assert.ok(!css.includes("--percentage-97"));
 
-  // 暗色浮层采用中性石墨纸面卡片色
-  assert.ok(css.includes("--popover: #262626;"));
+  // 暗色浮层与 DESIGN.md 的冷中性 token 一致
+  assert.ok(css.includes("--popover: #262930;"));
 
   // prefers-reduced-motion 去除位移与缩放，保留颜色反馈
   assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));

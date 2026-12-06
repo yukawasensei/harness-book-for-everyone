@@ -19,6 +19,7 @@ export function BoardPreview({
   onExport,
   footer,
   revisionSummary,
+  title,
 }: {
   board: Artifacts["board"];
   bible?: Artifacts["bible"] | null;
@@ -35,6 +36,7 @@ export function BoardPreview({
   onExport?: () => void;
   footer?: ReactNode;
   revisionSummary?: ReactNode;
+  title?: string;
 }) {
   const revisedScenes = new Set(revision?.revise_from ? revision.resubmitted : []);
   const sceneIds = [...new Set(board.shots.map(shot => shot.scene_id))];
@@ -57,9 +59,10 @@ export function BoardPreview({
         version={version}
         onExport={onExport}
         isRevised={Boolean(revision?.revise_from)}
+        title={title}
       />
 
-      {!bible && (
+      {!bible && board.shots.some(shot => Boolean(shot.location_id)) && (
         <p className="text-xs text-muted-foreground">
           设定集名称尚未加载，暂以编号显示引用。
         </p>

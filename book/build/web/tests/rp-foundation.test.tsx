@@ -51,8 +51,8 @@ test("共享控件 13px 与密度 token", () => {
   for (const token of ["list-row: 2rem", "delivery-row: 2.5rem", "panel: 1rem", "chat-item: 1.25rem"]) assert.ok(css.includes(`--spacing-${token}`));
 });
 
-test("图标全局描边 1.75，无结构字符与过小图标回潮", () => {
-  assert.match(read("styles/globals.css"), /\.lucide\s*\{\s*stroke-width: 1\.75/);
+test("图标全局描边 1.5，无结构字符与过小图标回潮", () => {
+  assert.match(read("styles/globals.css"), /\.lucide\s*\{\s*stroke-width: 1\.5/);
   const walk = (dir: URL): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const path = new URL(entry.name + (entry.isDirectory() ? "/" : ""), dir);
@@ -67,8 +67,7 @@ test("图标全局描边 1.75，无结构字符与过小图标回潮", () => {
   walk(new URL("../src/", import.meta.url));
 });
 
-
-test("D 版状态 Badge 只引用语义前景、浅底和边框", () => {
+test("状态 Badge 只引用语义前景、浅底和边框", () => {
   for (const variant of ["adopted", "pending", "running", "error"] as const) {
     const html = renderToStaticMarkup(<Badge variant={variant}>状态</Badge>);
     for (const token of [`text-${variant}-text`, `bg-${variant}-subtle`, `border-${variant}-border`]) {
@@ -78,10 +77,10 @@ test("D 版状态 Badge 只引用语义前景、浅底和边框", () => {
   }
 });
 
-test("D 版表面与衬线字体接入 Tailwind，主按钮使用重点色 hover", () => {
+test("四级表面、纸面与衬线字体接入 Tailwind", () => {
   const css = read("styles/globals.css");
-  for (const token of ["paper", "paper-card", "desk", "chat", "primary-hover"]) {
-    assert.ok(css.includes(`--color-${token}: var(--${token});`));
+  for (const token of ["surface-0", "surface-1", "surface-2", "surface-3", "bubble-user", "hairline", "paper", "paper-card", "desk", "chat", "primary-hover"]) {
+    assert.ok(css.includes(`--color-${token}: var(--${token});`), token);
   }
   for (const state of ["adopted", "pending", "running", "error"]) {
     for (const part of ["text", "subtle", "border"]) {

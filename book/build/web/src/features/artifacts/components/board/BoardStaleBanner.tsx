@@ -1,19 +1,6 @@
 import { AlertCircle, Info, Layers } from "lucide-react";
-import type { Stage } from "../../../../../../src/contracts/index.js";
-import type { ProjectDetail } from "../../../../../../src/server/protocol.js";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-
-const BOARD_UPSTREAM = ["story", "script", "bible"] as const satisfies readonly Stage[];
-
-/** 只在全部来源明确对齐且上游已采用时显示可采用提示。 */
-export function boardBasedOnLatest(project: ProjectDetail | null | undefined, version: number | null): boolean {
-  if (version === null || !project) return false;
-  const basis = project.provenance?.board?.[version]?.based_on;
-  return Boolean(basis && basis.brief === project.brief?.current_version && BOARD_UPSTREAM.every(s =>
-    project.stages[s].status === "adopted" && project.stages[s].adopted_version !== null
-      && basis[s] === project.stages[s].adopted_version));
-}
 
 export function BoardStaleBanner({
   onReassemble,
@@ -24,14 +11,14 @@ export function BoardStaleBanner({
   onReassemble?: () => void;
   disabled?: boolean;
   disabledReason?: string | null;
-  /** 当前查看版本的 based_on 已与采用中的上游一致（如刚拼装出的新版） */
+  /** 当前查看版本已与最新上游一致时，仅提示 */
   basedOnLatest?: boolean;
 }) {
   if (basedOnLatest) {
     return (
       <Alert
         variant="info"
-        aria-label="待更新提醒"
+        aria-label="待重拼提醒"
         className="flex items-start gap-2.5 border border-info/40 [&>svg]:static [&>svg]:left-auto [&>svg]:top-auto [&>svg+div]:translate-y-0"
       >
         <Info className="size-4 shrink-0" />
@@ -45,16 +32,16 @@ export function BoardStaleBanner({
   return (
     <Alert
       variant="warning"
-      aria-label="待更新提醒"
+      aria-label="待重拼提醒"
       className="flex flex-wrap items-start gap-x-2.5 gap-y-2 border border-warning/40 [&>svg]:static [&>svg]:left-auto [&>svg]:top-auto [&>svg+div]:translate-y-0"
     >
       <AlertCircle className="size-4 shrink-0" />
       <div className="min-w-0 flex-1 basis-48 space-y-1">
         <AlertTitle className="text-foreground">
-          设定集已更新（如修改了角色或场景外观），当前分镜板使用的是旧外观描述。
+          上游设定或剧本已更新，当前拼装分镜板已过期（待重拼）。
         </AlertTitle>
         <AlertDescription className="text-muted-foreground text-xs leading-relaxed">
-          保留各镜头的景别、动作与镜头描写，由程序直接代入最新设定集外观生成新版本。此步不调用 AI，生成后仍需你采用确认。
+          保留各镜头的景别、动作与镜头描写，由程序直接代入最新设定集与剧本重新拼装。此步不调用 AI。
         </AlertDescription>
       </div>
       <Button
@@ -65,7 +52,7 @@ export function BoardStaleBanner({
         onClick={() => onReassemble?.()}
         className="h-8 shrink-0 gap-1.5 px-3 text-xs"
       >
-        <Layers className="size-3.5" />
+        <Layers className="size-3.5" aria-hidden />
         <span>重新拼装</span>
       </Button>
     </Alert>

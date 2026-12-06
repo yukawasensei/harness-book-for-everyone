@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { formatLocalDateTime } from "../src/lib/format/date-time.js";
-import { ReviewPanel } from "../src/features/artifacts/components/ReviewPanel.js";
-import { initialWorkflow } from "../../src/workflow/index.js";
+import { UserMessage } from "../src/features/chat/components/UserMessage.js";
 
 test("中文时间固定为年月日与24小时分钟，午夜不显示AM或24点", () => {
   for (const [date, expected] of [
@@ -29,25 +27,10 @@ test("审计与运行的ISO时间按使用者本地时区显示，不固定服�
   }
 });
 
-test("审阅记录用统一中文时间，保留原始时间戳供机器读取", () => {
-  const date = new Date(2026, 10, 3, 0, 47), state = initialWorkflow().story;
-  state.versions = [1]; state.reviews = { 1: { status: "adopted", at: date.toISOString() } }; state.adopted_version = 1; state.status = "adopted";
-  const html = renderToStaticMarkup(<ReviewPanel stage="story" state={state} version={1} loaded busy={false} demo={false} runReason={null} error="" onReview={async () => true} onRevise={() => {}} />);
-  assert.ok(html.includes("2026年11月3日 00:47"));
-  assert.ok(html.includes(`dateTime="${date.toISOString()}"`));
-  assert.ok(!/AM|PM|11\/3\/2026/.test(html));
-  assert.ok(!html.includes("采用并开始写剧本"));
-  assert.ok(!html.includes("要求修改"));
-  assert.ok(!html.includes("丢弃此版本"));
-  assert.ok(!html.includes("采用此版本"));
-});
-
-test("运行记录保留服务端真实开始时间，展示时使用同一格式化函数", async () => {
-  const { appendEvent } = await import("../src/features/chat/lib/append-event.js");
+test("消息保留服务端真实时间戳并使用统一中文格式化函数", () => {
   const started = new Date(2026, 10, 3, 0, 47).toISOString();
-  const rows = appendEvent([], { type: "run_started", run: { id: "time-test", stage: "story", started_at: started, abort_requested: false } });
-  if (rows[0].kind === "tool") assert.fail("运行开始应为记录");
-  assert.equal(rows[0].kind, "note");
-  assert.equal(rows[0].at, started);
-  assert.equal(formatLocalDateTime(rows[0].at), "2026年11月3日 00:47");
+  const html = renderToStaticMarkup(<UserMessage text="你好" at={started} />);
+  assert.ok(html.includes(`dateTime="${started}"`));
+  assert.ok(html.includes("2026年11月3日 00:47"));
+  assert.ok(!/AM|PM|11\/3\/2026/.test(html));
 });

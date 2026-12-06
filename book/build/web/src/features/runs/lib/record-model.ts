@@ -1,31 +1,24 @@
 import type { RunRecordResponse, RunRecordSummary } from "@server/protocol";
-import { STAGES, type Stage } from "@contracts";
 import { number, object } from "./event-content";
 
 export type RecordSummaryModel = {
-  stage: Stage | null; model: string | null; startedAt: string | null;
+  model: string | null; startedAt: string | null;
   durationMs: number | null; turns: number | null; stopReason: string | null;
   tokens: number | null; input: number | null; output: number | null; warnings: string[];
 };
 /** 摘要优先读结束条目；缺失用量保持未知，避免把截断数据当完整结果。 */
 export function recordModel(record: RunRecordResponse, summary?: RunRecordSummary): RecordSummaryModel {
-  const start = record.events.find(row => row.event?.customType === "stage_run_start")?.event;
-  const end = [...record.events].reverse().find(row => row.event?.customType === "stage_run_end")?.event;
-  const data = object(start?.data), result = object(end?.data);
+  const data = object(record.events.find(row => row.event?.type === "run_start")?.event);
+  const result = object([...record.events].reverse().find(row => row.event?.type === "run_end")?.event);
   const usage = object(result.usage);
-  const messages = record.events.map(row => object(object(row.event?.message).usage));
+  const messages = record.events.filter(row => row.event?.type === "assistant").map(row => object(row.event?.usage));
   const sum = (key: string) => {
     const values = messages.map(item => number(item[key])).filter((v): v is number => v !== null);
     return values.length ? values.reduce((a, b) => a + b, 0) : null;
   };
-  const stage = data.stage ?? result.stage ?? summary?.stage;
-  const modelChange = record.events.find(row => row.event?.type === "model_change")?.event;
-  const session = record.events.find(row => row.event?.type === "session")?.event;
   return {
-    stage: STAGES.includes(stage as Stage) ? stage as Stage : null,
-    model: typeof data.model === "string" ? data.model : typeof modelChange?.modelId === "string"
-      ? `${modelChange.provider ?? "未知提供方"}/${modelChange.modelId}` : null,
-    startedAt: typeof start?.timestamp === "string" ? start.timestamp : summary?.started_at ?? (typeof session?.timestamp === "string" ? session.timestamp : null),
+    model: typeof data.model === "string" ? data.model : null,
+    startedAt: typeof data.at === "string" ? data.at : summary?.started_at ?? null,
     durationMs: number(result.duration_ms) ?? summary?.duration_ms ?? null,
     turns: number(result.turns) ?? summary?.turns ?? null,
     stopReason: typeof result.stop_reason === "string" ? result.stop_reason : summary?.stop_reason ?? null,
