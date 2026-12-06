@@ -312,84 +312,114 @@
 
 ## 织影验收 / Reelloom sign-off
 
-在第二篇短片文本创作工具「织影」中，第一篇的单点防御闸门被组合串接为面向业务交付的完整流水线。作为产品经理，在将系统投入日常使用或签署上线前，应核验以下业务防线与交付证据：
+在第二篇短片文本创作工具「织影」中，每个项目都是本地 Markdown 工作区，通用 Agent 借助内置 Skill 和受限文件工具协作产出分镜板，不再依赖写死顺序的单向流水线。作为产品经理，在将系统投入日常使用或签署上线前，应核验以下工作区防线与交付证据（以下源码与基线路径均相对于 `book/build/`）：
 
-#### 24. 工序流转与人工采用留证
-- **要问的问题**：AI 生成完一阶段内容后，是如何流入下一阶段的？有没有未经人工确认就直接跑完全部工序的情况？
+#### 24. 文件边界闸门与只读目录保护
+- **要问的问题**：开放通用文件工具后，怎么防止 Agent 读写工作区外文件、碰触系统目录或凭据，或擅自篡改程序生成的派生分镜板？
 - **合格的证据**：
-  - `project.json` 中每道已推进工序必须记录 `adopted_version`，且 `audit.jsonl` 中存在明确的 `adopted` 事件记录（包含 `stage`、`version` 与时间戳 `at`）；
-  - 新生成的草稿状态为 `pending_review`，下游工序保持 `locked` 直至上游采用；已丢弃（`discarded`）版本不可被采用；修改时原稿保留并生成递增版本。
+  - `src/agent-v2/session.ts` 的 `createWorkspaceSession` 关闭 pi 内置工具（`noTools: "all"`），仅注册 `src/agent-v2/tools.ts` 的 10 个受限工作区工具，并在启动时核对激活工具清单；
+  - `src/agent-v2/workspace.ts` 的 `Workspace.access` 强制校验相对路径，拒绝 `..`、绝对路径、符号链接、硬链接、隐藏或凭据文件名，并禁止写入 `.reelloom`、`board/compiled`、`skills`。`.reelloom` 仅供程序访问。违反路径规则时抛出带 `path_denied` 的错误。离线测试 `src/agent-v2/workspace.test.ts` 覆盖 `..`、绝对路径、符号链接和受保护目录的写入拦截。
 - **红旗（Red Flags）**：
-  - “只要输入一句话，系统全自动把故事、剧本、设定集、分镜板一口气全跑出来给用户看。”
-  - 草稿生成后直接把上一版文件覆盖掉了，或者下游工序不等审阅就自动拿最新草稿开跑。
-- **对应章节**：（详见[第二篇第 3 章 · 让人签字把关](../../build/chapters/p03.md)）
+  - “我们在系统提示词里叮嘱模型不要改 `board/compiled/`，也不要读项目外的文件。”
+  - 把通用 shell 或不限目录的内置文件工具直接开放给 Agent。
+- **对应章节**：[第二篇第 1 章 · 工作区与文件契约](../../build/chapters/p01.md)、[第二篇第 2 章 · 通用工具、路径沙箱与轮数刹车](../../build/chapters/p02.md)
 
-#### 25. 长篇按场拆分与局部修改重交
-- **要问的问题**：剧本和分镜板动辄数千字，系统如何避免模型单次输出超长导致卡死或遗漏？用户只想改第 2 场时，系统怎么处理？
+#### 25. 显式提问、交稿停靠与人工采用快照
+- **要问的问题**：去掉强制阶段锁后，怎么保证 Agent 在需要方向决定或交稿审阅时会停下来等人，且人工确认后有可追溯的定稿快照？
 - **合格的证据**：
-  - 剧本与分镜板通过专属工具 `write_scene` / `write_scene_shots` 逐场暂存到 `staging/`，全部场次提交完毕后经 `finalize_draft` 校验落盘；
-  - 局部修改时，`project.json` 的修改记录及审计日志显示仅对指定场次重新调用模型（如仅重交 S02），未修改场次由程序原样沿用（`reused`），而非全量重写。
+  - `src/agent-v2/tools.ts` 的 `ask_user`（2–4 个选项）与 `deliver`（核对交稿文件存在并留存哈希）成功调用后，`src/server/runs.ts` 结束当前运行并分别记为 `stop_reason: "waiting_for_user"` 或 `"awaiting_review"`。
+  - 用户点击「采用」时，`ProjectWorkspace.adopt` 若发现交稿清单内的文件已改动或删除，默认以 HTTP 409（`code: "version_conflict"`）拦下，可核对后点「按当前版本采用」。采用成功后生成快照（文件正文按内容哈希存入 `.reelloom/blobs/<hash>`），并在 `.reelloom/audit.jsonl` 写入 `delivery_decided`（`decision: "adopted"`）。
+  - 工作台支持按运行前后或快照对比逐行 Diff，并可从快照恢复单个可写文件。
 - **红旗（Red Flags）**：
-  - “让模型一次性把几十场剧本或分镜完整吐出来，超出了就调大 max_tokens。”
-  - “用户想改第 2 场的一句台词，系统把整篇剧本从头到尾重新生成了一遍。”
-- **对应章节**：（详见[第二篇第 4 章 · 长剧本拆开写](../../build/chapters/p04.md)、[第二篇第 7 章 · 改一处，不用推倒重来](../../build/chapters/p07.md)）
+  - “模型在聊天里口头说‘已经写好了，请查看’，系统没有独立的交稿停靠和采用快照。”
+  - 交稿文件被改过，点「采用」仍静默通过，把未经核对的改动当成原交稿定稿。
+- **对应章节**：[第二篇第 3 章 · 让 Agent 自己决定下一步](../../build/chapters/p03.md)、[第二篇第 4 章 · 改动可见、采用即快照与人工编辑防覆盖](../../build/chapters/p04.md)
 
-#### 26. 设定集出场实体覆盖检查
-- **要问的问题**：剧本里登场的角色与场景，如何确保在进入分镜制作前完成外观与出场场次建档？
+#### 26. 人工编辑防覆盖（保存冲突乐观锁）
+- **要问的问题**：人和 Agent 共编同一批 Markdown 文件，如何防止一方在页面上改到一半点「保存」，把另一方刚刚落盘的内容静默覆盖掉？
 - **合格的证据**：
-  - `src/contracts/index.ts` 的 `validateBibleCoverage` 覆盖检查闸门；测试用例证明当设定集缺少剧本出场人物（如漏掉陆岑）时，系统拒绝并返回报错信息，直至模型补齐；
-  - 最终合规的 `artifacts/bible/v1.json` 中，台词角色与各场地点均已登记，且每项带有 `appears_in` 出场场次。
+  - `PUT /file`、`DELETE /file`、`POST /file/move` 与 `POST /snapshots/<id>/restore` 均要求携带 `base_hash`（已有文件为读取时的 SHA-256，保存或恢复时可用 `null` 表示文件原先不存在）。`src/agent-v2/project.ts` 的 `ProjectWorkspace.checkBase` 在当前版本与 `base_hash` 不一致时抛出冲突，接口返回 HTTP 409（`code: "version_conflict"`，当前哈希在 `details.current_hash`）。
+  - 工作台通过 `SaveConflictBanner.tsx` 提示保存冲突，离线测试 `src/workspace-api.test.ts` 验证使用过期的 `base_hash` 保存会被拒绝。
 - **红旗（Red Flags）**：
-  - “在 Prompt 里要求模型‘请认真总结剧本里的所有角色’，总结漏了人工也没法核查。”
-  - 只要设定集格式是合法 JSON 就算通过，不管里面的人名和剧本能不能对上。
-- **对应章节**：（详见[第二篇第 5 章 · 角色道具先对上号](../../build/chapters/p05.md)）
+  - “最后点保存的人覆盖前面的版本，反正文本文件重新改一下很快。”
+  - 写入接口不带文件版本哈希校验，也不拦截并发覆盖。
+- **对应章节**：[第二篇第 4 章 · 改动可见、采用即快照与人工编辑防覆盖](../../build/chapters/p04.md)
 
-#### 27. 分镜板镜头实体引用合规
-- **要问的问题**：分镜板各个镜头里出现的角色和道具，如何防止模型胡编未设定的人物或跨场穿越？
+#### 27. 上下文管理、轮数上限与运行记录
+- **要问的问题**：长对话和大文件容易撑爆上下文或陷入死循环，系统如何控制单次读取体积、输出上限和模型轮数，并留下可核查的运行记录？
 - **合格的证据**：
-  - `src/contracts/board.ts` 的镜头引用检查闸门；测试用例证明引用不存在的实体（如 P99）、超出本场出场范围的角色（如 C03），或镜头描写提到未引用的实体名时，写入工具直接拦截报错并要求修正；
-  - 交付的分镜板 `artifacts/board/v1.json` 中，所有镜头的 `character_ids`、`prop_ids`、`location_id` 均存在于已采用设定集的 ID 白名单内。
+  - `src/agent-v2/workspace.ts` 的 `Workspace.readRange` 支持从第 1 行计数的分段读取，返回正文上限为 4,000 字符（`readLimit = 4000`，按 JavaScript 字符串长度计算），截断时提示用 `search_files`（上限 60 条匹配行）定位。
+  - `pi-agent/models.json` 明确配置窗口与输出上限（DeepSeek Flash 为 `131072 / 8192` token，本地 Qwen 27B 为 `32768 / 8192` token），`src/agent-v2/session.ts` 启用 pi SDK 自动压缩并关闭思考（`thinkingLevel: "off"`）；
+  - `src/server/runs.ts` 对单次运行设定 48 轮模型响应上限（`MAX_TURNS = 48`，第 48 轮后仍需继续工具循环时停为 `max_turns`）与默认 10 分钟超时，并写入 `.reelloom/runs/<run_id>.jsonl`，记录 `context_notes`、每轮 `usage` / `stop_reason` 与 `compactions`。
 - **红旗（Red Flags）**：
-  - “模型自己生成的画面描述挺合理的，里面多了个没听说过的配角也不影响。”
-  - 分镜引用的角色 ID 没有程序化白名单校验，允许任意字符串填入。
-- **对应章节**：（详见[第二篇第 5 章 · 角色道具先对上号](../../build/chapters/p05.md)）
+  - “文件多大都让工具整篇读进上下文，报错了再手动清对话。”
+  - 没有轮数刹车，或模型触发 `length` 截断后既不记录也不判失败。
+- **对应章节**：[第二篇第 2 章 · 通用工具、路径沙箱与轮数刹车](../../build/chapters/p02.md)、[第二篇第 5 章 · 上下文管理与额度配置](../../build/chapters/p05.md)
 
-#### 28. 固定外观程序注入与零模型重新拼装
-- **要问的问题**：镜头提示词里的角色长相、服装细节是如何保证前后统一的？如果微调了设定集里的外套颜色，需要重新调用 AI 重画分镜吗？
+#### 28. 按场分文件与写后自动校验自修
+- **要问的问题**：长剧本和分镜如何避免单次写入超长或局部修改牵连全文？模型写错格式时靠什么及时发现并修正？
 - **合格的证据**：
-  - 分镜板画面提示词由程序通过 `assembleShotPrompt` 自动拼装：模型仅提交动作与光影构图描写（蓝色），设定集固定描述（绿色）由代码原样插入，`injected_ids` 记录注入 ID；
-  - 仅修改设定集外观时，触发“重新拼装”（reassemble），后台模型调用次数为 0（`model_calls = 0`），直接生成带最新外观的分镜板待审新版本。
+  - 剧本与分镜按场拆分为独立文件（`script/S01.md`…、`board/S01.md`…），只涉及单场的修改可在对应文件内完成。
+  - `src/agent-v2/tools.ts` 的 `write_file`、`edit_file`、`delete_file` 改动契约文件后，经 `ProjectWorkspace.recordChange` 与 `src/agent-v2/check.ts`（`inspect` / `scopeFor` / `publicCheck`）自动返回结构化校验结果。问题带文件路径和修改提示 `hint`，错误可定位到字段，提示在适用时标注镜号。Agent 可据此当轮自修，人可在编辑器底部或对话过程行查看校验。
 - **红旗（Red Flags）**：
-  - “让大模型在写每个镜头提示词时把角色的长相特征重新背诵一遍。”
-  - “改了设定集里的衣服颜色后，必须把整页分镜板让 AI 重新写一遍才能生效。”
-- **对应章节**：（详见[第二篇第 6 章 · 外貌不用每次重写](../../build/chapters/p06.md)、[第二篇第 7 章 · 改一处，不用推倒重来](../../build/chapters/p07.md)）
+  - “所有场次塞在一个大文件里，改第 2 场时让模型把整篇剧本重吐一遍。”
+  - 写文件只返回“保存成功”，等到最后交付才发现格式或场号断链。
+- **对应章节**：[第二篇第 6 章 · 按场分文件与写后校验自修](../../build/chapters/p06.md)
 
-#### 29. 版本来源追踪与导出带版本号
-- **要问的问题**：上游改动后系统如何识别下游是否过期？发给摄制团队的分镜板文档能否追溯依据的是哪一版剧本和设定集？
+#### 29. 跨文件引用检查与同会话改名同步
+- **要问的问题**：如何防止设定集漏登记台词角色或场次地点、分镜引用不存在的实体或未在本场出现的角色和地点？用户把主角改名（例如改为「林舟」）时，如何核实工作区可见稿件没有旧名残留？
 - **合格的证据**：
-  - 各工序版本元数据中显式记录 `based_on: { story: 1, script: 1, bible: 1 }`；上游切换采用版后，下游工序状态沿依赖关系自动变为黄色的 `stale`（待更新）；
-  - 点击“导出分镜板”生成的 Markdown 文件头部明确包含项目标题、当前分镜板版本号，以及所基于的故事、剧本、设定集版本号（按所选历史版本导出）。
+  - `src/contracts/bible-validation.ts` 的 `validateBibleCoverage` 核对每个台词角色已在 `bible/` 建档并关联该场，每场至少关联一个地点，各设定项的 `appears_in` 指向现有场次。`src/contracts/storyboard-validation.ts` 的 `validateStoryboardReferences` 核对同场镜号连续、所引实体 ID 存在、角色与地点覆盖该场、动作与机位提到的已登记角色均在本镜引用中，以及说话人归属。
+  - 评测模块 `src/eval/agent-baseline.ts` 的 `checkRename` 要求改名前至少一个文件含旧名，原有旧名的文件改后均出现新名，工作区可见、可读的文件正文（含已生成的 `board/compiled/storyboard.md`）中旧名残留列表 `remaining` 为空。`src/bible.test.ts`、`src/storyboard.test.ts` 与 `src/eval/agent-baseline.test.ts` 分别覆盖设定集、分镜引用和改名检查。
 - **红旗（Red Flags）**：
-  - 上游改了版本，下游没有任何提示，继续拿着过期设定往下跑。
-  - 导出的分镜板只有镜头内容，没有标注任何上游依据版本，出问题无法溯源。
-- **对应章节**：（详见[第二篇第 7 章 · 改一处，不用推倒重来](../../build/chapters/p07.md)、[第二篇第 8 章 · 验好货再交稿](../../build/chapters/p08.md)）
+  - “设定集和分镜各自格式合法就行，角色名有没有对上号靠人工肉眼通读。”
+  - 改名后只改了 `bible/C01.md` 和 `story.md`，剧本或分镜里还留着旧名字。
+- **对应章节**：[第二篇第 7 章 · 跨文件引用与设定一致性](../../build/chapters/p07.md)、[第二篇第 10 章 · 评测验收与架构取舍：流水线 vs 通用 Agent](../../build/chapters/p10.md)
 
-#### 30. 四工序独立结构评测基线
-- **要问的问题**：如何证明四道工序在真实模型下的交稿结构稳定合规？改动系统提示词或更换模型后如何量化防倒退？
+#### 30. 设定集原样带入与只读派生分镜板
+- **要问的问题**：每个镜头提示词里的角色外貌、场景与道具固定描述，如何保证前后一致且不被模型在写分镜时擅自改写？
 - **合格的证据**：
-  - 运行 `npm run eval` 跑通四个独立案例（`story-draft`、`script-draft`、`bible-draft`、`board-draft`，各预装已采用上游）；
-  - 报告比对已提交的 `evals/baselines/4stage-v1.json` 基线：结构通过率 4/4、完成率按基线记录，分别统计写入/汇总拒绝数与参数容错解码数（`coerced_args`），无回归后再签收。
+  - `board/compiled/storyboard.md` 位于只读目录，模型无法用 `write_file` 或 `edit_file` 直接改写，只能通过 `assemble_board`（调用 `ProjectWorkspace.assemble` → `inspect` + `renderCompiled`）在全量校验通过后由程序生成；
+  - 提示词在工作台拆分为「AI 编写」与「设定集原样带入」两段展示（`BoardPromptSection.tsx`）。评测验收时，`src/agent-v2/check.ts` 的 `verifyDelivery` 逐字比对磁盘上的 `board/compiled/storyboard.md` 与当前输入重算结果。
 - **红旗（Red Flags）**：
-  - “我们在 Web 上手动试了一遍四个步骤都跑通了，不需要搞自动化评测。”
-  - 把四个工序串在一起跑一次端到端，中间断了无法定位是哪一道工序的问题。
-- **对应章节**：（详见[第二篇第 8 章 · 验好货再交稿](../../build/chapters/p08.md)）
+  - “让模型在每个镜头里自己把角色外貌重新背一遍，顺便自由发挥细节。”
+  - 允许模型直接编辑最终交付的分镜板文件，绕过程序拼装与校验。
+- **对应章节**：[第二篇第 8 章 · 固定外观由程序拼装](../../build/chapters/p08.md)
 
-#### 31. 人工评分留证与主客观解耦
-- **要问的问题**：机器检查通过了格式，怎么证明写出来的故事和分镜具有可读的叙事质感与可拍性？
+#### 31. 来源哈希追踪、「待重拼」非阻塞提示与零模型重拼
+- **要问的问题**：用户只微调了设定集里一件外套颜色或简报视觉风格，系统如何知道分镜板已过期，又如何不锁死工作区、不花模型额度就把最新外观更新进分镜板？
 - **合格的证据**：
-  - 系统内置五档锚点评分标准（`evals/rubric.md`），用户在右栏可对指定版本按阶段维度打分（如故事吸引力/结构完整，分镜板结构完整/镜头可拍性/提示词可用性）；
-  - 评分独立持久化保存在 `project.json` 中，刷新页面不丢失，支持一键导出包含逐版本均分与明细的评分汇总 JSON；评分记录不参与机器结构放行门禁，实现主客观解耦。
+  - `src/agent-v2/project.ts` 的 `ProjectWorkspace.assemblyInput` 对 `brief.md`、`story.md` 及直接位于 `script/`、`bible/`、`board/` 下的可读 `.md` 文件计算 SHA-256 清单，每次拼装成功后写入 `.reelloom/audit.jsonl` 的 `assembly` 字段。
+  - 已拼装分镜的输入变化后，文件树与分镜顶栏显示非阻塞「待重拼」标签，分镜预览区显示提醒横幅。此时仍可对话、编辑或导出，当前分镜导出响应头附带 `X-Reelloom-Stale: true`。
+  - 点击「重新拼装」调用 `POST /board/assemble`（模型调用 0 次）。全量校验通过即重写 `board/compiled/storyboard.md` 并清除「待重拼」，校验不通过则保留旧产物并返回问题列表。历史快照导出（`GET /board/export?snapshot_id=...`）读取快照 blob 中的分镜内容，经脱敏后返回，后续工作区改动不影响该来源。
 - **红旗（Red Flags）**：
-  - “让大模型自己给自己打分，只要 AI 自评 90 分以上就认为质量合格。”
-  - 人工主观评审和机器格式校验混在一起，格式错了说成质感不好，质感差了只要格式合规就直接通过。
-- **对应章节**：（详见[第二篇第 8 章 · 验好货再交稿](../../build/chapters/p08.md)）
+  - “改了设定集后没有任何过期提醒，导出拿去片场的还是旧外观。”
+  - “一改上游就把整份分镜锁死，或者为了改一件外套颜色让模型把分镜重写一遍。”
+- **对应章节**：[第二篇第 9 章 · 来源追踪、过期只提示与零模型重拼装](../../build/chapters/p09.md)
+
+#### 32. `agent-v1` 双阶段评测基线与主观盲评解耦
+- **要问的问题**：换模型、改提示词或调上下文配置后，如何用可复现的基线证明端到端成稿与同会话返工没有倒退，同时避免把机器格式通过误当成内容好看？
+- **合格的证据**：
+  - 运行 `npm run eval -- --repeat 3`（入口 `scripts/b2-acceptance.ts`），对 2 题（《留给风的一格》《礼仪喜剧》，目标时长均为 1 分钟）各重复 3 次，计划 6 个项目。每个项目生成通过后在同一会话改名并重新交稿，评测以 `verifyDelivery`、`checkRename` 和 `stop_reason === "awaiting_review"` 核验，并凭完整运行记录确认零 `length` 截断。连续两次同根因失败时熔断（`stopForRepeatedFailure`），真实模型单批最多 8 个项目。
+  - 对照已提交的三份 `reelloom-agent-v1` 基线（均 6/6 项目通过，生成与改名均 `awaiting_review` 6 + 6、`length` 0）：
+    - 离线脚本（`evals/baselines/agent-v1-offline.json`，`EVAL_FAKE=1`）：生成 60 轮 / 3.253 秒，改名 48 轮 / 0.359 秒（仅验接线，不替代真实模型）；
+    - DeepSeek Flash（`evals/baselines/agent-v1-deepseek.json`，`thinking: "off"`）：生成 99 轮 / 614,077 token（含缓存）/ 217.423 秒，改名 53 轮 / 783,050 token（含缓存）/ 71.180 秒；
+    - 本地 Qwen 27B（`evals/baselines/agent-v1-qwen.json`，`ollama/qwen3.8:27b`，`thinking: "off"`）：生成 103 轮 / 756,860 token（含缓存）/ 610.870 秒，改名 45 轮 / 671,491 token（含缓存）/ 115.208 秒；
+  - 与旧基线（`evals/baselines/4stage-v2.json`，分母为 4 个独立工序，有上游的工序使用固定夹具）对照时分别标明分母。
+  - 内容质量由人工按五档锚点（`evals/rubric.md`）在 `/?rate` 盲评页独立打分，不与结构基线混成一个总分。
+- **红旗（Red Flags）**：
+  - “离线脚本跑绿了，或者手动试跑过一次，就可以替代真实模型的重复基线。”
+  - “结构校验 6/6 全过，所以剧情和镜头质量也一定合格。”
+  - “只看文件有没有落盘，不管运行里有没有撞上 `length` 截断或 `stop_reason` 异常。”
+- **对应章节**：[第二篇第 10 章 · 评测验收与架构取舍：流水线 vs 通用 Agent](../../build/chapters/p10.md)
+
+#### 33. 上云前的托管前提
+- **要问的问题**：开放给团队使用前，如何让公网流量安全抵达服务，确认成员只能访问自己的项目，并限制模型运行次数？
+- **合格的证据**：
+  - 公开入口由反向代理终止 HTTPS，将 `/api` 转发给内部 HTTP 服务（API 默认监听 `127.0.0.1`）。静态站点根目录设为 `web/dist`，项目存储 `projects/` 与服务端配置留在公开目录之外。
+  - 启用 `HARNESS_MODE=hosted`，将 `HARNESS_ORIGIN` 设为公开站点源，带不匹配 `Origin` 的请求返回 HTTP 403。通过 `HARNESS_ACCESS_TOKENS` 或 `HARNESS_ACCESS_TOKENS_FILE` 配置成员令牌。API 与 SSE 使用 Bearer 令牌鉴权，未通过鉴权返回 HTTP 401。服务端按令牌确定租户，项目存放在 `projects/<user>/<project-id>/`。读取其他租户的项目或订阅其 SSE 返回 HTTP 404。
+  - `TenantQuota` 单进程默认每用户并发 1 次（`HARNESS_MAX_CONCURRENT`）、每 UTC 日 20 次运行（`HARNESS_DAILY_RUNS`）。启动对话运行前先预占次数并写入租户的 `quota.json`，超限返回 HTTP 429 并记入 `quota-audit.jsonl`。人工编辑、采用、可写文件的快照恢复、零模型重拼与导出免运行配额。
+- **红旗（Red Flags）**：
+  - 直接把内部 API 端口暴露到公网，或把整个仓库作为静态站点根目录。
+  - 按前端传来的用户标识选择租户目录，或等对话跑完才检查每日额度。
+- **对应章节**：[第二篇附录 · 搬上云端之前](../../build/chapters/appendix-cloud.md)

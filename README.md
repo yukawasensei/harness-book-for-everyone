@@ -17,8 +17,8 @@
 
 ### 怎么读这两篇 / How to read
 
-- **第一篇**（[`book/harness/README.md`](./book/harness/README.md)）：用小实验逐个认识闸门（工程向，逐章有 git tag）。**第二篇**（[`book/build/README.md`](./book/build/README.md)）：用短片创作工具“织影”把闸门接成产品（PM 向，可直接从第二篇离线演示开始，遇到不懂的闸门再回看第一篇对应章）。
-- **Part I** ([`book/harness/README.md`](./book/harness/README.md)) builds one gate per chapter with small experiments and git tags (engineering-focused). **Part II** ([`book/build/README.md`](./book/build/README.md)) wires those gates into a real product, Reelloom (PM-focused: start directly with its offline demo and refer back to Part I chapters as needed).
+- **第一篇**（[`book/harness/README.md`](./book/harness/README.md)）：用小实验逐个认识闸门（工程向，逐章有 git tag）。**第二篇**（[`book/build/README.md`](./book/build/README.md)）：用短片文本创作工具「织影」把闸门接成产品——以本地 Markdown 工作区为单一真相，由通用 Agent 借助内置 Skill 和受限文件工具协作产出分镜板（PM 向，可直接从第二篇离线演示开始，遇到不懂的闸门再回看第一篇对应章）。
+- **Part I** ([`book/harness/README.md`](./book/harness/README.md)) builds one gate per chapter with small experiments and git tags (engineering-focused). **Part II** ([`book/build/README.md`](./book/build/README.md)) wires those gates into Reelloom, a short-film writing product built around a local Markdown workspace, a general agent with built-in skills, and bounded file tools (PM-focused: start directly with its offline demo and refer back to Part I chapters as needed).
 
 **主线：跟着一个 harness 从零长大**（practice-first）。第一篇使用代码库 [`book/harness/`](./book/harness/)，每章打一个 git tag，`git checkout chNN` 就能看到那一章结束时的代码。
 
@@ -95,21 +95,23 @@ Host Ollama  ·  local qwen (e.g. qwen3.8:27b)
 
 ### 第二篇（实操）：book/build · 织影 Reelloom
 
-用 pi SDK 做一个短片文本创作工具：故事 → 剧本 → 设定集 → 分镜板。程序管理工序、引用和版本，人逐道审阅采用；最终交付含完整画面提示词的分镜板，支持零模型重新拼装与 Markdown 导出。入口：[`book/build/README.md`](./book/build/README.md)。
+用 pi SDK 做一个短片文本创作工具：每个项目都是本地 Markdown 工作区（`brief.md`、`story.md`、`script/`、`bible/`、`board/` 与只读的 `board/compiled/`）。通用 Agent 借助内置 Skill 和受限文件工具协作产出分镜板，在文件契约、路径沙箱、提问与交稿停靠、快照与防覆盖检查的约束下由人审阅采用，并支持零模型重新拼装与 Markdown 导出。入口：[`book/build/README.md`](./book/build/README.md)。
 
 | 章 | 主题 |
 |---:|---|
-| 1 | [先看成品](./book/build/chapters/p01.md) |
-| 2 | [跑出第一份稿](./book/build/chapters/p02.md) |
-| 3 | [让人签字把关](./book/build/chapters/p03.md) |
-| 4 | [长剧本拆开写](./book/build/chapters/p04.md) |
-| 5 | [角色道具先对上号](./book/build/chapters/p05.md) |
-| 6 | [外貌不用每次重写](./book/build/chapters/p06.md) |
-| 7 | [改一处，不用推倒重来](./book/build/chapters/p07.md) |
-| 8 | [验好货再交稿](./book/build/chapters/p08.md) |
+| 1 | [工作区与文件契约](./book/build/chapters/p01.md) |
+| 2 | [通用工具、路径沙箱与轮数刹车](./book/build/chapters/p02.md) |
+| 3 | [让 Agent 自己决定下一步](./book/build/chapters/p03.md) |
+| 4 | [改动可见、采用即快照与人工编辑防覆盖](./book/build/chapters/p04.md) |
+| 5 | [上下文管理与额度配置](./book/build/chapters/p05.md) |
+| 6 | [按场分文件与写后校验自修](./book/build/chapters/p06.md) |
+| 7 | [跨文件引用与设定一致性](./book/build/chapters/p07.md) |
+| 8 | [固定外观由程序拼装](./book/build/chapters/p08.md) |
+| 9 | [来源追踪、过期只提示与零模型重拼装](./book/build/chapters/p09.md) |
+| 10 | [评测验收与架构取舍：流水线 vs 通用 Agent](./book/build/chapters/p10.md) |
 | 附录 | [搬上云端之前](./book/build/chapters/appendix-cloud.md) |
 
-各章共用当前代码，不再对应章节标签；旧六工序版本可在 `p2-*` 标签查看。
+十章共用当前代码，不再对应章节标签；旧版流水线见标签 `reelloom-pipeline-v1`。
 
 ## 安全基线 / Safety baseline
 
