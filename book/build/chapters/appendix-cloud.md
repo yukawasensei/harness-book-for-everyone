@@ -41,9 +41,15 @@ flowchart LR
 
 ## 三道轻量防线：令牌鉴权、租户隔离与每日配额
 
-开启云端多用户模式（`HARNESS_MODE=hosted`，配合 `HARNESS_ACCESS_TOKENS` 或 `HARNESS_ACCESS_TOKENS_FILE`）后，服务端按三道防线隔离多人使用：
+开启 `HARNESS_MODE=hosted` 前，先完成三项部署配置。
 
-1. **访问令牌鉴权（`authenticate`）**：每位成员分配 24–512 个可打印、非空白 ASCII 字符组成的唯一令牌，服务端对等长的值用 `timingSafeEqual` 比对 `Authorization: Bearer <token>`。未认证时，从左栏底部「偏好设置」打开「访问令牌」输入框与「连接用户」按钮（`TokenGate.tsx`）。连接成功后加载项目列表。服务端会拒绝带有与 `HARNESS_ORIGIN` 不匹配的 `Origin` 请求头的请求。鉴权成功后访问 `/api/creative-runs`，`hosted` 模式仍返回 `403`。
+1. **在反向代理终止 HTTPS**。公开入口使用 HTTPS，由反向代理将 `/api` 请求转发给内部 HTTP 服务。API 默认监听 `127.0.0.1`，部署时把 API 端口留在内部。
+2. **只公开 `web/dist`**。网页打包后的静态目录为 `web/dist`，将它设为静态站点根目录。把项目存储 `projects/` 和服务端配置留在公开目录之外。
+3. **配置站点源 `HARNESS_ORIGIN`**。将它设为浏览器访问的公开站点源，例如 `https://reelloom.example.com`，保留协议、主机和所需端口，省去路径和末尾斜杠。托管 API 会拒绝带有与此值不完全一致的 `Origin` 请求头的请求。
+
+通过 `HARNESS_ACCESS_TOKENS` 或 `HARNESS_ACCESS_TOKENS_FILE` 配置成员令牌后，服务端启用以下三道防线。
+
+1. **访问令牌鉴权（`authenticate`）**。给每位成员分配由 24–512 个可打印、非空白 ASCII 字符组成的唯一令牌。服务端对等长的值用 `timingSafeEqual` 比对 `Authorization: Bearer <token>`。未认证时，从左栏底部「偏好设置」打开「访问令牌」输入框与「连接用户」按钮（`TokenGate.tsx`）。连接成功后加载项目列表。鉴权成功后访问 `/api/creative-runs`，`hosted` 模式仍返回 `403`。
 2. **租户目录隔离与路径脱敏（`tenantRoot` + `publicData`）**：项目存放在 `projects/<user>/<project-id>/` 下。服务端只在当前令牌对应的租户内查找项目，其他租户的项目 ID 会返回 `404 项目不存在`。`Workspace.access` 约束工作区路径。事件记录和部分错误文本使用 `publicData` 隐去令牌与本机绝对路径，导出响应和服务端诊断日志各有独立的敏感信息过滤。
 3. **单用户并发锁与 UTC 每日配额（`TenantQuota`）**：单服务进程默认每用户并发 **1**（`HARNESS_MAX_CONCURRENT`）、每 UTC 日预占至多 **20** 次运行（`HARNESS_DAILY_RUNS`）。每日次数持久化在租户目录 `quota.json`，预占后启动失败或中断也计一次。超限返回 `429`（提示“已达到每用户并发运行上限，请等待运行结束”或“已达到今日运行次数上限，请在 UTC 次日重试”）并记入 `quota-audit.jsonl`。人工编辑保存、采用快照、单文件恢复、零模型「重新拼装」与「导出」不经过配额门禁。
 
@@ -60,7 +66,10 @@ cd book/build
 npm run migrate:legacy -- <project-id> [tenant-id]
 ```
 
-脚本读取旧 `project.json`，在 `brief/`、`artifacts/{story,script,bible,board}/` 中各取最新有效版本，将可用稿件写成新的 `brief.md`、`story.md` 和 `script/`、`bible/`、`board/` 下的 Markdown 文件。现有的已知旧版路径（`project.json`、`artifacts/`、`sessions/`、`staging/` 等）逐项原子移动到 `.reelloom/legacy/`。随后运行零模型 `project.assemble()`，校验无错误时生成编译分镜。脚本会写入 `.reelloom/project.json`，并在 `skipped` 和 `validation` 中报告跳过的旧版本与校验结果。迁移以 `.reelloom/migration.json` 记录进度所需的清单，文件未被另外修改且归档路径无冲突时可重跑续迁。已有工作区项目元数据时，脚本返回 `already_migrated: true`。
+1. 读取旧 `project.json`，从 `brief/` 和 `artifacts/{story,script,bible,board}/` 各取最新有效版本。将可用稿件写为 `brief.md`、`story.md` 和 `script/`、`bible/`、`board/` 下的 Markdown 文件。
+2. 将 `project.json`、`artifacts/`、`sessions/`、`staging/` 等已知旧版路径逐项原子移动到 `.reelloom/legacy/`。
+3. 调用零模型的 `project.assemble()`。校验通过时生成编译分镜。脚本写入 `.reelloom/project.json`，并通过 `skipped` 和 `validation` 返回跳过的旧版本与校验结果。
+4. 迁移清单存于 `.reelloom/migration.json`。文件未被另外修改且归档路径无冲突时，可以重跑续迁。已有工作区项目元数据时，脚本返回 `already_migrated: true`。
 
 ## 照着做：交给你的 AI 编程工具
 

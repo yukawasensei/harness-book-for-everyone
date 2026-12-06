@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { configuredModel } from "../src/agent/model.js";
 import { verifyDelivery } from "../src/agent-v2/check.js";
+import { optional } from "../src/agent-v2/history.js";
 import { WorkspaceProjects, type ProjectWorkspace } from "../src/agent-v2/project.js";
 import { briefMarkdown } from "../src/agent-v2/render.js";
 import { WorkspaceSkills } from "../src/agent-v2/skills.js";
@@ -11,9 +13,10 @@ import { COMPILED_BOARD } from "../src/agent-v2/workspace.js";
 import { loadCreativeCases, type CreativeCase } from "../src/creative/cases.js";
 import { checkRename, stopForRepeatedFailure, summarizeTurns, type BaselineTurn } from "../src/eval/agent-baseline.js";
 import { RunRecords } from "../src/project/run-records.js";
+import { traceLines } from "../src/project/trace-reader.js";
 import { demoDraft, workspaceDemo } from "../src/server/demo.js";
 import type { WorkspaceEvent } from "../src/server/protocol.js";
-import { WorkspaceRuns } from "../src/server/runs.js";
+import { WorkspaceRuns, type WorkspaceRunResult } from "../src/server/runs.js";
 import { redactTrace } from "../src/server/trace-secrets.js";
 
 const root = resolve(import.meta.dirname, "..");
@@ -57,9 +60,43 @@ function captureText(project: ProjectWorkspace) {
   return new Map(project.capture().map(({ path }) => [path, project.content(path) ?? ""]));
 }
 
+type AcceptanceTurn = Omit<BaselineTurn, "observed_length"> & { observed_length: boolean | null };
+
+export function observeLength(
+  project: ProjectWorkspace, runId: string, result: Pick<WorkspaceRunResult, "reason" | "turns">,
+): boolean | null {
+  if (result.reason === "length") return true;
+  const path = project.workspace.systemPath(`runs/${runId}.jsonl`);
+  const scan = { truncated: false };
+  let first: Record<string, unknown> | undefined, last: Record<string, unknown> | undefined;
+  let turns = 0, complete = true;
+  const foundLength = optional(() => {
+    for (const { event } of traceLines(path, scan)) {
+      if (!event) { complete = false; continue; }
+      first ??= event;
+      last = event;
+      if (event.type !== "assistant") continue;
+      if (event.stop_reason === "length") return true;
+      turns++;
+      if (event.turn !== turns || typeof event.stop_reason !== "string") complete = false;
+    }
+  });
+  if (foundLength) return true;
+  if (scan.truncated || !complete || first?.type !== "run_start" || first.run_id !== runId ||
+      last?.type !== "run_end" || last.run_id !== runId || last.stop_reason !== result.reason ||
+      last.turns !== result.turns || turns !== result.turns) return null;
+  return false;
+}
+
+function summarizeAcceptanceTurns(turns: AcceptanceTurn[], planned: number) {
+  const length_unknown = turns.filter(turn => turn.observed_length === null).length;
+  const summary = summarizeTurns(turns.map(turn => ({ ...turn, observed_length: turn.observed_length === true })), planned);
+  return { ...summary, length_observed: length_unknown ? null : summary.length_observed, length_unknown };
+}
+
 async function runTurn(
   runs: WorkspaceRuns, project: ProjectWorkspace, phase: "generate" | "rename", text: string, refs?: string[],
-): Promise<BaselineTurn> {
+): Promise<AcceptanceTurn> {
   const { run_id } = runs.send(project, { text, request_id: phase, refs });
   const result = await runs.wait(project);
   const events = project.history.events.filter(event => event.run_id === run_id);
@@ -71,17 +108,17 @@ async function runTurn(
   const verification = verifyDelivery(project.workspace);
   const delivered = result.reason === "awaiting_review" && delivered_files.includes(COMPILED_BOARD) && verification.result.ok;
   const record = new RunRecords(project).read(run_id);
-  const trace = record.events.flatMap(event => event.event ? [event.event] : []);
-  const observed_length = trace.some(event => event.type === "assistant" && event.stop_reason === "length");
-  const rawErrors = trace.find(event => event.type === "run_end")?.errors;
+  const observed_length = observeLength(project, run_id, result);
+  const rawErrors = record.events.find(({ event }) => event?.type === "run_end")?.event?.errors;
   const errors = Array.isArray(rawErrors) ? rawErrors.filter((error): error is string => typeof error === "string") : [];
   const finding = verification.check.errors[0];
   let failure: string | null = null;
-  if (observed_length || result.reason === "length") failure = "length";
+  if (observed_length) failure = "length";
   else if (result.reason === "error") failure = clean(errors.at(-1)?.split("\n")[0] ?? "error");
   else if (result.reason !== "stop" && result.reason !== "awaiting_review") failure = result.reason;
   else if (finding) failure = `structure: ${finding.file} ${finding.field} ${finding.message}`;
   else if (!delivered) failure = verification.result.errors[0]?.message ?? "未交付编译分镜";
+  else if (observed_length === null) failure = "length_unknown";
 
   return { run_id, trace: `projects/${project.meta.id}/.reelloom/runs/${run_id}.jsonl`,
     stop_reason: result.reason, duration_ms: ending.data.duration_ms, turns: result.turns, usage: result.usage ?? null,
@@ -89,13 +126,13 @@ async function runTurn(
     assembly: verification.result, delivered_files, delivered, failure };
 }
 
-type Rename = BaselineTurn & ReturnType<typeof checkRename>;
+type Rename = AcceptanceTurn & ReturnType<typeof checkRename>;
 interface Attempt {
   case_id: string;
   repeat: number;
   project: string;
   session: string;
-  generation: BaselineTurn;
+  generation: AcceptanceTurn;
   rename: Rename | null;
   rename_skipped: string | null;
   failure: string | null;
@@ -130,8 +167,8 @@ async function main() {
       token_source: fake ? "scripted" : "sdk_provider_usage_including_cache", run_dir: relative(root, directory),
       planned, repeat, case_specs: cases, stopped, attempted: attempts.length,
       passed: attempts.filter(attempt => attempt.rename && !attempt.failure).length,
-      generation: summarizeTurns(attempts.map(attempt => attempt.generation), planned),
-      rename: { ...summarizeTurns(renames, planned), synchronized: renames.filter(rename => rename.synchronized).length },
+      generation: summarizeAcceptanceTurns(attempts.map(attempt => attempt.generation), planned),
+      rename: { ...summarizeAcceptanceTurns(renames, planned), synchronized: renames.filter(rename => rename.synchronized).length },
       attempts,
     };
     writeFileSync(resultPath, JSON.stringify(evidence, null, 2) + "\n", { mode: 0o600 });
@@ -192,7 +229,9 @@ async function main() {
   if (evidence.passed !== planned) process.exitCode = 1;
 }
 
-await main().catch(error => {
-  console.error(clean(String(error)));
-  process.exitCode = 1;
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main().catch(error => {
+    console.error(clean(String(error)));
+    process.exitCode = 1;
+  });
+}

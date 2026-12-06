@@ -1,6 +1,6 @@
 # 第二篇 · 织影 / Part II · Reelloom
 
-第一篇用小实验讲 harness 的闸门；第二篇把这些闸门接成短片文本创作工具“织影”：把一个短片项目建成真实本地 Markdown 工作区（`brief.md`、`story.md`、`script/`、`bible/`、`board/` 与只读 `board/compiled/`），由通用 Agent 借助内置 Skill 和受限文件工具自主协作，在文件契约、路径沙箱、提问／交稿停靠与快照防覆盖等硬边界内产出完整分镜板。本包与 [`book/harness/`](../harness/) 独立安装，十章共用当前代码（旧四道固定流水线版本保留在 `reelloom-pipeline-v1` 标签中）。
+第一篇用小实验讲 harness 的闸门。第二篇把这些闸门接进短片文本创作工具「织影」。每个项目都是本地 Markdown 工作区，包含 `brief.md`、`story.md`、`script/`、`bible/`、`board/` 和只读的 `board/compiled/`。通用 Agent 借助内置 Skill 和受限文件工具，在文件契约、路径沙箱、提问与交稿停靠、快照与防覆盖检查的约束下产出分镜板。本包与 [`book/harness/`](../harness/) 独立安装，十章共用当前代码。
 
 ## 最短演示步骤
 
@@ -42,71 +42,89 @@ HARNESS_DEMO=1 npm run dev
 
 ## 离线检查、真实模型与 CLI
 
-在 `book/build` 执行离线检查、启动真实模型（默认 `ollama/qwen3.8:27b` 地址 `http://127.0.0.1:11434/v1`，或 `.env` 配置 `DEEPSEEK_API_KEY`）及 CLI 操作（首稿在网页选方向并生成后，停下 Web 服务再跑 `story`、`script`、`bible`、`board`；重跑或换版加 `--confirm`，未汇总暂存加 `--resume` 或 `--restart`）：
+在 `book/build` 下运行离线检查。
 
 ```bash
 npm test
 npm run typecheck
 npm run lint
-npm run build
-NO_PROXY=127.0.0.1,localhost npm run dev
-# MODEL_ID=deepseek/deepseek-flash npm run dev
-PROJECT_ID=把项目ID粘贴到这里
+```
+
+用 `npm run build` 将网页打包至 `web/dist`。默认真实模型为本机的 `ollama/qwen3.8:27b`，地址是 `http://127.0.0.1:11434/v1`。使用 DeepSeek 时，在 `book/build/.env` 或环境变量中配置 `DEEPSEEK_API_KEY`。
+
+```bash
+NO_PROXY=127.0.0.1,localhost MODEL_ID=ollama/qwen3.8:27b npm run dev
+# 或改用 DeepSeek
+MODEL_ID=deepseek/deepseek-flash npm run dev
+```
+
+CLI 可以接着操作离线演示项目。在网页选完方向，等到出现首份「待审交稿」，再停止 Web 服务。在 `projects/` 找到该项目的目录名，填入 `PROJECT_ID`。读取 `story.md` 后，在 `status` 的 JSON 输出中确认 `card.type` 为 `delivery`，将 `card.data.id` 填入 `DELIVERY_ID`。`adopt` 在项目 ID 之后只接收这个交稿 ID，`run` 在项目 ID 之后接收一句自然语言请求。
+
+```bash
+PROJECT_ID='填入项目目录名'
+cat "projects/$PROJECT_ID/story.md"
 npm start -- status "$PROJECT_ID"
-cat "projects/$PROJECT_ID/artifacts/story/v1.json"
-npm start -- adopt "$PROJECT_ID" story 1
-NO_PROXY=127.0.0.1,localhost npm start -- run "$PROJECT_ID" script
+DELIVERY_ID='填入 card.data.id'
+npm start -- adopt "$PROJECT_ID" "$DELIVERY_ID"
+HARNESS_DEMO=1 npm start -- run "$PROJECT_ID" '请把主角改名为林舟，并同步相关稿件、重拼分镜后交稿。'
 ```
 
 ## 评测与人工评分
 
-结构回归（`reelloom-4stage-v2`，[显式关闭思考后的真实评测](./evals/runs/2026-11-11-4stage-v2-qwen-thinking-off.md) 4/4，已建立 [`evals/baselines/4stage-v2.json`](./evals/baselines/4stage-v2.json)，[上一轮 3/4 失败记录](./evals/runs/2026-11-11-4stage-v2-qwen.md)保留，保留 [`evals/baselines/4stage-v1.json`](./evals/baselines/4stage-v1.json) 与[真实评测对照](./evals/runs/compare-4stage-qwen-vs-deepseek.md)，签收见 [`src/eval/report.ts`](./src/eval/report.ts)）与四工序盲评（见 [`evals/creative/README.md`](./evals/creative/README.md)，盲评公开数据在 [`evals/creative/published/2026-11-05-qwen3.8-27b/`](./evals/creative/published/2026-11-05-qwen3.8-27b/README.md)，网页评分见[五档锚点](./evals/rubric.md)与[第 8 章](./chapters/p08.md)）：
+`npm run eval` 对两道题各重复三次。每个项目先生成完整分镜，再在同一会话中改名并重新交稿。评测核对结构、交付、改名同步和每次运行的停机原因。追踪证据不足时，`length` 标为未知，该项目无法通过验收。每次结果写入 `evals/runs/local/` 下的 `summary.json`。
 
 ```bash
 EVAL_FAKE=1 npm run eval -- --repeat 3
-npm run context:compare
-MODEL_ID=ollama/qwen3.8:27b NO_PROXY=127.0.0.1,localhost npm run eval
-EVAL_FAKE=1 npm run eval:creative
-npm run eval:creative:score -- <run_dir>
-npm run eval:creative:render -- <run_dir>
+NO_PROXY=127.0.0.1,localhost MODEL_ID=ollama/qwen3.8:27b npm run eval -- --repeat 3
+MODEL_ID=deepseek/deepseek-flash npm run eval -- --repeat 3
 ```
 
-默认 `HARNESS_MODE=local` 无鉴权；`hosted` 模式通过 `HARNESS_ACCESS_TOKENS` 或 `HARNESS_ACCESS_TOKENS_FILE` 验令牌，按 `projects/<user>/<id>/` 隔离，默认并发 **1**、UTC 每日 **20** 次（`HARNESS_MAX_CONCURRENT`、`HARNESS_DAILY_RUNS`），详见[附录](./chapters/appendix-cloud.md)。
+三份 `agent-v1` 基线的初次交付、改名同步和再次交付均为 6/6。[离线脚本](./evals/baselines/agent-v1-offline.json) · [DeepSeek Flash](./evals/baselines/agent-v1-deepseek.json) · [本地 Qwen 27B](./evals/baselines/agent-v1-qwen.json)
+
+内容质量由人工独立评审。运行 `EVAL_FAKE=1 npm run eval:creative` 可生成离线盲评样本，再在本地开发服务的 `/?rate` 评分。操作和评分规则见[第 10 章](./chapters/p10.md)、[五档评分锚点](./evals/rubric.md)。
+
+部署默认使用 `HARNESS_MODE=local`。`hosted` 模式按令牌绑定租户，项目位于 `projects/<user>/<id>/`。单进程默认每用户并发 **1**、每 UTC 日运行 **20** 次。[云端部署附录](./chapters/appendix-cloud.md)
 
 ## 实现细节与回看第一篇
 
 ```text
 book/build/
-  src/contracts/ 四工序与简报/方向/诊断 schema、拼装与导出   src/workflow/ 依赖、状态与审阅规则
-  src/project/   版本、简报、方向、诊断、来源、暂存与记录   src/agent/    提示、工具、会话与逐场提交
-  src/creative/  连续创作配对盲评运行、重封包与计分         src/server/   REST、SSE、运行锁与 hosted 隔离
-  src/cli.ts     new / status / run / adopt             web/src/      React 工作台前端
-  examples/sample-project/ 《留给风的一格》静态样例          evals/        回归案例、基线与盲评套件
+  src/agent-v2/  pi 会话、Markdown 工作区、文件工具与校验
+  src/contracts/ 结构与跨文件校验、分镜拼装所用的契约
+  src/project/   项目路径与运行记录读取
+  src/server/    REST、SSE、运行循环与托管鉴权
+  src/cli.ts     new / status / run / answer / adopt
+  skills/        内置创作与诊断 Skill
+  scripts/       评测与本地启动入口
+  src/creative/  配对盲评样本与计分
+  web/src/       React 工作台
+  evals/         评测案例、基线与盲评资料
 ```
-读取 [`pi-agent/models.json`](./pi-agent/models.json)（`contextWindow: 32768`，禁自动压缩；`qwen3.8:27b` 默认 `maxTokens: 8192`，`deepseek-flash` 默认 `2048`；[`src/agent/model.ts`](./src/agent/model.ts) 显式映射 `max_tokens`）。`project.json` 为 `format_version: 2`，`projects/` 勿提交。
 
-Qwen 的 `reasoning: true` 声明模型支持思考，不代表本次启用思考。会话仍用 `thinkingLevel: "off"`；`supportsReasoningEffort: true` 与 `thinkingLevelMap.off: "none"` 让 SDK 实际发送 `reasoning_effort: "none"`，显式关闭 Ollama 服务端思考。只写 `reasoning: false` 会省略控制参数，不能覆盖服务端默认值。阶段、诊断和直接调用的请求体由 [`src/agent-model-compat.test.ts`](./src/agent-model-compat.test.ts) 核验。
+会话启用 pi SDK 上下文压缩，使用 `thinkingLevel: "off"`。DeepSeek Flash 的上下文窗口和输出上限为 `131072 / 8192` token，本地 Qwen 为 `32768 / 8192` token。[仓库模型配置](./pi-agent/models.json) · [会话设置](./src/agent-v2/session.ts)
 
-| 故事 / 设定集 / 简报起草 / 诊断 | 剧本 | 分镜板 | 超限说明 |
-|---:|---:|---:|---|
-| 8 轮 | 20 轮 | 24 轮 | 超限停在 `max_turns`（提示“这次生成已到次数上限”） |
+每次对话运行最多 48 轮模型响应，第 48 轮后仍需继续工具循环时以 `max_turns` 停止。[运行循环](./src/server/runs.ts)
 
 | `stop_reason` 分类 | 标识与含义 |
 |---|---|
-| 正常停靠 | `draft_written`（已交稿待审）、`directions_proposed`（等你选方向）、`brief_suggested`（简报完成）、`diagnosis_submitted`（诊断完成） |
-| 异常与中断 | `no_draft`（只回文字未交稿）、`max_turns`（到次数上限）、`model_error` / `runtime_error`（错误）、`aborted`（取消）、`interrupted`（中断） |
+| 提问与交稿 | `waiting_for_user`（等用户回答）、`awaiting_review`（已交稿待审） |
+| 普通结束 | `stop`（本轮回复结束） |
+| 达到上限或中断 | `max_turns`（轮数上限）、`length`（输出长度上限）、`error`（运行错误）、`aborted`（取消）、`interrupted`（运行中断） |
 
-### 回看第一篇：第一篇的闸门在织影里变成了什么
+旧版见标签 `reelloom-pipeline-v1`。
 
-| 第一篇章节 | 那章的机制 | 织影里对应的机制 | 第二篇对应章节 |
-|---|---|---|---|
-| [第 2 章](../harness/chapters/ch02.md) | 统一运行循环与 `stop_reason` 裁决 | 受限执行、专属交稿工具与停机记录 | [第 2 章](./chapters/p02.md) |
-| [第 3 章](../harness/chapters/ch03.md) | TypeBox 强校验与隔离本机配置 | 四工序契约校验，隔离全局扩展与配置 | [第 1 章](./chapters/p01.md)、[第 2 章](./chapters/p02.md) |
-| [第 4 章](../harness/chapters/ch04.md) | 轮数硬刹车（`max_turns`）与超时 | 工序轮数硬上限与评测单案例超时 | [第 2 章](./chapters/p02.md)、[第 8 章](./chapters/p08.md) |
-| [第 5 章](../harness/chapters/ch05.md) | 工具白名单与工作区路径沙箱 | 工序专属白名单与多用户目录路径校验 | [第 2 章](./chapters/p02.md)、[附录](./chapters/appendix-cloud.md) |
-| [第 6 章](../harness/chapters/ch06.md) | 评测基线与自动化签字（sign-off） | 四工序独立结构回归评测与放行门禁 | [第 8 章](./chapters/p08.md) |
-| [第 7 章](../harness/chapters/ch07.md) | 上下文预算刹车、截断与重试降级 | 剧本与分镜按场暂存汇总及参数容错解码 | [第 4 章](./chapters/p04.md)、[第 8 章](./chapters/p08.md) |
-| [第 8 章](../harness/chapters/ch08.md) | 写入操作人机确认门（HITL） | 工序间人工审阅门（采用、修改、丢弃） | [第 3 章](./chapters/p03.md) |
-| [第 9 章](../harness/chapters/ch09.md) | Token 消耗与耗时预算拦截 | 固定外观拼装、零模型重拼装与每日配额 | [第 6 章](./chapters/p06.md)、[第 7 章](./chapters/p07.md) |
-| [第 10 章](../harness/chapters/ch10.md) | 多产物依赖、结构校验与原子停机 | 设定覆盖与分镜引用检查，暂存隔离正式版 | [第 4 章](./chapters/p04.md)、[第 5 章](./chapters/p05.md) |
-| [第 11 章](../harness/chapters/ch11.md) | Trace 根因修复，拒绝率与完成率分立 | 评测拒绝数与完成率分立，机器与人工分层 | [第 8 章](./chapters/p08.md) |
+### 回看第一篇
+
+| 第二篇章节 | 织影里的机制 | 第一篇可回看 |
+|---|---|---|
+| [第 1 章 · 工作区与文件契约](./chapters/p01.md) | 人和 Agent 共编有契约的 Markdown 文件，交付时独立验收 | [第 10 章 · 综合项目](../harness/chapters/ch10.md)、[第 11 章 · 从失败到修复](../harness/chapters/ch11.md) |
+| [第 2 章 · 通用工具、路径沙箱与轮数刹车](./chapters/p02.md) | 持久 pi 会话只启用工作区工具，并受路径检查与 48 轮上限约束 | [第 2 章 · 最小 harness](../harness/chapters/ch02.md)、[第 3 章 · 工具与配置隔离](../harness/chapters/ch03.md)、[第 4 章 · 轮数与超时](../harness/chapters/ch04.md)、[第 5 章 · 路径沙箱](../harness/chapters/ch05.md) |
+| [第 3 章 · 让 Agent 自己决定下一步](./chapters/p03.md) | Skill 指导行动，提问和交稿工具结束当次运行 | [第 2 章 · 运行循环](../harness/chapters/ch02.md)、[第 8 章 · 人机确认门](../harness/chapters/ch08.md) |
+| [第 4 章 · 改动可见、采用即快照与人工编辑防覆盖](./chapters/p04.md) | 改动可对比，采用留快照，人工保存校验读取时的文件哈希 | [第 8 章 · 写入与人工确认](../harness/chapters/ch08.md) |
+| [第 5 章 · 上下文管理与额度配置](./chapters/p05.md) | 分段读文件、压缩会话，配置窗口并观测消耗 | [第 7 章 · 上下文预算](../harness/chapters/ch07.md)、[第 9 章 · 成本与延迟](../harness/chapters/ch09.md) |
+| [第 6 章 · 按场分文件与写后校验自修](./chapters/p06.md) | 每场剧本独立成文件，写入后返回校验结果供 Agent 修正 | [第 10 章 · 产物结构校验](../harness/chapters/ch10.md)、[第 11 章 · 从失败到修复](../harness/chapters/ch11.md) |
+| [第 7 章 · 跨文件引用与设定一致性](./chapters/p07.md) | 校验设定覆盖及镜头实体引用，返工后检查旧名残留 | [第 10 章 · 多产物依赖](../harness/chapters/ch10.md) |
+| [第 8 章 · 固定外观由程序拼装](./chapters/p08.md) | 程序将已校验的设定编入分镜板，并保护编译目录 | [第 5 章 · 路径沙箱](../harness/chapters/ch05.md)、[第 10 章 · 产物校验](../harness/chapters/ch10.md) |
+| [第 9 章 · 来源追踪、过期提示与零模型重拼](./chapters/p09.md) | 通过来源哈希发现过期，可在不发起模型运行的情况下重拼 | [第 9 章 · 成本与延迟](../harness/chapters/ch09.md)、[第 10 章 · 多产物依赖](../harness/chapters/ch10.md) |
+| [第 10 章 · 评测验收与架构取舍](./chapters/p10.md) | 回归评测覆盖生成与改名返工，内容质量独立盲评 | [第 6 章 · 评测基线](../harness/chapters/ch06.md)、[第 11 章 · 失败证据](../harness/chapters/ch11.md) |
+| [附录 · 搬上云端之前](./chapters/appendix-cloud.md) | 鉴权绑定租户目录，以单用户并发限制和 UTC 日配额控制运行 | [第 5 章 · 路径沙箱](../harness/chapters/ch05.md)、[第 9 章 · 成本预算](../harness/chapters/ch09.md) |
