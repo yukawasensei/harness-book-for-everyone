@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { markdownBlocks, MarkdownToken } from "@/features/rating";
-import { formatLocalDateTime } from "@/lib/format/date-time.js";
 import { cn } from "@/lib/utils";
+import { formatChatMessageTime } from "../lib/labels";
 
 export function AssistantText({
   text,
@@ -17,14 +17,15 @@ export function AssistantText({
   className?: string;
 }) {
   const blocks = useMemo(() => markdownBlocks(text), [text]);
+  const time = at ? formatChatMessageTime(at) : null;
   return (
     <div className={cn("flex flex-col items-start gap-1 w-full max-w-2xl pr-4 sm:pr-8", className)}>
       {showHeader && (
         <div className="flex items-center gap-1.5 text-ui text-muted-foreground">
           <span className="font-medium text-foreground/85">织影助手</span>
-          {at && (
-            <time dateTime={at} className="text-muted-foreground/70 text-2xs tabular-nums">
-              {formatLocalDateTime(at)}
+          {time && (
+            <time dateTime={at} title={time.full} className="text-muted-foreground/70 text-2xs tabular-nums">
+              {time.label}
             </time>
           )}
         </div>

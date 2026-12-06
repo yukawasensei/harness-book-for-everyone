@@ -48,3 +48,20 @@ test("手动展开底部过程行时，时间线滚动到详情开头", () => {
   revealProcessDetails(root as unknown as HTMLElement);
   assert.equal(viewport.scrollTop, 450);
 });
+
+test("校验通过时只显示行尾灰字，不渲染告警块；有告警时才渲染", () => {
+  const withCheck = (status: "ok" | "warning"): ProcessRunEntry => ({
+    ...run,
+    steps: [{
+      stepId: "s0", tool: "edit_file", title: "edit_file", status: "succeeded",
+      validations: [{ scope: "brief", check: { status, issues: status === "ok" ? [] : [{ path: "brief.md", message: "缺少字段" }] } as never }],
+    }],
+    fileChanges: [],
+  });
+  const ok = renderToStaticMarkup(<ProcessLine run={withCheck("ok")} />);
+  assert.ok(ok.includes("校验通过"));
+  assert.ok(!ok.includes("rounded-md border"));
+  const warn = renderToStaticMarkup(<ProcessLine run={withCheck("warning")} />);
+  assert.ok(warn.includes("rounded-md border"));
+  assert.ok(warn.includes("缺少字段"));
+});

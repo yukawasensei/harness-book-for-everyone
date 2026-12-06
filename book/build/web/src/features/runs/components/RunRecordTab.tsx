@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Alert } from "@/components/ui/alert";
 import { endpoints } from "@/lib/api";
@@ -23,7 +22,12 @@ export function RunRecordDialog({ projectId, recordId }: { projectId: string; re
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button type="button" variant="ghost" size="sm">查看运行记录</Button>
+        <button
+          type="button"
+          className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer items-center rounded-xs text-xs font-normal underline-offset-4 transition-colors duration-fast hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        >
+          查看运行记录
+        </button>
       </DialogTrigger>
       <DialogContent className="w-[min(94vw,52rem)] max-w-none gap-2 p-4" aria-describedby={undefined}>
         <DialogTitle className="pr-8">本轮运行记录</DialogTitle>

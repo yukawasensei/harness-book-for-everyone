@@ -3,6 +3,7 @@ import type {
   WorkspaceDiffVersion,
   WorkspaceStopReason,
 } from "@server/protocol";
+import { formatLocalDateTime } from "@/lib/format/date-time.js";
 
 export interface OpenFileTabRequest {
   path: string;
@@ -90,4 +91,23 @@ export function formatFileAction(
   if (beforeHash === null && afterHash !== null) return "新建";
   if (beforeHash !== null && afterHash === null) return "删除";
   return "修改";
+}
+
+/** 当天消息显示 HH:mm，非当天显示完整中文日期时间；full 始终保留完整日期用于 title。 */
+export function formatChatMessageTime(
+  value: string | number | Date | null | undefined,
+  now: Date = new Date(),
+): { label: string; full: string } {
+  const full = formatLocalDateTime(value);
+  if (full === "时间未知") return { label: full, full };
+  const date = value instanceof Date ? value : new Date(value as string | number);
+  if (
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate()
+  ) {
+    const spaceIndex = full.indexOf(" ");
+    return { label: spaceIndex >= 0 ? full.slice(spaceIndex + 1) : full, full };
+  }
+  return { label: full, full };
 }

@@ -1,6 +1,6 @@
 import { FileText, Sparkles } from "lucide-react";
-import { formatLocalDateTime } from "@/lib/format/date-time.js";
 import { cn } from "@/lib/utils";
+import { formatChatMessageTime } from "../lib/labels";
 
 export function UserMessage({
   text,
@@ -15,6 +15,7 @@ export function UserMessage({
   refs?: readonly string[];
   className?: string;
 }) {
+  const time = at ? formatChatMessageTime(at) : null;
   return (
     <div className={cn("flex flex-col items-end gap-1 pl-10 sm:pl-16", className)}>
       {(skillId || (refs && refs.length > 0)) ? (
@@ -39,9 +40,9 @@ export function UserMessage({
       <div className="bg-bubble-user border-hairline max-w-[85%] rounded-2xl rounded-tr-xs border px-4 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-foreground">
         {text}
       </div>
-      {at ? (
-        <time dateTime={at} className="text-muted-foreground/80 px-1 text-2xs tabular-nums">
-          {formatLocalDateTime(at)}
+      {time ? (
+        <time dateTime={at} title={time.full} className="text-muted-foreground/80 px-1 text-2xs tabular-nums">
+          {time.label}
         </time>
       ) : null}
     </div>

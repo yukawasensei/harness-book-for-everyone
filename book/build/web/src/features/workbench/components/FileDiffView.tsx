@@ -9,6 +9,12 @@ import { useFileDiffQuery } from "../hooks/use-workspace-files";
 import { buildDiffVersionOptions, resolveDefaultDiffPair } from "../lib/diff-options";
 import { parseUnifiedDiff } from "../lib/unified-diff";
 
+function diffSummary(rows: ReturnType<typeof parseUnifiedDiff>): string {
+  const added = rows.filter(row => row.kind === "add").length;
+  const removed = rows.filter(row => row.kind === "remove").length;
+  return added + removed === 0 ? "无差异" : `+${added} −${removed} 行`;
+}
+
 export function FileDiffView({
   projectId,
   path,
@@ -30,6 +36,8 @@ export function FileDiffView({
   const base = explicitBase ?? defaults?.base ?? null;
   const target = explicitTarget ?? defaults?.target ?? null;
   const options = buildDiffVersionOptions(snapshots, events, path, base ?? undefined, target ?? undefined);
+  const baseOption = base ? options.find(opt => opt.value === base) : undefined;
+  const targetOption = target ? options.find(opt => opt.value === target) : undefined;
   const diffQuery = useFileDiffQuery(projectId, path, base, target);
 
   if (!base || !target) {
@@ -50,11 +58,12 @@ export function FileDiffView({
           <select
             aria-label="对比基线版本"
             value={base}
+            title={baseOption?.title}
             onChange={e => onChangePair(e.target.value as WorkspaceDiffVersion, target)}
             className="h-7 max-w-52 rounded-md border border-input bg-background px-2 text-xs text-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             {options.map(opt => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
+              <option key={opt.value} value={opt.value} title={opt.title}>{opt.label}</option>
             ))}
           </select>
         </label>
@@ -75,19 +84,22 @@ export function FileDiffView({
           <select
             aria-label="对比目标版本"
             value={target}
+            title={targetOption?.title}
             onChange={e => onChangePair(base, e.target.value as WorkspaceDiffVersion)}
             className="h-7 max-w-52 rounded-md border border-input bg-background px-2 text-xs text-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             {options.map(opt => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
+              <option key={opt.value} value={opt.value} title={opt.title}>{opt.label}</option>
             ))}
           </select>
         </label>
 
         {diffQuery.data && (
-          <span className="ml-auto font-mono text-2xs text-muted-foreground">
-            {diffQuery.data.before_hash ? diffQuery.data.before_hash.slice(0, 7) : "无文件"} →{" "}
-            {diffQuery.data.after_hash ? diffQuery.data.after_hash.slice(0, 7) : "已删除"}
+          <span
+            className="ml-auto text-2xs text-muted-foreground"
+            title={`${diffQuery.data.before_hash ? diffQuery.data.before_hash.slice(0, 7) : "无文件"} → ${diffQuery.data.after_hash ? diffQuery.data.after_hash.slice(0, 7) : "已删除"}`}
+          >
+            {diffSummary(rows)}
           </span>
         )}
       </div>

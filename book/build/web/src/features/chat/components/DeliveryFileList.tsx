@@ -1,17 +1,15 @@
-import { ChevronDown, FileText } from "lucide-react";
+import { ChevronRight, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PendingDeliveryCard } from "../lib/aggregate-timeline";
 import type { OpenFileTabRequest } from "../lib/labels";
 
 export function DeliveryFileList({
   files,
-  collapsible,
   expanded,
   onToggle,
   onOpenFileTab,
 }: {
   files: PendingDeliveryCard["files"];
-  collapsible: boolean;
   expanded: boolean;
   onToggle: () => void;
   onOpenFileTab?: (request: OpenFileTabRequest) => void;
@@ -20,24 +18,22 @@ export function DeliveryFileList({
 
   return (
     <div className="space-y-1.5">
-      {collapsible ? (
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={onToggle}
-          className="text-muted-foreground hover:text-foreground flex cursor-pointer items-center gap-1.5 text-xs transition-colors duration-fast"
-        >
-          <ChevronDown
-            aria-hidden
-            className={cn(
-              "size-3.5 shrink-0 transition-transform duration-moderate ease-fluid",
-              !expanded && "-rotate-90",
-            )}
-          />
-          <span>{files.length} 个文件</span>
-        </button>
-      ) : null}
-      {!collapsible || expanded ? (
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={onToggle}
+        className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer items-center gap-1 text-xs transition-colors duration-fast"
+      >
+        <span>{files.length} 个文件</span>
+        <ChevronRight
+          aria-hidden
+          className={cn(
+            "size-3.5 shrink-0 transition-transform duration-moderate ease-fluid",
+            expanded && "rotate-90",
+          )}
+        />
+      </button>
+      {expanded ? (
         <ul className="space-y-1">
           {files.map(file => (
             <li key={file.path}>

@@ -5,11 +5,12 @@ export { ChatPane } from "./components/ChatPane";
 export { EmptyState } from "./components/EmptyState";
 export { UserMessage } from "./components/UserMessage";
 export { AssistantText } from "./components/AssistantText";
-export { ProcessLine } from "./components/ProcessLine";
+export { ProcessLine, shouldRenderProcessLine } from "./components/ProcessLine";
 export { ProcessStepList } from "./components/ProcessStepList";
 export { ComposerDock } from "./components/ComposerDock";
 export { QuestionCard, QuestionAnsweredLine } from "./components/QuestionCard";
 export { DeliveryCard, DeliveryResolvedLine } from "./components/DeliveryCard";
+export { DeliveryFileList } from "./components/DeliveryFileList";
 export { SystemNotice, type SystemNoticeType } from "./components/SystemNotice";
 export { Composer } from "./components/Composer";
 export {
@@ -38,6 +39,7 @@ export {
   formatRunDuration,
   formatStepDuration,
   formatFileAction,
+  formatChatMessageTime,
   type OpenFileTabRequest,
 } from "./lib/labels.js";
 export {

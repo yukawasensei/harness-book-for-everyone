@@ -51,7 +51,6 @@ function ProjectWorkPanel({ projectId }: WorkPanelProps) {
     for (const item of entries) if (item.kind === "file") map.set(item.path, item);
     return map;
   }, [entries]);
-  const hasStaleBoard = useMemo(() => entries.some(e => e.kind === "file" && e.stale), [entries]);
   const activeTab = state.tabsState.tabs.find(t => t.path === state.tabsState.activePath) ?? null;
 
   async function handleAssemble() {
@@ -93,13 +92,6 @@ function ProjectWorkPanel({ projectId }: WorkPanelProps) {
       onNewFile={dir => setCreateModal(c => ({ open: true, initialDir: dir, nonce: c.nonce + 1 }))}
       onRenameFile={setMoveEntry}
       onDeleteFile={setDeleteEntry}
-      onAssembleBoard={() => void handleAssemble()}
-      assembling={assembleMutation.isPending}
-      onExportBoard={() => void handleExport()}
-      exporting={exportMutation.isPending}
-      onOpenSnapshots={() => setSnapshotsOpen(true)}
-      snapshotCount={snapshots.length}
-      hasStaleBoard={hasStaleBoard}
     />
   );
 
@@ -123,12 +115,19 @@ function ProjectWorkPanel({ projectId }: WorkPanelProps) {
           <aside className="h-full w-60 shrink-0 overflow-hidden border-r border-border">{treeElement}</aside>
         )}
         {state.treeOpen && !state.inlineTree && (
-          <aside
-            ref={state.overlayRef}
-            className="absolute inset-y-0 left-0 z-sticky h-full w-64 max-w-[85%] overflow-hidden border-r border-border shadow-popover"
-          >
-            {treeElement}
-          </aside>
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => state.setTreeOpen(false)}
+              className="absolute inset-0 z-sticky bg-overlay/60 transition-opacity duration-fast"
+            />
+            <aside
+              ref={state.overlayRef}
+              className="absolute inset-y-0 left-0 z-overlay h-full w-64 max-w-[85%] overflow-hidden border-r border-border shadow-modal"
+            >
+              {treeElement}
+            </aside>
+          </>
         )}
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">

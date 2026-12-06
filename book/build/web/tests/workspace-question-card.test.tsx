@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   DeliveryCard,
+  DeliveryFileList,
   QuestionAnsweredLine,
   QuestionCard,
   aggregateTimeline,
@@ -44,6 +45,7 @@ test("提问卡停靠渲染与回答后时间线收拢为一行", () => {
   assert.match(html, /aria-keyshortcuts="2"/);
   assert.match(html, /<kbd[^>]*>1<\/kbd>/);
   assert.match(html, /确认选择/);
+  assert.match(html, /disabled:bg-muted/);
 
   const answeredHtml = renderToStaticMarkup(
     <QuestionAnsweredLine questionId="q1" prompt="请选择结尾基调" optionLabel="克制留白" />,
@@ -73,10 +75,20 @@ test("交稿卡展示文件入口、常规采用与改动冲突后按当前版�
     <DeliveryCard delivery={delivery} onAdopt={() => {}} onRequestChanges={() => {}} />,
   );
   assert.match(normalHtml, /待审交稿/);
-  assert.match(normalHtml, /story\.md/);
-  assert.match(normalHtml, /board\/S01\.md/);
+  assert.match(normalHtml, /2 个文件/);
+  assert.equal(normalHtml.match(/2 个文件/g)?.length, 1);
+  assert.match(normalHtml, /aria-expanded="false"/);
+  assert.doesNotMatch(normalHtml, /story\.md/);
+  assert.doesNotMatch(normalHtml, /board\/S01\.md/);
   assert.match(normalHtml, />采用</);
   assert.match(normalHtml, />要求修改</);
+
+  const expandedFilesHtml = renderToStaticMarkup(
+    <DeliveryFileList files={delivery.files} expanded={true} onToggle={() => {}} />,
+  );
+  assert.match(expandedFilesHtml, /story\.md/);
+  assert.match(expandedFilesHtml, /board\/S01\.md/);
+  assert.match(expandedFilesHtml, /打开预览/);
 
   const conflictHtml = renderToStaticMarkup(
     <DeliveryCard

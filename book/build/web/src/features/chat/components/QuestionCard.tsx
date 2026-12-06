@@ -101,6 +101,10 @@ export function QuestionCard({
           size="sm"
           loading={busy}
           disabled={busy || !selectedOption}
+          className={cn(
+            !busy &&
+              "disabled:border-border/80 disabled:bg-muted disabled:text-muted-foreground/60 disabled:border disabled:opacity-100 disabled:shadow-none",
+          )}
           onClick={() => {
             if (selectedOption) void onAnswer(question.id, selectedOption.id);
           }}
@@ -133,11 +137,11 @@ export function QuestionCard({
                   <span
                     aria-hidden
                     className={cn(
-                      "mt-1 flex size-3.5 shrink-0 items-center justify-center rounded-full border",
-                      selected ? "border-foreground" : "border-muted-foreground/50",
+                      "mt-1 flex size-3.5 shrink-0 items-center justify-center rounded-full border transition-colors duration-fast",
+                      selected ? "border-foreground bg-foreground" : "border-muted-foreground/50",
                     )}
                   >
-                    {selected ? <span className="bg-foreground size-1.5 rounded-full" /> : null}
+                    {selected ? <span className="bg-surface-3 size-1.5 rounded-full" /> : null}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="text-ui block font-medium">{option.label}</span>

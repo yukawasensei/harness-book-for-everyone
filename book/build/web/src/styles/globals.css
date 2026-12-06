@@ -464,7 +464,7 @@
     @apply border-l-2 border-model rounded-r-md p-2.5 text-xs;
   }
   .prompt-injected {
-    @apply border-l-2 border-injected rounded-r-md p-2.5 text-xs;
+    @apply border-l-2 border-injected bg-adopted-subtle/75 rounded-r-md p-2.5 text-xs;
   }
   /* react-resizable-panels 分隔条 */
   [data-separator] {

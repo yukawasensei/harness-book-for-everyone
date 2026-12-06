@@ -34,7 +34,7 @@ export function FileTabBar({
   }, [activePath]);
 
   return (
-    <header className="@container flex h-11 shrink-0 items-center gap-1.5 border-b border-border bg-background px-2">
+    <header className="@container flex h-11 shrink-0 items-center gap-1.5 border-b border-border bg-background px-2 lg:pr-13">
       <Button
         ref={treeToggleRef}
         type="button"
@@ -106,13 +106,13 @@ export function FileTabBar({
         type="button"
         variant="ghost"
         size="sm"
-        title="快照"
+        title={snapshotCount > 0 ? `快照 ${snapshotCount}` : "快照"}
         aria-label={snapshotCount > 0 ? `快照 ${snapshotCount}` : "快照"}
         onClick={onOpenSnapshots}
         className="h-7 shrink-0 gap-1 px-2 text-xs whitespace-nowrap text-secondary-foreground hover:text-foreground"
       >
         <History className="size-3.5 shrink-0" aria-hidden />
-        <span className="hidden whitespace-nowrap @[40rem]:inline">快照</span>
+        <span className="hidden whitespace-nowrap @[34rem]:inline">快照</span>
         {snapshotCount > 0 ? <span className="tabular-nums whitespace-nowrap">{snapshotCount}</span> : null}
       </Button>
     </header>

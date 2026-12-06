@@ -70,3 +70,16 @@ export function formatRelativeTime(value: string, now = Date.now()): string {
   if (delta < 31_536_000_000) return `${Math.floor(delta / 2_592_000_000)}mo`;
   return `${Math.floor(delta / 31_536_000_000)}y`;
 }
+
+const LEADING_DECORATION = /^[\s《》「」『』“”"'()（）[\]【】—–\-·•_#]+/;
+const LEADING_ONE_CLASSIFIER = /^一[个位部段场只座封张条名种群篇则幕]/;
+
+/** 收起左栏项目图标单字：跳过前导标点与常见“一+量词”前缀，避免“一”在方块中形似横杠。 */
+export function projectMonogram(title: string): string {
+  const stripped = title.trim().replace(LEADING_DECORATION, "");
+  const afterQuantifier = stripped.replace(LEADING_ONE_CLASSIFIER, "").trim();
+  const source = afterQuantifier || stripped;
+  const first = Array.from(source)[0];
+  if (!first) return "项";
+  return /^[a-z]$/.test(first) ? first.toUpperCase() : first;
+}

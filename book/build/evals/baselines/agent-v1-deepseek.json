@@ -1,0 +1,882 @@
+{
+  "pipeline_version": "reelloom-agent-v1",
+  "model": "deepseek/deepseek-flash",
+  "config": "deepseek",
+  "fake": false,
+  "thinking": "off",
+  "token_source": "sdk_provider_usage_including_cache",
+  "run_dir": "evals/runs/local/c1-eval/deepseek-2026-12-06T12-04-45-068Z-fc2fac03",
+  "planned": 6,
+  "repeat": 3,
+  "case_specs": [
+    {
+      "id": "ferry",
+      "source": "evals/fixtures/topic.json",
+      "title": "留给风的一格",
+      "genre": "生活短片",
+      "idea": "急着填满旧候船亭时刻表的志愿者，与坚持保留空白格的孩子争执后，决定用三分钟听完一位修表师没讲完的告别。",
+      "old_name": "何蔚",
+      "new_name": "叶澄",
+      "brief": {
+        "genre": "生活短片",
+        "audience": "喜欢社区日常与代际交流的成年观众",
+        "target_minutes": 1,
+        "theme": "给人留出开口和等待的时间",
+        "must_include": [
+          "何蔚",
+          "旧候船亭",
+          "时刻表"
+        ],
+        "avoid": [],
+        "max_locations": 1,
+        "max_characters": 3,
+        "sources": {
+          "genre": "user",
+          "audience": "user",
+          "target_minutes": "user",
+          "theme": "user",
+          "must_include": "user",
+          "avoid": "user",
+          "max_locations": "user",
+          "max_characters": "user"
+        }
+      }
+    },
+    {
+      "id": "comedy",
+      "genre": "喜剧",
+      "idea": "礼仪培训师误把道歉练习设成庆祝模式，与来退款的学员争着替对方鼓掌。",
+      "brief": {
+        "logline_hint": "礼仪培训师误把道歉练习设成庆祝模式，与来退款的学员争着替对方鼓掌。",
+        "genre": "喜剧",
+        "audience": "成年短片观众",
+        "target_minutes": 1,
+        "theme": "承认失误后建立平等关系",
+        "must_include": [
+          "宋弥",
+          "培训室",
+          "鼓掌牌",
+          "关键转折由主角的可见选择推动"
+        ],
+        "avoid": [
+          "不羞辱口音或身体",
+          "不用伤害式笑料"
+        ],
+        "max_locations": 1,
+        "max_characters": 2,
+        "visual_style": {
+          "medium": "实景短片",
+          "palette": "低饱和灰蓝",
+          "lighting": "柔和侧光",
+          "era": "当代",
+          "exceptions": [
+            {
+              "target_id": "P01",
+              "rule": "鼓掌牌使用亮黄色",
+              "reason": "误读指令要在远处可见"
+            }
+          ]
+        },
+        "sources": {
+          "logline_hint": "user",
+          "genre": "user",
+          "audience": "user",
+          "target_minutes": "user",
+          "theme": "user",
+          "must_include": "user",
+          "avoid": "user",
+          "max_locations": "user",
+          "max_characters": "user",
+          "visual_style": {
+            "medium": "user",
+            "palette": "user",
+            "lighting": "user",
+            "era": "user",
+            "exceptions": "user"
+          }
+        }
+      },
+      "source": "evals/creative/cases.json#comedy",
+      "title": "礼仪喜剧",
+      "old_name": "宋弥",
+      "new_name": "江遥"
+    }
+  ],
+  "stopped": null,
+  "attempted": 6,
+  "passed": 6,
+  "generation": {
+    "planned": 6,
+    "attempted": 6,
+    "structure_passed": 6,
+    "delivered": 6,
+    "turns": 99,
+    "duration_ms": 217423,
+    "usage": {
+      "input": 39152,
+      "output": 25677,
+      "cacheRead": 549248,
+      "cacheWrite": 0,
+      "totalTokens": 614077,
+      "cost": {
+        "input": 0.0117456,
+        "output": 0.030812400000000004,
+        "cacheRead": 0.0032954879999999996,
+        "cacheWrite": 0,
+        "total": 0.045853488
+      }
+    },
+    "usage_reported": 6,
+    "length_observed": 0,
+    "stop_reasons": {
+      "awaiting_review": 6
+    },
+    "failures": {}
+  },
+  "rename": {
+    "planned": 6,
+    "attempted": 6,
+    "structure_passed": 6,
+    "delivered": 6,
+    "turns": 53,
+    "duration_ms": 71180,
+    "usage": {
+      "input": 48528,
+      "output": 7610,
+      "cacheRead": 726912,
+      "cacheWrite": 0,
+      "totalTokens": 783050,
+      "cost": {
+        "input": 0.014558399999999999,
+        "output": 0.009132,
+        "cacheRead": 0.004361472,
+        "cacheWrite": 0,
+        "total": 0.028051872000000002
+      }
+    },
+    "usage_reported": 6,
+    "length_observed": 0,
+    "stop_reasons": {
+      "awaiting_review": 6
+    },
+    "failures": {},
+    "synchronized": 6
+  },
+  "attempts": [
+    {
+      "case_id": "ferry",
+      "repeat": 1,
+      "project": "projects/cb73771f-fbfc-4f89-b775-4c5e655fd602",
+      "session": "projects/cb73771f-fbfc-4f89-b775-4c5e655fd602/.reelloom/session/conversation.jsonl",
+      "generation": {
+        "run_id": "1b664f5e-0072-414d-8ca8-ee8a2531340e",
+        "trace": "projects/cb73771f-fbfc-4f89-b775-4c5e655fd602/.reelloom/runs/1b664f5e-0072-414d-8ca8-ee8a2531340e.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 38054,
+        "turns": 12,
+        "usage": {
+          "input": 5019,
+          "output": 4114,
+          "cacheRead": 57600,
+          "cacheWrite": 0,
+          "totalTokens": 66733,
+          "cost": {
+            "input": 0.0015057,
+            "output": 0.0049368,
+            "cacheRead": 0.0003456,
+            "cacheWrite": 0,
+            "total": 0.006788099999999998
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": [
+            "警告：分镜合计 37 秒，故事目标 60 秒，偏差超过 20%；请人工检查节奏与目标时长。"
+          ]
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": [
+            "警告：分镜合计 37 秒，故事目标 60 秒，偏差超过 20%；请人工检查节奏与目标时长。"
+          ]
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/C03.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "bible/P02.md",
+          "bible/P03.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null
+      },
+      "rename": {
+        "run_id": "902645df-ba33-4a3a-9022-c562b24434a2",
+        "trace": "projects/cb73771f-fbfc-4f89-b775-4c5e655fd602/.reelloom/runs/902645df-ba33-4a3a-9022-c562b24434a2.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 24037,
+        "turns": 8,
+        "usage": {
+          "input": 6960,
+          "output": 1362,
+          "cacheRead": 93824,
+          "cacheWrite": 0,
+          "totalTokens": 102146,
+          "cost": {
+            "input": 0.0020879999999999996,
+            "output": 0.0016343999999999998,
+            "cacheRead": 0.000562944,
+            "cacheWrite": 0,
+            "total": 0.004285344
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": [
+            "警告：分镜合计 37 秒，故事目标 60 秒，偏差超过 20%；请人工检查节奏与目标时长。"
+          ]
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": [
+            "警告：分镜合计 37 秒，故事目标 60 秒，偏差超过 20%；请人工检查节奏与目标时长。"
+          ]
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/C03.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "bible/P02.md",
+          "bible/P03.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null,
+        "synchronized": true,
+        "original_paths": [
+          "bible/C01.md",
+          "board/compiled/storyboard.md",
+          "board/S01.md",
+          "brief.md",
+          "script/S01.md",
+          "story.md"
+        ],
+        "remaining": [],
+        "missing_replacement": []
+      },
+      "rename_skipped": null,
+      "failure": null
+    },
+    {
+      "case_id": "ferry",
+      "repeat": 2,
+      "project": "projects/7fff8ad5-a869-4aca-8d92-394e2ff552ae",
+      "session": "projects/7fff8ad5-a869-4aca-8d92-394e2ff552ae/.reelloom/session/conversation.jsonl",
+      "generation": {
+        "run_id": "38452bc5-7a35-4052-8fce-ad01fabd13a9",
+        "trace": "projects/7fff8ad5-a869-4aca-8d92-394e2ff552ae/.reelloom/runs/38452bc5-7a35-4052-8fce-ad01fabd13a9.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 35102,
+        "turns": 12,
+        "usage": {
+          "input": 5417,
+          "output": 4255,
+          "cacheRead": 59904,
+          "cacheWrite": 0,
+          "totalTokens": 69576,
+          "cost": {
+            "input": 0.0016251,
+            "output": 0.005106,
+            "cacheRead": 0.000359424,
+            "cacheWrite": 0,
+            "total": 0.007090524000000001
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/C03.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "bible/P02.md",
+          "bible/P03.md",
+          "bible/P04.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null
+      },
+      "rename": {
+        "run_id": "2f11f909-0912-43f8-acaf-755ae10036fd",
+        "trace": "projects/7fff8ad5-a869-4aca-8d92-394e2ff552ae/.reelloom/runs/2f11f909-0912-43f8-acaf-755ae10036fd.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 9426,
+        "turns": 7,
+        "usage": {
+          "input": 7419,
+          "output": 1124,
+          "cacheRead": 80640,
+          "cacheWrite": 0,
+          "totalTokens": 89183,
+          "cost": {
+            "input": 0.0022257,
+            "output": 0.0013487999999999998,
+            "cacheRead": 0.00048384,
+            "cacheWrite": 0,
+            "total": 0.00405834
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/C03.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "bible/P02.md",
+          "bible/P03.md",
+          "bible/P04.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null,
+        "synchronized": true,
+        "original_paths": [
+          "bible/C01.md",
+          "board/compiled/storyboard.md",
+          "board/S01.md",
+          "brief.md",
+          "script/S01.md",
+          "story.md"
+        ],
+        "remaining": [],
+        "missing_replacement": []
+      },
+      "rename_skipped": null,
+      "failure": null
+    },
+    {
+      "case_id": "ferry",
+      "repeat": 3,
+      "project": "projects/24bce787-ac05-4d5f-823e-03b6bde2f265",
+      "session": "projects/24bce787-ac05-4d5f-823e-03b6bde2f265/.reelloom/session/conversation.jsonl",
+      "generation": {
+        "run_id": "1b09d928-f86c-4f3e-86c0-fcab7bb8b312",
+        "trace": "projects/24bce787-ac05-4d5f-823e-03b6bde2f265/.reelloom/runs/1b09d928-f86c-4f3e-86c0-fcab7bb8b312.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 27735,
+        "turns": 16,
+        "usage": {
+          "input": 6819,
+          "output": 4186,
+          "cacheRead": 86400,
+          "cacheWrite": 0,
+          "totalTokens": 97405,
+          "cost": {
+            "input": 0.0020457,
+            "output": 0.005023200000000001,
+            "cacheRead": 0.0005183999999999999,
+            "cacheWrite": 0,
+            "total": 0.0075873
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/C03.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "bible/P02.md",
+          "bible/P03.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null
+      },
+      "rename": {
+        "run_id": "6b42048d-1609-4431-9a6e-dd00fee32834",
+        "trace": "projects/24bce787-ac05-4d5f-823e-03b6bde2f265/.reelloom/runs/6b42048d-1609-4431-9a6e-dd00fee32834.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 7984,
+        "turns": 8,
+        "usage": {
+          "input": 7609,
+          "output": 1266,
+          "cacheRead": 110336,
+          "cacheWrite": 0,
+          "totalTokens": 119211,
+          "cost": {
+            "input": 0.0022826999999999995,
+            "output": 0.0015192,
+            "cacheRead": 0.000662016,
+            "cacheWrite": 0,
+            "total": 0.004463916
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/C03.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "bible/P02.md",
+          "bible/P03.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null,
+        "synchronized": true,
+        "original_paths": [
+          "bible/C01.md",
+          "bible/C02.md",
+          "board/compiled/storyboard.md",
+          "board/S01.md",
+          "brief.md",
+          "script/S01.md",
+          "story.md"
+        ],
+        "remaining": [],
+        "missing_replacement": []
+      },
+      "rename_skipped": null,
+      "failure": null
+    },
+    {
+      "case_id": "comedy",
+      "repeat": 1,
+      "project": "projects/468a3b08-3073-4c06-a26e-bbbb811e1e65",
+      "session": "projects/468a3b08-3073-4c06-a26e-bbbb811e1e65/.reelloom/session/conversation.jsonl",
+      "generation": {
+        "run_id": "ca4e602e-2922-4424-bdf5-9ace2d20d8be",
+        "trace": "projects/468a3b08-3073-4c06-a26e-bbbb811e1e65/.reelloom/runs/ca4e602e-2922-4424-bdf5-9ace2d20d8be.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 32329,
+        "turns": 19,
+        "usage": {
+          "input": 6355,
+          "output": 3739,
+          "cacheRead": 104448,
+          "cacheWrite": 0,
+          "totalTokens": 114542,
+          "cost": {
+            "input": 0.0019065,
+            "output": 0.0044868,
+            "cacheRead": 0.000626688,
+            "cacheWrite": 0,
+            "total": 0.007019987999999999
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null
+      },
+      "rename": {
+        "run_id": "c5d8841c-b4f1-4313-bee3-5eface1dc916",
+        "trace": "projects/468a3b08-3073-4c06-a26e-bbbb811e1e65/.reelloom/runs/c5d8841c-b4f1-4313-bee3-5eface1dc916.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 11217,
+        "turns": 12,
+        "usage": {
+          "input": 8108,
+          "output": 1361,
+          "cacheRead": 148480,
+          "cacheWrite": 0,
+          "totalTokens": 157949,
+          "cost": {
+            "input": 0.0024323999999999995,
+            "output": 0.0016332,
+            "cacheRead": 0.0008908799999999999,
+            "cacheWrite": 0,
+            "total": 0.00495648
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null,
+        "synchronized": true,
+        "original_paths": [
+          "bible/C01.md",
+          "board/compiled/storyboard.md",
+          "board/S01.md",
+          "brief.md",
+          "script/S01.md",
+          "story.md"
+        ],
+        "remaining": [],
+        "missing_replacement": []
+      },
+      "rename_skipped": null,
+      "failure": null
+    },
+    {
+      "case_id": "comedy",
+      "repeat": 2,
+      "project": "projects/f69420ad-13d4-43ff-85c5-df593de4ea86",
+      "session": "projects/f69420ad-13d4-43ff-85c5-df593de4ea86/.reelloom/session/conversation.jsonl",
+      "generation": {
+        "run_id": "03a85586-3dc5-4412-b998-48a9b502192a",
+        "trace": "projects/f69420ad-13d4-43ff-85c5-df593de4ea86/.reelloom/runs/03a85586-3dc5-4412-b998-48a9b502192a.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 28951,
+        "turns": 20,
+        "usage": {
+          "input": 8756,
+          "output": 4724,
+          "cacheRead": 127744,
+          "cacheWrite": 0,
+          "totalTokens": 141224,
+          "cost": {
+            "input": 0.0026267999999999994,
+            "output": 0.005668800000000001,
+            "cacheRead": 0.000766464,
+            "cacheWrite": 0,
+            "total": 0.009062064
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [
+          "edit_file: 找不到 old_text，请读取文件后使用原文"
+        ],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "bible/P02.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null
+      },
+      "rename": {
+        "run_id": "2dfc23a9-3d0f-405b-b436-b97bd5f2dbf1",
+        "trace": "projects/f69420ad-13d4-43ff-85c5-df593de4ea86/.reelloom/runs/2dfc23a9-3d0f-405b-b436-b97bd5f2dbf1.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 9554,
+        "turns": 9,
+        "usage": {
+          "input": 8358,
+          "output": 1223,
+          "cacheRead": 145664,
+          "cacheWrite": 0,
+          "totalTokens": 155245,
+          "cost": {
+            "input": 0.0025074000000000003,
+            "output": 0.0014676,
+            "cacheRead": 0.0008739839999999999,
+            "cacheWrite": 0,
+            "total": 0.004848984
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "bible/P02.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null,
+        "synchronized": true,
+        "original_paths": [
+          "bible/C01.md",
+          "board/compiled/storyboard.md",
+          "board/S01.md",
+          "brief.md",
+          "script/S01.md",
+          "story.md"
+        ],
+        "remaining": [],
+        "missing_replacement": []
+      },
+      "rename_skipped": null,
+      "failure": null
+    },
+    {
+      "case_id": "comedy",
+      "repeat": 3,
+      "project": "projects/3282be3f-e977-4a0a-ac4c-0adba8ca442e",
+      "session": "projects/3282be3f-e977-4a0a-ac4c-0adba8ca442e/.reelloom/session/conversation.jsonl",
+      "generation": {
+        "run_id": "98ccff24-54ef-4f6f-937a-c2fe860e50d4",
+        "trace": "projects/3282be3f-e977-4a0a-ac4c-0adba8ca442e/.reelloom/runs/98ccff24-54ef-4f6f-937a-c2fe860e50d4.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 55252,
+        "turns": 20,
+        "usage": {
+          "input": 6786,
+          "output": 4659,
+          "cacheRead": 113152,
+          "cacheWrite": 0,
+          "totalTokens": 124597,
+          "cost": {
+            "input": 0.0020357999999999995,
+            "output": 0.0055908,
+            "cacheRead": 0.0006789119999999999,
+            "cacheWrite": 0,
+            "total": 0.008305512
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "bible/P02.md",
+          "bible/P03.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null
+      },
+      "rename": {
+        "run_id": "70611b24-4d52-40b7-8b3f-57271df51c1a",
+        "trace": "projects/3282be3f-e977-4a0a-ac4c-0adba8ca442e/.reelloom/runs/70611b24-4d52-40b7-8b3f-57271df51c1a.jsonl",
+        "stop_reason": "awaiting_review",
+        "duration_ms": 8962,
+        "turns": 9,
+        "usage": {
+          "input": 10074,
+          "output": 1274,
+          "cacheRead": 147968,
+          "cacheWrite": 0,
+          "totalTokens": 159316,
+          "cost": {
+            "input": 0.0030222,
+            "output": 0.0015287999999999999,
+            "cacheRead": 0.000887808,
+            "cacheWrite": 0,
+            "total": 0.005438808
+          }
+        },
+        "observed_length": false,
+        "compactions": [],
+        "errors": [],
+        "check": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "assembly": {
+          "ok": true,
+          "errors": [],
+          "warnings": []
+        },
+        "delivered_files": [
+          "brief.md",
+          "story.md",
+          "script/S01.md",
+          "bible/C01.md",
+          "bible/C02.md",
+          "bible/L01.md",
+          "bible/P01.md",
+          "bible/P02.md",
+          "bible/P03.md",
+          "board/S01.md",
+          "board/compiled/storyboard.md"
+        ],
+        "delivered": true,
+        "failure": null,
+        "synchronized": true,
+        "original_paths": [
+          "bible/C01.md",
+          "board/compiled/storyboard.md",
+          "board/S01.md",
+          "brief.md",
+          "script/S01.md",
+          "story.md"
+        ],
+        "remaining": [],
+        "missing_replacement": []
+      },
+      "rename_skipped": null,
+      "failure": null
+    }
+  ]
+}

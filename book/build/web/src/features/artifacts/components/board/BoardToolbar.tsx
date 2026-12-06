@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { Download } from "lucide-react";
+import { Lock, PenLine } from "lucide-react";
 import type { Board } from "../../../../../../src/contracts/index.js";
-import { Button } from "@/components/ui/button";
 
 export function BoardToolbar({
   board,
@@ -9,7 +8,6 @@ export function BoardToolbar({
   version,
   isRevised,
   title,
-  onExport,
 }: {
   board: Board;
   revisionSummary?: ReactNode;
@@ -36,24 +34,18 @@ export function BoardToolbar({
           <p className="text-xs font-medium text-muted-foreground">
             共 {board.shots.length} 镜 · 合计 {totalDuration} 秒
           </p>
-          {onExport && (
-            <Button type="button" variant="outline" size="sm" onClick={onExport} className="h-8 gap-1.5 px-2.5 text-xs">
-              <Download className="size-3.5" aria-hidden />
-              <span>导出分镜</span>
-            </Button>
-          )}
         </div>
       </div>
 
       {revisionSummary}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-model shrink-0" aria-hidden="true" />
-          <span className="text-model font-medium">蓝＝AI 写的</span>
+        <span className="inline-flex items-center gap-1.5 font-medium text-secondary-foreground">
+          <PenLine className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span>AI 编写</span>
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-injected shrink-0" aria-hidden="true" />
-          <span className="text-injected font-medium">绿＝设定集原样带入</span>
+        <span className="inline-flex items-center gap-1.5 rounded-r border-l-2 border-injected bg-adopted-subtle/75 px-2 py-0.5 font-medium text-adopted-text">
+          <Lock className="size-3 shrink-0" aria-hidden="true" />
+          <span>设定集原样带入</span>
         </span>
       </div>
 

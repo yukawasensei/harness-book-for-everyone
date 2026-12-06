@@ -7,7 +7,7 @@ import { LeftRailHeader, LeftRailSettings } from "../src/app/LeftRail.js";
 import { ShellLayoutContext, type ShellLayoutApi } from "../src/app/shell-layout.js";
 import { ProjectRow } from "../src/features/sessions/components/ProjectRow.js";
 import { SessionList } from "../src/features/sessions/components/SessionList.js";
-import { collapsedRailProjects, groupProjectsByTime } from "../src/features/sessions/lib/project-groups.js";
+import { collapsedRailProjects, groupProjectsByTime, projectMonogram } from "../src/features/sessions/lib/project-groups.js";
 
 const now = new Date(2026, 11, 6, 12).getTime();
 
@@ -160,4 +160,33 @@ test("窄栏仅显示当前项目与最近 5 个项目", () => {
   assert.equal((html.match(/data-project-item="true"/g) ?? []).length, 6);
   assert.match(html, /aria-label="待处理"/);
   assert.match(html, /shadow-session-active/);
+});
+
+test("收起左栏项目图标单字跳过前导“一+量词”与标点，提升辨识度", () => {
+  assert.equal(projectMonogram("一个修表匠发现通往过去的车票"), "修");
+  assert.equal(projectMonogram("《旧时刻表》"), "旧");
+  assert.equal(projectMonogram("alpha"), "A");
+  assert.equal(projectMonogram("一"), "一");
+  assert.equal(projectMonogram(""), "项");
+
+  const shellApi: ShellLayoutApi = {
+    sessionsCollapsed: true,
+    workbenchCollapsed: false,
+    collapseSessions() {},
+    expandSessions() {},
+    toggleSessions() {},
+    collapseWorkbench() {},
+    expandWorkbench() {},
+    toggleWorkbench() {},
+  };
+  const projects = [{ ...project("watchmaker"), title: "一个修表匠发现通往过去的车票" }];
+  const html = renderToStaticMarkup(
+    <TooltipProvider>
+      <ShellLayoutContext.Provider value={shellApi}>
+        <SessionList projects={projects} selectedId="watchmaker" onSelect={() => {}} onCreate={() => {}} />
+      </ShellLayoutContext.Provider>
+    </TooltipProvider>,
+  );
+  assert.match(html, />修</);
+  assert.doesNotMatch(html, />一</);
 });

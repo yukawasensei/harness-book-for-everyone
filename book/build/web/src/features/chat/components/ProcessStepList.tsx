@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Circle, FileDiff } from "lucide-react";
 import { AgentOrb } from "@/components/common/AgentOrb";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,10 @@ import {
 } from "../lib/labels";
 import type { FileChangeRow } from "../lib/process-file-changes";
 
+function isAlertValidation(item: ProcessValidationItem): boolean {
+  return item.check.status === "error" || item.check.status === "warning";
+}
+
 function ValidationBlock({ item }: { item: ProcessValidationItem }) {
   const { check, scope } = item;
   const scopeLabel = getScopeDisplayLabel(scope);
@@ -23,9 +28,7 @@ function ValidationBlock({ item }: { item: ProcessValidationItem }) {
   const toneClass =
     check.status === "error"
       ? "border-error-border bg-error-subtle/60 text-error-text"
-      : check.status === "warning"
-        ? "border-pending-border bg-pending-subtle/60 text-pending-text"
-        : "border-hairline bg-surface-2 text-muted-foreground";
+      : "border-pending-border bg-pending-subtle/60 text-pending-text";
 
   return (
     <div className={cn("mt-1 rounded-md border px-2.5 py-1.5 text-xs", toneClass)}>
@@ -68,12 +71,14 @@ export function ProcessStepList({
   validations,
   errors,
   onOpenFileTab,
+  footer,
 }: {
   steps: readonly ProcessToolStep[];
   fileChanges: readonly FileChangeRow[];
   validations: readonly ProcessValidationItem[];
   errors: readonly ProcessErrorItem[];
   onOpenFileTab?: (request: OpenFileTabRequest) => void;
+  footer?: ReactNode;
 }) {
   return (
     <div className="border-hairline mt-2 ml-2 space-y-2.5 border-l pl-3.5 text-xs">
@@ -86,7 +91,7 @@ export function ProcessStepList({
               <li key={step.stepId} className="space-y-1">
                 <div className="flex items-center gap-2 text-foreground/90">
                   <StepIcon status={step.status} />
-                  <span className={cn("min-w-0 truncate", step.status === "failed" && "text-error-text")}>
+                  <span className={cn("shrink-0", step.status === "failed" && "text-error-text")}>
                     {label}
                   </span>
                   {step.detail ? (
@@ -94,6 +99,13 @@ export function ProcessStepList({
                       {step.detail}
                     </span>
                   ) : null}
+                  {step.validations
+                    .filter(item => !isAlertValidation(item))
+                    .map((item, idx) => (
+                      <span key={idx} className="text-muted-foreground shrink-0 text-2xs">
+                        · {getScopeDisplayLabel(item.scope)}{CHECK_STATUS_LABELS[item.check.status]}
+                      </span>
+                    ))}
                   {dur ? (
                     <span className="text-muted-foreground ml-auto shrink-0 font-mono text-2xs tabular-nums">
                       {dur}
@@ -103,7 +115,7 @@ export function ProcessStepList({
                 {step.errorMessage ? (
                   <p className="text-error-text pl-5 text-xs">{step.errorMessage}</p>
                 ) : null}
-                {step.validations.map((item, idx) => (
+                {step.validations.filter(isAlertValidation).map((item, idx) => (
                   <div key={idx} className="pl-5">
                     <ValidationBlock item={item} />
                   </div>
@@ -161,6 +173,7 @@ export function ProcessStepList({
           <span className="min-w-0 flex-1 break-words">{err.message}</span>
         </div>
       ))}
+      {footer ? <div className="pt-0.5">{footer}</div> : null}
     </div>
   );
 }

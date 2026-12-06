@@ -82,7 +82,10 @@ export function FileTreeRow({
             <FileText className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
           </>
         )}
-        <span className={cn("truncate", node.readOnly && "text-secondary-foreground")}>
+        <span
+          title={node.name}
+          className={cn("truncate", node.readOnly && "text-secondary-foreground")}
+        >
           {node.name}
         </span>
       </button>
@@ -118,7 +121,7 @@ export function FileTreeRow({
             <button
               type="button"
               aria-label={`更多操作 ${node.name}`}
-              className="flex size-6 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity duration-fast group-hover:opacity-100 focus-visible:opacity-100 hover:bg-accent hover:text-foreground data-[state=open]:opacity-100"
+              className="hidden size-6 items-center justify-center rounded text-muted-foreground group-hover:flex group-focus-within:flex focus-visible:flex hover:bg-accent hover:text-foreground data-[state=open]:flex"
             >
               <MoreHorizontal className="size-3.5" />
             </button>

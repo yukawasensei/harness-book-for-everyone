@@ -1,6 +1,4 @@
-import { Layers } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import {
   detectDomainKind,
   parseBibleEntryMarkdown,
@@ -57,12 +55,6 @@ export function WorkspaceFilePreview({
                 <div className="text-xs font-medium text-primary">单场分镜输入 · {parsed.sceneId}</div>
                 <h2 className="font-serif text-xl font-bold text-foreground">{parsed.sceneId} 镜头输入</h2>
               </div>
-              {onAssemble && (
-                <Button type="button" variant="outline" size="sm" disabled={assembling} onClick={onAssemble} className="h-8 gap-1.5 text-xs">
-                  <Layers className="size-3.5" aria-hidden />
-                  <span>{assembling ? "拼装中…" : "拼装分镜板"}</span>
-                </Button>
-              )}
             </div>
             <BoardSceneSection sceneId={parsed.sceneId} shots={parsed.shots} />
           </div>

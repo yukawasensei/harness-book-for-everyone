@@ -15,6 +15,17 @@ import {
 } from "../lib/process-reading-lock";
 import { ProcessStepList } from "./ProcessStepList";
 
+export function shouldRenderProcessLine(run: ProcessRunEntry): boolean {
+  if (run.status === "running" || run.status === "stopping") return true;
+  const hasDetails =
+    run.steps.length > 0 ||
+    groupProcessFileChanges(run).length > 0 ||
+    run.validations.length > 0 ||
+    run.errors.length > 0;
+  if (hasDetails) return true;
+  return Boolean(run.stopReason) && run.stopReason !== "stop";
+}
+
 export function ProcessLine({
   run,
   projectId,
@@ -111,14 +122,8 @@ export function ProcessLine({
     return () => { cancelled = true; };
   }, [preference]);
 
+  if (!shouldRenderProcessLine(run)) return null;
   const fileChanges = groupProcessFileChanges(run);
-  const hasDetails =
-    run.steps.length > 0 ||
-    fileChanges.length > 0 ||
-    run.validations.length > 0 ||
-    run.errors.length > 0;
-
-  if (!hasDetails && !active && !projectId) return null;
 
   const durationLabel = active
     ? formatRunDuration(liveElapsedMs)
@@ -173,8 +178,8 @@ export function ProcessLine({
             validations={run.validations}
             errors={run.errors}
             onOpenFileTab={onOpenFileTab}
+            footer={!active && projectId ? <RunRecordDialog projectId={projectId} recordId={run.runId} /> : undefined}
           />
-          {!active && projectId && <RunRecordDialog projectId={projectId} recordId={run.runId} />}
         </CollapsibleContent>
       </Collapsible>
     </div>

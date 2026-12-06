@@ -6,6 +6,44 @@ import { markdown } from "@codemirror/lang-markdown";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
 
+type MarkdownExtensionConfig = NonNullable<NonNullable<Parameters<typeof markdown>[0]>["extensions"]>;
+
+const yamlFrontmatter: MarkdownExtensionConfig = {
+  defineNodes: [
+    { name: "Frontmatter", block: true },
+    { name: "FrontmatterMark", style: tags.meta },
+    { name: "FrontmatterKey", style: tags.propertyName },
+  ],
+  parseBlock: [{
+    name: "Frontmatter",
+    before: "HorizontalRule",
+    parse(cx, line) {
+      // 顶层 Document 的 cx.depth 为 1，仅文档首行 --- 开启 frontmatter 块
+      if (cx.lineStart !== 0 || cx.depth > 1 || !/^---[ \t]*$/.test(line.text)) return false;
+      const from = cx.lineStart;
+      const children = [cx.elt("FrontmatterMark", from, from + line.text.length)];
+      let end = from + line.text.length;
+      while (cx.nextLine()) {
+        if (/^(?:---|\.\.\.)[ \t]*$/.test(line.text)) {
+          const markEnd = cx.lineStart + line.text.length;
+          children.push(cx.elt("FrontmatterMark", cx.lineStart, markEnd));
+          end = markEnd;
+          cx.nextLine();
+          break;
+        }
+        const keyMatch = /^([ \t]*[A-Za-z0-9_.-]+)(?=:)/.exec(line.text);
+        if (keyMatch) {
+          const leading = keyMatch[1].length - keyMatch[1].trimStart().length;
+          children.push(cx.elt("FrontmatterKey", cx.lineStart + leading, cx.lineStart + keyMatch[1].length));
+        }
+        end = cx.lineStart + line.text.length;
+      }
+      cx.addElement(cx.elt("Frontmatter", from, end, children));
+      return true;
+    },
+  }],
+};
+
 const editorTheme = EditorView.theme({
   "&": {
     height: "100%",
@@ -13,15 +51,21 @@ const editorTheme = EditorView.theme({
     color: "var(--foreground)",
     fontSize: "0.875rem",
     fontFamily: "var(--font-mono)",
+    fontVariantLigatures: "none",
+    fontFeatureSettings: '"liga" 0, "calt" 0, "dlig" 0',
   },
   ".cm-scroller": {
     overflow: "auto",
     lineHeight: "1.6",
     padding: "0.75rem 0",
+    fontFamily: "var(--font-mono)",
   },
   ".cm-content": {
     padding: "0 0.75rem 2rem 0.5rem",
     caretColor: "var(--foreground)",
+    fontFamily: "var(--font-mono)",
+    fontVariantLigatures: "none",
+    fontFeatureSettings: '"liga" 0, "calt" 0, "dlig" 0',
   },
   ".cm-gutters": {
     backgroundColor: "var(--paper)",
@@ -47,6 +91,7 @@ const markdownHighlight = HighlightStyle.define([
   { tag: tags.emphasis, fontStyle: "italic" },
   { tag: tags.link, textDecoration: "underline", color: "var(--secondary-foreground)" },
   { tag: tags.monospace, color: "var(--secondary-foreground)" },
+  { tag: tags.propertyName, color: "var(--secondary-foreground)" },
   { tag: tags.meta, color: "var(--muted-foreground)" },
   { tag: tags.quote, color: "var(--muted-foreground)" },
 ]);
@@ -85,9 +130,10 @@ export function MarkdownEditor({
         lineNumbers(),
         highlightActiveLine(),
         history(),
-        markdown(),
+        markdown({ extensions: [yamlFrontmatter] }),
         syntaxHighlighting(markdownHighlight),
         editorTheme,
+        EditorView.contentAttributes.of({ spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
         EditorView.lineWrapping,
         readOnlyCompartment.of([
           EditorState.readOnly.of(readOnly),

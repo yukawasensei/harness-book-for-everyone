@@ -3,6 +3,7 @@ import { AlertCircle } from "lucide-react";
 import type { WorkspaceChangedFile } from "@server/protocol";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import type { DeliveryConflictState } from "../hooks/use-project-workspace";
 import type { PendingDeliveryCard } from "../lib/aggregate-timeline";
 import type { OpenFileTabRequest } from "../lib/labels";
@@ -66,14 +67,13 @@ export function DeliveryCard({
   onRequestChanges: (deliveryId: string, text: string) => Promise<void> | void;
   onOpenFileTab?: (request: OpenFileTabRequest) => void;
 }) {
-  const collapsibleFiles = delivery.files.length > 3;
-  const [filesExpanded, setFilesExpanded] = useState(!collapsibleFiles);
+  const [filesExpanded, setFilesExpanded] = useState(false);
   const [editingChanges, setEditingChanges] = useState(false);
   const [note, setNote] = useState("");
   const prevIdRef = useRef(delivery.id);
   if (prevIdRef.current !== delivery.id) {
     prevIdRef.current = delivery.id;
-    setFilesExpanded(!collapsibleFiles);
+    if (filesExpanded) setFilesExpanded(false);
     if (editingChanges) setEditingChanges(false);
     if (note) setNote("");
   }
@@ -83,7 +83,6 @@ export function DeliveryCard({
   return (
     <ComposerDock
       label="待审交稿"
-      headerMeta={`${delivery.files.length} 个文件`}
       collapsedSummary={delivery.summary}
       resetKey={delivery.id}
       busy={busy}
@@ -104,6 +103,10 @@ export function DeliveryCard({
               size="sm"
               loading={busy}
               disabled={busy || !note.trim()}
+              className={cn(
+                !busy &&
+                  "disabled:border-border/80 disabled:bg-muted disabled:text-muted-foreground/60 disabled:border disabled:opacity-100 disabled:shadow-none",
+              )}
               onClick={() => {
                 void Promise.resolve(onRequestChanges(delivery.id, note)).then(() => {
                   setEditingChanges(false);
@@ -157,7 +160,6 @@ export function DeliveryCard({
 
         <DeliveryFileList
           files={delivery.files}
-          collapsible={collapsibleFiles}
           expanded={filesExpanded}
           onToggle={() => setFilesExpanded(prev => !prev)}
           onOpenFileTab={onOpenFileTab}

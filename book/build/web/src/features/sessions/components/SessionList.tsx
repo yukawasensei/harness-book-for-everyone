@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { displayProjectTitle } from "../lib/display-project-title";
-import { collapsedRailProjects, filterProjects, projectAttention } from "../lib/project-groups";
+import { collapsedRailProjects, filterProjects, projectAttention, projectMonogram } from "../lib/project-groups";
 import { ProjectList } from "./ProjectList";
 
 /** 左栏项目列表：按时间分组、运行/待处理标记、悬停菜单与收起态图标栏。 */
@@ -100,11 +100,11 @@ export function SessionList({
     const visibleProjects = collapsedRailProjects(filtered, selectedId, 5);
     return (
       <ScrollArea className="h-full min-h-0 w-full">
-        <ul className="flex flex-col items-center gap-1.5 py-2" aria-label="项目列表">
+        <ul className="border-hairline mx-2 flex flex-col items-center gap-1.5 border-t py-2" aria-label="项目列表">
           {visibleProjects.map(project => {
             const title = displayProjectTitle(project.title || "未命名项目");
             const selected = selectedId === project.id;
-            const initial = Array.from(title)[0] ?? "项";
+            const initial = projectMonogram(title);
             const attention = projectAttention(project);
             return (
               <li key={project.id} data-project-id={project.id}>
@@ -117,10 +117,10 @@ export function SessionList({
                       aria-current={selected ? "page" : undefined}
                       aria-label={title}
                       className={cn(
-                        "text-ui relative flex size-9 cursor-pointer items-center justify-center rounded-lg border transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                        "relative flex size-9 cursor-pointer items-center justify-center rounded-lg border text-sm leading-none transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring",
                         selected
                           ? "bg-surface-3 border-border text-foreground shadow-session-active font-semibold"
-                          : "text-sidebar-foreground/80 hover:bg-accent hover:text-foreground border-transparent",
+                          : "bg-surface-2/80 border-hairline text-secondary-foreground hover:bg-accent hover:border-border hover:text-foreground font-medium",
                       )}
                     >
                       {attention === "running" ? (

@@ -101,7 +101,11 @@ export function FilePaneHeader({
             disabled={!dirty && !hasConflict}
             title="保存 (Ctrl/Cmd+S)"
             onClick={onSave}
-            className="h-7 gap-1 px-2.5 text-xs"
+            className={cn(
+              "h-7 gap-1 px-2.5 text-xs",
+              !saving &&
+                "disabled:border disabled:border-border/80 disabled:bg-muted disabled:text-muted-foreground/60 disabled:opacity-100 disabled:shadow-none",
+            )}
           >
             <Save className="size-3.5" aria-hidden />
             <span>保存</span>

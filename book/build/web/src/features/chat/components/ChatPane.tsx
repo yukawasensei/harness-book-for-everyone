@@ -9,7 +9,7 @@ import { AssistantText } from "./AssistantText";
 import { Composer } from "./Composer";
 import { DeliveryCard, DeliveryResolvedLine } from "./DeliveryCard";
 import { EmptyState } from "./EmptyState";
-import { ProcessLine } from "./ProcessLine";
+import { ProcessLine, shouldRenderProcessLine } from "./ProcessLine";
 import { QuestionAnsweredLine, QuestionCard } from "./QuestionCard";
 import { SystemNotice } from "./SystemNotice";
 import { UserMessage } from "./UserMessage";
@@ -72,112 +72,63 @@ export function ChatPane({
   }
 
   const isEmpty = !loading && entries.length === 0 && !pendingCard;
+  const visibleEntries = entries.filter(entry => entry.kind !== "process_run" || shouldRenderProcessLine(entry));
+  const dockCard = pendingCard ? (
+    pendingCard.kind === "question" ? (
+      <QuestionCard question={pendingCard} busy={cardBusy || running} onAnswer={onAnswerQuestion} />
+    ) : (
+      <DeliveryCard
+        delivery={pendingCard}
+        busy={cardBusy || running}
+        conflict={deliveryConflict}
+        onAdopt={onAdoptDelivery}
+        onRequestChanges={onRequestDeliveryChanges}
+        onOpenFileTab={onOpenFileTab}
+      />
+    )
+  ) : undefined;
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col" aria-label="对话">
-      <div
-        ref={viewportRef}
-        data-slot="message-scroller-viewport"
-        onScroll={handleScroll}
-        className="space-y-chat-item min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6"
-        aria-label="时间线"
-      >
-        {loading ? (
-          <div className="text-muted-foreground flex items-center gap-2 text-xs select-none">
-            <AgentOrb size="sm" aria-label="正在读取时间线" />
-            <span>正在读取时间线…</span>
-          </div>
-        ) : null}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <div
+          ref={viewportRef}
+          data-slot="message-scroller-viewport"
+          onScroll={handleScroll}
+          className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-7 sm:px-6"
+          aria-label="时间线"
+        >
+          {loading ? (
+            <div className="text-muted-foreground flex items-center gap-2 text-xs select-none">
+              <AgentOrb size="sm" aria-label="正在读取时间线" />
+              <span>正在读取时间线…</span>
+            </div>
+          ) : null}
 
-        {isEmpty ? <EmptyState onSelectPrompt={setDraft} /> : null}
+          {isEmpty ? <EmptyState onSelectPrompt={setDraft} /> : null}
 
-        {entries.map(entry => {
-          if (entry.kind === "user_message") {
-            return (
-              <UserMessage
-                key={entry.id}
-                text={entry.text}
-                at={entry.at}
-                skillId={entry.skillId}
-                refs={entry.refs}
-              />
-            );
-          }
-          if (entry.kind === "process_run") {
-            return (
-              <ProcessLine
-                key={entry.id}
-                run={entry}
-                projectId={projectId}
-                waitingForInput={Boolean(pendingCard)}
-                onOpenFileTab={onOpenFileTab}
-              />
-            );
-          }
-          if (entry.kind === "assistant_message") {
-            return (
-              <AssistantText
-                key={entry.id}
-                text={entry.text}
-                at={entry.at}
-                streaming={entry.streaming}
-                showHeader={entry.showHeader}
-              />
-            );
-          }
-          if (entry.kind === "question_resolved") {
-            return (
-              <QuestionAnsweredLine
-                key={entry.id}
-                questionId={entry.questionId}
-                prompt={entry.prompt}
-                optionLabel={entry.optionLabel}
-                superseded={entry.superseded}
-              />
-            );
-          }
-          if (entry.kind === "delivery_resolved") {
-            return (
-              <DeliveryResolvedLine
-                key={entry.id}
-                entry={entry}
-                onOpenFileTab={onOpenFileTab}
-              />
-            );
-          }
-          return (
-            <SystemNotice
-              key={entry.id}
-              type="error"
-              title="执行出错"
-              message={entry.message}
-            />
-          );
-        })}
+          {visibleEntries.map((entry, index) => (
+            <div key={entry.id} className={index === 0 ? undefined : entry.kind === "user_message" ? "mt-7" : "mt-3"}>
+              {entry.kind === "user_message" ? (
+                <UserMessage text={entry.text} at={entry.at} skillId={entry.skillId} refs={entry.refs} />
+              ) : entry.kind === "process_run" ? (
+                <ProcessLine run={entry} projectId={projectId} waitingForInput={Boolean(pendingCard)} onOpenFileTab={onOpenFileTab} />
+              ) : entry.kind === "assistant_message" ? (
+                <AssistantText text={entry.text} at={entry.at} streaming={entry.streaming} showHeader={entry.showHeader} />
+              ) : entry.kind === "question_resolved" ? (
+                <QuestionAnsweredLine questionId={entry.questionId} prompt={entry.prompt} optionLabel={entry.optionLabel} superseded={entry.superseded} />
+              ) : entry.kind === "delivery_resolved" ? (
+                <DeliveryResolvedLine entry={entry} onOpenFileTab={onOpenFileTab} />
+              ) : (
+                <SystemNotice type="error" title="执行出错" message={entry.message} />
+              )}
+            </div>
+          ))}
 
-        <div ref={bottomRef} />
-      </div>
-
-      {pendingCard ? (
-        <div className="flex max-h-[45%] min-h-0 flex-col px-3 pt-1 sm:px-3.5">
-          {pendingCard.kind === "question" ? (
-            <QuestionCard
-              question={pendingCard}
-              busy={cardBusy || running}
-              onAnswer={onAnswerQuestion}
-            />
-          ) : (
-            <DeliveryCard
-              delivery={pendingCard}
-              busy={cardBusy || running}
-              conflict={deliveryConflict}
-              onAdopt={onAdoptDelivery}
-              onRequestChanges={onRequestDeliveryChanges}
-              onOpenFileTab={onOpenFileTab}
-            />
-          )}
+          <div ref={bottomRef} />
         </div>
-      ) : null}
+        <div aria-hidden="true" className="from-transparent to-chat pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-b" />
+      </div>
 
       <Composer
         value={draft}
@@ -192,6 +143,7 @@ export function ChatPane({
         sending={sending}
         stopping={stopping}
         errorMessage={errorMessage}
+        dock={dockCard}
       />
     </section>
   );

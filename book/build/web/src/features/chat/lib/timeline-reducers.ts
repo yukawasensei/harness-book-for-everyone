@@ -83,6 +83,8 @@ export function applyRunOrToolEvent(s: AggregationState, event: WorkspaceEvent):
       actor: event.data.actor, stepId: event.data.step_id, validations: [],
     };
     s.changesById.set(change.changeId, change);
+    const writer = change.stepId ? s.stepsByKey.get(`${event.run_id}:${change.stepId}`) : undefined;
+    if (writer && !writer.detail) writer.detail = change.path;
     run.fileChanges.push(change);
     return true;
   }

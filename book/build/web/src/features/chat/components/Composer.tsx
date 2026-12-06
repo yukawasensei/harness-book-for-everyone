@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AlertCircle, ArrowUp, AtSign, Sparkles, Square } from "lucide-react";
 import type { WorkspaceEntry } from "@server/protocol";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { FileRefPopupMenu, SkillPopupMenu, type ComposerMenuHandle } from "./Com
 
 export function Composer({
   value, onChange, onSend, onAbort, placeholder, skills = [], files = [],
-  modelLabel, running, sending, stopping, errorMessage, className,
+  modelLabel, running, sending, stopping, errorMessage, dock, className,
 }: {
   value: string;
   onChange: (val: string) => void;
@@ -26,6 +26,7 @@ export function Composer({
   sending?: boolean;
   stopping?: boolean;
   errorMessage?: string;
+  dock?: ReactNode;
   className?: string;
 }) {
   const submissionRef = useRef(false);
@@ -122,14 +123,14 @@ export function Composer({
   const canSend = !disabled && Boolean(value.trim());
 
   return (
-    <div className={cn("space-y-2 p-3 sm:p-3.5", className)}>
+    <div className={cn("shrink-0 space-y-2 p-3 sm:p-3.5", dock && "pt-0 sm:pt-0", className)}>
       {errorMessage ? (
         <div role="alert" className="border-error-border bg-error-subtle text-error-text flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs">
           <AlertCircle className="size-3.5 shrink-0" />
           <span className="min-w-0 flex-1 break-words whitespace-pre-wrap">{errorMessage}</span>
         </div>
       ) : null}
-      <form onSubmit={e => void handleSubmit(e)} className="relative">
+      <div className="relative">
         {!disabled && activeMenu === "slash" && skills.length > 0 ? (
           <SkillPopupMenu menuRef={menuRef} skills={skills} query={trigger?.kind === "slash" ? trigger.query : ""}
             activeId={skillId} onSelect={handleSelectSkill} onDismiss={() => { setTrigger(null); setManualMenu(null); }} />
@@ -138,8 +139,16 @@ export function Composer({
           <FileRefPopupMenu menuRef={menuRef} entries={files} query={trigger?.kind === "at" ? trigger.query : ""}
             selectedPaths={refs} onSelect={handleSelectFile} onDismiss={() => { setTrigger(null); setManualMenu(null); }} />
         ) : null}
-
-        <div className="border-border bg-surface-3 shadow-card focus-within:border-ring/70 focus-within:ring-ring/20 rounded-xl border p-2.5 transition-all duration-fast ease-fluid focus-within:ring-2">
+        {dock ? <div className="mx-3.5 -mb-px flex flex-col">{dock}</div> : null}
+        <form onSubmit={e => void handleSubmit(e)}>
+          <div
+            className={cn(
+              "relative z-10 rounded-xl border p-2.5 transition-[border-color,box-shadow,background-color] duration-fast ease-fluid",
+              disabled
+                ? "border-border/80 bg-surface-2 shadow-none focus-within:border-ring/70"
+                : "border-border bg-surface-3 shadow-card focus-within:border-ring/70 focus-within:shadow-popover",
+            )}
+          >
           <ComposerChips skillId={skillId} activeSkill={activeSkill} refs={refs} disabled={disabled}
             onClearSkill={() => setSkillId(undefined)} onRemoveRef={path => setRefs(prev => prev.filter(p => p !== path))} />
           <Textarea
@@ -150,7 +159,7 @@ export function Composer({
             onCompositionStart={() => { isComposingRef.current = true; }}
             onCompositionEnd={() => { isComposingRef.current = false; }}
             placeholder={placeholder ?? "描述你的想法…"} maxLength={8000} disabled={disabled} rows={2}
-            className="h-[var(--composer-height,3.5rem)] min-h-[3.5rem] max-h-[10.5rem] w-full resize-none border-0 bg-transparent p-1 text-sm shadow-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:outline-none"
+            className="h-[var(--composer-height,3.5rem)] min-h-[3.5rem] max-h-[10.5rem] w-full resize-none border-0 bg-transparent p-1 text-sm shadow-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none"
           />
           <div className="mt-1 flex min-h-8 items-center justify-between gap-2 pt-0.5">
             <div className="flex min-w-0 items-center gap-1">
@@ -184,8 +193,9 @@ export function Composer({
               </Button>
             )}
           </div>
-        </div>
-      </form>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

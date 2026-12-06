@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "tsx src/cli.ts",
-    "test": "tsx --tsconfig ./web/tsconfig.json --import ./scripts/register-web-aliases.mjs --test src/*.test.ts src/agent-v2/*.test.ts web/tests/*.test.ts web/tests/*.test.tsx",
+    "test": "tsx --tsconfig ./web/tsconfig.json --import ./scripts/register-web-aliases.mjs --test src/*.test.ts src/agent-v2/*.test.ts src/eval/*.test.ts web/tests/*.test.ts web/tests/*.test.tsx",
     "test:one": "node scripts/test-one.mjs",
     "lint": "eslint web/src",
     "typecheck": "tsc --noEmit && tsc -p web/tsconfig.json --noEmit",

@@ -11,6 +11,7 @@ import {
   getStopReasonLabel,
   getToolDisplayLabel,
   resolveProcessOpenState,
+  shouldRenderProcessLine,
 } from "../src/features/chat/index.js";
 
 const t = (sec: number) => new Date(Date.UTC(2026, 11, 6, 10, 0, sec)).toISOString();
@@ -110,4 +111,40 @@ test("过程行阅读锁与折叠渲染：运行中展开，阅读锁期间不�
   );
   assert.match(finishedHtml, /已运行 2m31s/);
   assert.match(finishedHtml, /1 步/);
+});
+
+test("纯文字回复（无工具调用）的过程行即使有 projectId 也不渲染", () => {
+  const pureTextEvents: WorkspaceEvent[] = [
+    { seq: 1, at: t(0), type: "message", run_id: null, data: { id: "u1", role: "user", text: "请查看这个文件" } },
+    { seq: 2, at: t(1), type: "run_started", run_id: "r4", data: { message_id: "a4", model: "deepseek-chat" } },
+    { seq: 3, at: t(2), type: "message", run_id: "r4", data: { id: "a4", role: "assistant", text: "这是纯文字回复。" } },
+    { seq: 4, at: t(3), type: "run_finished", run_id: "r4", data: { stop_reason: "stop", duration_ms: 320, turns: 1 } },
+  ];
+  const { entries } = aggregateTimeline(pureTextEvents);
+  const run = entries.find(entry => entry.kind === "process_run");
+  assert.ok(run && run.kind === "process_run");
+  assert.equal(shouldRenderProcessLine(run), false);
+  assert.equal(renderToStaticMarkup(<ProcessLine run={run} projectId="p1" />), "");
+
+  assert.equal(
+    shouldRenderProcessLine({
+      kind: "process_run",
+      id: "run:r5",
+      runId: "r5",
+      at: t(0),
+      status: "running",
+      steps: [],
+      fileChanges: [],
+      validations: [],
+      errors: [],
+    }),
+    true,
+  );
+  assert.equal(
+    shouldRenderProcessLine({
+      ...run,
+      steps: [{ stepId: "s1", tool: "read_file", title: "read_file", status: "succeeded", validations: [] }],
+    }),
+    true,
+  );
 });
