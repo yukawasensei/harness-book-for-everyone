@@ -5,12 +5,12 @@ import {
   validateArtifact, validateBibleCoverage, validateBrief, type Board, type BoardShotInput, type Scene, type Stage,
 } from "../contracts/index.js";
 import { StoredBriefSchema } from "../contracts/brief.js";
-import { MarkdownError, parseBibleEntry, parseBoardScene, parseDocument, parseScript, parseStory } from "./markdown.js";
+import { MarkdownError, ScriptDialogueError, parseBibleEntry, parseBoardScene, parseDocument, parseScript, parseStory } from "./markdown.js";
 import { COMPILED_BOARD, Workspace } from "./workspace.js";
 import type { WorkspaceCheck, WorkspaceIssue } from "../server/protocol.js";
 
 export type CheckScope = Stage | "brief" | "all";
-export type Finding = { file: string; field: string; shot?: string; message: string; type: "格式错" | "漏文件" | "越界写" };
+export type Finding = { file: string; field: string; shot?: string; line?: number; message: string; type: "格式错" | "漏文件" | "越界写" };
 export type CheckResult = { ok: boolean; errors: Finding[]; warnings: string[] };
 
 function errorMessage(error: unknown): string {
@@ -41,6 +41,7 @@ export function inspect(workspace: Workspace, scope: CheckScope = "all") {
             : file === "bible/" && slot ? `bible/${slot}.md` : file;
         errors.push({
           file: located, shot, field: error instanceof MarkdownError ? error.field : field,
+          ...(error instanceof ScriptDialogueError ? { line: error.line } : {}),
           message: absent ? "缺少文件或目录" : issue.replaceAll(workspace.root + "/", ""),
           type: absent ? "漏文件" : "格式错",
         });
@@ -153,9 +154,11 @@ export function scopeFor(path: string): CheckScope | undefined {
 export function publicCheck(result?: CheckResult, path?: string): WorkspaceCheck {
   if (!result) return { status: "unchecked", issues: [] };
   const issues: WorkspaceIssue[] = result.errors.filter(issue => !path || issue.file === path)
-    .map(({ file, field, message, type, shot }) => ({
+    .map(({ file, field, message, type, shot, line }) => ({
       path: file, field, message, severity: "error",
-      hint: type === "漏文件" ? `请补齐 ${file}。` : `请检查${shot ? `镜头 ${shot} 的` : ""}${field}并重新校验。`,
+      ...(line === undefined ? {} : { line }),
+      hint: line !== undefined ? "请按报错中的行号修改正文。"
+        : type === "漏文件" ? `请补齐 ${file}。` : `请检查${shot ? `镜头 ${shot} 的` : ""}${field}并重新校验。`,
     }));
   if (!path || path === COMPILED_BOARD) for (const message of result.warnings) {
     issues.push({ path: COMPILED_BOARD, message, severity: "warning", hint: "检查镜头时长与故事目标时长。" });

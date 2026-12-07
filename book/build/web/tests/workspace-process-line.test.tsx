@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { WorkspaceEvent } from "../../src/server/protocol.js";
 import {
   ProcessLine,
+  ProcessStepList,
   aggregateTimeline,
   formatFileAction,
   formatRunDuration,
@@ -15,6 +16,58 @@ import {
 } from "../src/features/chat/index.js";
 
 const t = (sec: number) => new Date(Date.UTC(2026, 11, 6, 10, 0, sec)).toISOString();
+
+test("简报校验卡片用中文说明格式错误，建议保留字段名", () => {
+  const errors = [
+    { field: "/duration", message: "schema is false", hint: "请检查/duration并重新校验。" },
+    { field: "/", message: "must not have additional properties", hint: "请检查/并重新校验。" },
+    { field: "/", message: "must have required properties sources", hint: "请检查/并重新校验。" },
+    { field: "/genre", message: "must be string", hint: "请检查/genre并重新校验。" },
+    { field: "brief", message: "项目简报字段 genre 的值与来源必须一一对应", hint: "请检查brief并重新校验。" },
+  ];
+  const html = renderToStaticMarkup(
+    <ProcessStepList
+      steps={[]}
+      fileChanges={[]}
+      validations={[{
+        scope: "brief",
+        check: { status: "error", issues: errors.map(issue => ({ path: "brief.md", severity: "error", ...issue })) },
+      }]}
+      errors={[]}
+    />,
+  );
+
+  assert.match(html, /简报校验/);
+  assert.match(html, /不允许额外字段 duration/);
+  assert.match(html, /不允许额外字段<\/span>/);
+  assert.match(html, /缺少字段 sources/);
+  assert.match(html, /genre 必须是文字/);
+  assert.match(html, /genre 的值与来源必须一一对应/);
+  assert.match(html, /请检查字段 duration 后重新校验/);
+  assert.match(html, /请检查字段 genre 后重新校验/);
+  assert.match(html, /请按简报格式修改 YAML 字段后重新校验/);
+  assert.doesNotMatch(html, /schema is false|must not have|must have required|must be string|请检查\/|\/(?:duration|genre)/);
+});
+
+test("剧本校验卡片保留出错行与改法原文", () => {
+  const message = "第 7 行「**沈默**（来源场）：……」 角色名后不能接括号说明。改为「**沈默**：（来源场）……」。";
+  const hint = "请按报错中的行号修改正文。";
+  const html = renderToStaticMarkup(
+    <ProcessStepList
+      steps={[]}
+      fileChanges={[]}
+      validations={[{
+        scope: "script",
+        check: { status: "error", issues: [{ path: "script/S01.md", severity: "error", field: "lines", line: 7, message, hint }] },
+      }]}
+      errors={[]}
+    />,
+  );
+
+  assert.ok(html.includes(message));
+  assert.ok(html.includes(hint));
+  assert.match(html, /script\/S01\.md:7/);
+});
 
 test("过程行聚合：工具步骤按 step_id 更新，文件改动与校验回填，流式文本由最终消息替换", () => {
   const events: WorkspaceEvent[] = [

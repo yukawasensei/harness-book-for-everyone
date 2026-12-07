@@ -4,6 +4,10 @@ import { MarkdownError, checkFileId, sections } from "../contracts/markdown-stru
 
 export { MarkdownError };
 
+export class ScriptDialogueError extends MarkdownError {
+  constructor(message: string, readonly line: number) { super("lines", message); }
+}
+
 function mapping(value: unknown, field: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new MarkdownError(field, "须为 YAML 映射");
@@ -27,7 +31,10 @@ export function parseDocument(source: string) {
   } catch (error) {
     throw new MarkdownError("front-matter", `YAML 解析失败：${(error as Error).message}`);
   }
-  return { frontmatter, body: text.slice(offset + closing[0].length).trim() };
+  const untrimmedBody = text.slice(offset + closing[0].length);
+  const body = untrimmedBody.trimStart();
+  const bodyStartLine = text.slice(0, text.length - body.length).split("\n").length;
+  return { frontmatter, body: body.trimEnd(), bodyStartLine };
 }
 
 function bodyFields(frontmatter: Record<string, unknown>, values: Record<string, unknown>) {
@@ -49,29 +56,52 @@ export function parseStory(source: string) {
 }
 
 export function parseScript(source: string, sceneId: string) {
-  const { frontmatter, body } = parseDocument(source);
+  const { frontmatter, body, bodyStartLine } = parseDocument(source);
   checkFileId(frontmatter.scene_id, sceneId, "scene_id");
   const result: Array<{ kind: "action" | "dialogue"; text: string; character?: string }> = [];
+  const dialogueErrors: string[] = [];
+  const maxDialogueErrors = 5;
+  let errorCount = 0;
+  let firstErrorLine = 0;
   let action: string[] = [];
   const finishAction = () => {
     if (action.length) result.push({ kind: "action", text: action.join("\n") });
     action = [];
   };
-  for (const raw of body.split("\n")) {
+  for (const [index, raw] of body.split("\n").entries()) {
     const line = raw.trim();
-    const speech = /^\*\*(.*?)\*\*[：:]\s*(.*)$/.exec(line);
+    const performanceNote = /^(\*\*(?:(?!\*\*).)+\*\*)\s*(（.*?）|\(.*?\))\s*[：:]\s*(.*)$/.exec(line);
+    const speech = performanceNote ? null : /^\*\*(.*?)\*\*[：:]\s*(.*)$/.exec(line);
     if (speech) {
       finishAction();
       result.push({ kind: "dialogue", character: speech[1].trim(), text: speech[2] });
-    } else if (/^[ \t]+\S/.test(raw) && result.at(-1)?.kind === "dialogue" && !action.length) {
+    } else if (!performanceNote && /^[ \t]+\S/.test(raw) && result.at(-1)?.kind === "dialogue" && !action.length) {
       result[result.length - 1].text += "\n" + line;
     } else if (line.startsWith("**")) {
-      throw new MarkdownError("lines", "对白须写成 **角色**：台词");
+      errorCount++;
+      if (dialogueErrors.length === maxDialogueErrors) continue;
+      const lineNumber = bodyStartLine + index;
+      if (!firstErrorLine) firstErrorLine = lineNumber;
+      const characters = [...line];
+      const excerpt = characters.length > 40 ? characters.slice(0, 40).join("") + "…" : line;
+      let reason = "对白须写成 **角色**：台词。";
+      if (performanceNote) {
+        const [, role, note, dialogue] = performanceNote;
+        reason = `角色名后不能接括号说明。改为「${role}：${note}${dialogue}」。`;
+      } else if (/^\*\*[^*：:]+\*\*$/.test(line)) {
+        reason = "正文不能放加粗标题。场景标题写在 frontmatter 的 heading。本行请删除或改成普通动作句。";
+      }
+      dialogueErrors.push(`第 ${lineNumber} 行「${excerpt}」 ${reason}`);
     } else if (line) {
       action.push(line);
     } else {
       finishAction();
     }
+  }
+  if (errorCount) {
+    const omitted = errorCount - dialogueErrors.length;
+    if (omitted) dialogueErrors.push(`另有 ${omitted} 处对白格式错误。`);
+    throw new ScriptDialogueError(dialogueErrors.join(" "), firstErrorLine);
   }
   finishAction();
   return { ...bodyFields(frontmatter, { lines: result }), lines: result };

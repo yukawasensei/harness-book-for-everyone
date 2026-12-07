@@ -1,3 +1,5 @@
+import type { WorkspaceIssue } from "@server/protocol";
+
 /** 展示层翻译；不改变闸门判断或原始校验消息。 */
 export interface ValidationContext { toolName?: string; args?: unknown }
 const object = (value: unknown): Record<string, unknown> => value !== null && typeof value === "object" ? value as Record<string, unknown> : {};
@@ -14,8 +16,12 @@ const field = (name: string) => fields[name] ?? `字段“${name}”`;
 const typeLabels: Record<string, string> = { string: "文字", number: "数字", integer: "整数", boolean: "是或否", array: "列表", object: "对象", null: "空值" };
 const comparisons: Record<string, string> = { ">": "大于", "<": "小于", ">=": "大于或等于", "<=": "小于或等于" };
 
+function pathSegments(path: string): string[] {
+  return path.split("/").slice(1).map(part => part.replaceAll("~1", "/").replaceAll("~0", "~"));
+}
+
 function location(path: string, scene: Record<string, unknown>): string {
-  const segments = path.split("/").slice(1).map(part => part.replaceAll("~1", "/").replaceAll("~0", "~"));
+  const segments = pathSegments(path);
   let label = "";
   const group = segments[0];
   if (["characters", "props", "locations"].includes(group) && /^\d+$/.test(segments[1] ?? "")) {
@@ -36,6 +42,58 @@ function location(path: string, scene: Record<string, unknown>): string {
   if (last && !/^\d+$/.test(last)) label += `${label ? "的" : ""}${field(last)}`;
   else if (!label) label = "产物";
   return label;
+}
+
+function translateSchemaIssue(path: string, message: string, at: string, labelField = field): string | undefined {
+  if (/false schema|schema is false/i.test(message)) return `不允许额外${at.trimEnd() || "字段"}`;
+  const required = message.match(/must have required propert(?:ies|y) (.+)/i) ?? message.match(/缺少 (.+)/);
+  if (required) return `${at}缺少${required[1].split(/,\s*/).map(labelField).join("、")}`;
+  if (/必须为正数|不能为空|不能为空白/.test(message)) {
+    return message.replace(/\b[a-z][a-z0-9_]*\b/g, key => fields[key] ?? key).replace(/\s+(?=必须|不能)/g, "");
+  }
+  const subject = at || "内容";
+  const type = message.match(/must be (string|number|integer|boolean|array|object|null)$/);
+  if (type) return `${subject}必须是${typeLabels[type[1]]}`;
+  if (/additional propert/i.test(message)) {
+    const extras = message.match(/properties (.+)/i)?.[1];
+    return `${at}不允许额外字段${extras ? `：${extras}` : ""}`;
+  }
+  const count = message.match(/must not have (fewer|more) than (\d+) (items|characters)/i);
+  if (count) return `${subject}${count[1].toLowerCase() === "fewer" ? "至少" : "最多"}需要 ${count[2]} ${count[3] === "items" ? "项" : "个字符"}`;
+  if (/duplicate|unique/i.test(message)) return `${subject}不能有重复项`;
+  if (/pattern/.test(message)) {
+    if (/scene_id/.test(path)) return `${subject}格式不正确，请使用 S01 这样的编号`;
+    if (/appears_in/.test(path)) return `${subject}格式不正确，请使用 S01 这样的场次编号`;
+    if (/\/(characters|props|locations)\/\d+\/id$/.test(path)) {
+      const prefix = path.includes("characters") ? "C" : path.includes("props") ? "P" : "L";
+      return `${subject}格式不正确，请使用 ${prefix}01 至 ${prefix}99 这样的编号`;
+    }
+    if (message.includes("\\S")) return `${subject}不能为空白`;
+    return `${subject}格式不正确，请检查编号或文字格式`;
+  }
+  const range = message.match(/must be (>=|<=|>|<) (-?[\d.]+)/);
+  if (range) return `${subject}必须${comparisons[range[1]]} ${range[2]}`;
+  if (/anyOf|constant|enum/.test(message)) return `${subject}不在允许的选项中`;
+}
+
+export function formatWorkspaceIssue(issue: WorkspaceIssue): Pick<WorkspaceIssue, "message" | "hint"> {
+  if (issue.path.startsWith("script/") && issue.field === "lines" && issue.line !== undefined) {
+    return { message: issue.message, hint: issue.hint };
+  }
+  const path = issue.field?.startsWith("/") ? issue.field : undefined;
+  const name = path ? pathSegments(path).join(" → ") : issue.field === "brief" ? undefined : issue.field;
+  const labelField = (key: string) => `字段 ${key}`;
+  const label = name ? labelField(name) : "";
+  const message = path
+    ? translateSchemaIssue(path, issue.message, label ? `${label} ` : "", labelField)
+      ?? (label ? `${label} 不符合格式要求` : "内容不符合格式要求")
+    : translateValidationError(issue.message);
+
+  const checkHint = /^请检查(镜头 \S+ 的)?.*并重新校验。$/.exec(issue.hint);
+  if (!checkHint) return { message, hint: issue.hint };
+  if (label) return { message, hint: `请检查${checkHint[1] ?? ""}${label} 后重新校验。` };
+  const hint = issue.path === "brief.md" ? "请按简报格式修改 YAML 字段后重新校验。" : "请按文件格式修改后重新校验。";
+  return { message, hint };
 }
 
 export function translateValidationError(raw: string, context: ValidationContext = {}): string {
@@ -87,32 +145,8 @@ export function translateValidationError(raw: string, context: ValidationContext
     const match = part.match(/^(\/\S*)\s+(.*)$/);
     const path = match?.[1] ?? "/", message = match?.[2] ?? part;
     const at = location(path, scene);
-    if (/false schema|schema is false/i.test(message)) return `不允许额外${at}`;
-    const required = message.match(/must have required propert(?:ies|y) (.+)/i) ?? message.match(/缺少 (.+)/);
-    if (required) return `${at}缺少${required[1].split(/,\s*/).map(field).join("、")}`;
-    if (/必须为正数|不能为空|不能为空白/.test(message)) {
-      return message.replace(/\b[a-z][a-z0-9_]*\b/g, key => fields[key] ?? key).replace(/\s+(?=必须|不能)/g, "");
-    }
-    const type = message.match(/must be (string|number|integer|boolean|array|object|null)$/);
-    if (type) return `${at}必须是${typeLabels[type[1]]}`;
-    if (/additional propert/i.test(message)) return `${at}不允许额外字段${message.match(/properties (.+)/i)?.[1] ? `：${message.match(/properties (.+)/i)![1]}` : ""}`;
-    const count = message.match(/must not have (fewer|more) than (\d+) (items|characters)/i);
-    if (count) return `${at}${count[1].toLowerCase() === "fewer" ? "至少" : "最多"}需要 ${count[2]} ${count[3] === "items" ? "项" : "个字符"}`;
-    if (/duplicate|unique/i.test(message)) return `${at}不能有重复项`;
-    if (/pattern/.test(message)) {
-      if (/scene_id/.test(path)) return `${at}格式不正确，请使用 S01 这样的编号`;
-      if (/appears_in/.test(path)) return `${at}格式不正确，请使用 S01 这样的场次编号`;
-      if (/\/(characters|props|locations)\/\d+\/id$/.test(path)) {
-        const prefix = path.includes("characters") ? "C" : path.includes("props") ? "P" : "L";
-        return `${at}格式不正确，请使用 ${prefix}01 至 ${prefix}99 这样的编号`;
-      }
-      if (message.includes("\\S")) return `${at}不能为空白`;
-      return `${at}格式不正确，请检查编号或文字格式`;
-    }
-    const range = message.match(/must be (>=|<=|>|<) (-?[\d.]+)/);
-    if (range) return `${at}必须${comparisons[range[1]]} ${range[2]}`;
-    if (/anyOf|constant|enum/.test(message)) return `${at}不在允许的选项中`;
-    return `${at}不符合要求，请展开查看原始校验信息`;
+    return translateSchemaIssue(path, message, at)
+      ?? (!match && /\p{Script=Han}/u.test(message) ? message : `${at}不符合要求，请展开查看原始校验信息`);
   });
   return [...new Set(translated)].join("；");
 }

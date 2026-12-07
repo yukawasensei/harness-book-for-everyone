@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Circle, FileDiff } from "lucide-react";
 import { AgentOrb } from "@/components/common/AgentOrb";
+import { formatWorkspaceIssue } from "@/lib/format/validation-errors";
 import { cn } from "@/lib/utils";
 import type {
   ProcessErrorItem,
@@ -38,20 +39,23 @@ function ValidationBlock({ item }: { item: ProcessValidationItem }) {
       </div>
       {check.issues.length > 0 ? (
         <ul className="mt-1 space-y-1">
-          {check.issues.map((issue, idx) => (
-            <li key={`${issue.path}:${idx}`} className="leading-relaxed">
-              <span className="font-mono text-2xs">
-                {issue.path}
-                {issue.line ? `:${issue.line}` : ""}
-              </span>{" "}
-              <span>{issue.message}</span>
-              {issue.hint ? (
-                <span className="text-muted-foreground block text-2xs">
-                  建议：{issue.hint}
-                </span>
-              ) : null}
-            </li>
-          ))}
+          {check.issues.map((issue, idx) => {
+            const { message, hint } = formatWorkspaceIssue(issue);
+            return (
+              <li key={`${issue.path}:${idx}`} className="leading-relaxed">
+                <span className="font-mono text-2xs">
+                  {issue.path}
+                  {issue.line ? `:${issue.line}` : ""}
+                </span>{" "}
+                <span>{message}</span>
+                {hint ? (
+                  <span className="text-muted-foreground block text-2xs">
+                    建议：{hint}
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       ) : null}
     </div>

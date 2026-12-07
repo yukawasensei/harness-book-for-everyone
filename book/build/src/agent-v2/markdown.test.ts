@@ -13,6 +13,55 @@ test("reads story beats and script actions and dialogue from the Markdown body",
   ]);
 });
 
+const scriptFrontmatter = "---\nscene_id: S01\nheading: 外景·车站·夜\nsummary: 末班车到站\n---\n\n";
+
+test("reports the source and fix for each invalid script dialogue format", () => {
+  for (const [line, message] of [
+    ["**沈默**（声音很轻）：……", "角色名后不能接括号说明。改为「**沈默**：（声音很轻）……」。"],
+    ["**守墓老人**(画外，低声念经): 唵嘛呢叭咪吽……", "角色名后不能接括号说明。改为「**守墓老人**：(画外，低声念经)唵嘛呢叭咪吽……」。"],
+    ["**外景·荒山墓穴入口·同一夜（续）**", "正文不能放加粗标题。场景标题写在 frontmatter 的 heading。本行请删除或改成普通动作句。"],
+    ["**沈默** 等一下。", "对白须写成 **角色**：台词。"],
+  ]) {
+    assert.throws(() => parseScript(scriptFrontmatter + line, "S01"), {
+      field: "lines", line: 7, message: `第 7 行「${line}」 ${message}`,
+    });
+  }
+
+  assert.deepEqual(parseScript(scriptFrontmatter + [
+    "**沈默**：（声音很轻）……", "**守墓老人**：(画外，低声念经)唵嘛呢叭咪吽……", "**沈默**：…………",
+  ].join("\n"), "S01").lines, [
+    { kind: "dialogue", character: "沈默", text: "（声音很轻）……" },
+    { kind: "dialogue", character: "守墓老人", text: "(画外，低声念经)唵嘛呢叭咪吽……" },
+    { kind: "dialogue", character: "沈默", text: "…………" },
+  ]);
+});
+
+test("reports script dialogue errors together and bounds long excerpts and error lists", () => {
+  const lines = [
+    "**沈默**：…………",
+    "  **沈默**（声音很轻）：……",
+    "**外景·荒山墓穴入口·同一夜（续）**",
+    "**沈默** " + "𠮷".repeat(33) + "不能出现在摘录里",
+    "**第四处** 台词",
+    "**第五处** 台词",
+    "**第六处** 台词",
+    "**第七处** 台词",
+  ];
+  const source = (scriptFrontmatter + lines.join("\n")).replaceAll("\n", "\r\n");
+  assert.throws(() => parseScript(source, "S01"), (error: unknown) => {
+    assert.ok(error instanceof Error);
+    assert.equal("field" in error && error.field, "lines");
+    assert.equal("line" in error && error.line, 8);
+    const { message } = error;
+    assert.match(message, /第 8 行「\*\*沈默\*\*（声音很轻）：……」/);
+    assert.match(message, /第 9 行「\*\*外景·荒山墓穴入口·同一夜（续）\*\*」/);
+    assert.ok(message.includes(`第 10 行「**沈默** ${"𠮷".repeat(33)}…」`));
+    assert.doesNotMatch(message, /不能出现在摘录里|第六处|第七处/);
+    assert.match(message, /第 12 行「\*\*第五处\*\* 台词」.*另有 2 处/);
+    return true;
+  });
+});
+
 const boardDocument = `---
 scene_id: S01
 ---
