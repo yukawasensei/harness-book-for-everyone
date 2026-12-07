@@ -23,7 +23,11 @@ export function demoDraft(spec = demoSpec): Turn[] {
     ...Object.entries(artifacts).map(([path, content]) => ({ call: "write_file", args: { path, content } })),
     { call: "check", args: { scope: "all" } },
     { call: "assemble_board", args: {} },
-    { call: "deliver", args: { files: ["brief.md", ...Object.keys(artifacts), COMPILED_BOARD], summary: "简报、故事、剧本、设定集和分镜已整理，可查看后采用。" } },
+    { call: "deliver", args: {
+      files: ["brief.md", ...Object.keys(artifacts), COMPILED_BOARD],
+      summary: "简报、故事、剧本、设定集和分镜已整理，可查看后采用。",
+      next_step: "把主角改名为叶澄",
+    } },
   ];
 }
 

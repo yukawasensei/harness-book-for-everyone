@@ -262,8 +262,9 @@ export class ProjectWorkspace {
       code: "version_conflict", error: "交稿后有改动，请核对再采用", details: { changed },
     });
     const snapshot = this.history.newSnapshot(id, this.capture(), changed, this.stale());
+    const { next_step } = card.data;
     this.history.record([{ type: "delivery_decided", run_id: card.run_id,
-      data: { id, decision: "adopted", snapshot_id: snapshot.summary.id } }], { snapshot });
+      data: { id, decision: "adopted", snapshot_id: snapshot.summary.id, ...(next_step ? { next_step } : {}) } }], { snapshot });
     return { status: 201, snapshot: snapshot.summary };
   }
 

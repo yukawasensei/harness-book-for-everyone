@@ -57,13 +57,15 @@ export function DeliveryCard({
   busy = false,
   conflict,
   onAdopt,
+  onCancelConflict,
   onRequestChanges,
   onOpenFileTab,
 }: {
   delivery: PendingDeliveryCard;
   busy?: boolean;
   conflict?: DeliveryConflictState | null;
-  onAdopt: (deliveryId: string, opts?: { force?: boolean }) => Promise<void> | void;
+  onAdopt: (deliveryId: string, options?: { force?: boolean }) => Promise<void> | void;
+  onCancelConflict?: () => void;
   onRequestChanges: (deliveryId: string, text: string) => Promise<void> | void;
   onOpenFileTab?: (request: OpenFileTabRequest) => void;
 }) {
@@ -120,35 +122,22 @@ export function DeliveryCard({
         ) : (
           <>
             <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={busy}
+              type="button" size="sm" variant="outline" disabled={busy}
               onClick={() => setEditingChanges(true)}
             >
               要求修改
             </Button>
-            {activeConflict ? (
-              <Button
-                type="button"
-                size="sm"
-                loading={busy}
-                disabled={busy}
-                onClick={() => void onAdopt(delivery.id, { force: true })}
-              >
-                按当前版本采用
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                size="sm"
-                loading={busy}
-                disabled={busy}
-                onClick={() => void onAdopt(delivery.id)}
-              >
-                采用
-              </Button>
-            )}
+            {activeConflict && onCancelConflict ? (
+              <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onCancelConflict}>取消</Button>
+            ) : null}
+            <Button
+              type="button"
+              size="sm"
+              loading={busy}
+              onClick={() => onAdopt(delivery.id, activeConflict ? { force: true } : undefined)}
+            >
+              {activeConflict ? "按当前版本采用" : "采用"}
+            </Button>
           </>
         )
       }

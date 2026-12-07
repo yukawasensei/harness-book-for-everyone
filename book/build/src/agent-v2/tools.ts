@@ -103,13 +103,21 @@ export function createWorkspaceTools(project: ProjectWorkspace, skills: Workspac
     defineTool({
       name: "deliver", label: "交稿",
       description: "确认交付文件均存在，列出相对路径和摘要。调用成功后结束当前轮并等待审阅。",
-      parameters: Type.Object({ files: Type.Array(path, { minItems: 1, maxItems: 200 }), summary: Type.String({ minLength: 1, maxLength: 4000 }) }),
+      parameters: Type.Object({
+        files: Type.Array(path, { minItems: 1, maxItems: 200 }),
+        summary: Type.String({ minLength: 1, maxLength: 4000 }),
+        next_step: Type.Optional(Type.String({ description: "建议的下一道工序。用用户口吻写一句指令，去掉首尾空白后 1–40 字，如‘写剧本’。完整分镜交付可省略。" })),
+      }),
       async execute(id, args) {
         turn.source(id);
         const summary = args.summary.trim();
         if (!summary) throw new Error("请输入交稿摘要");
+        const nextStep = args.next_step?.trim();
+        if (nextStep !== undefined && (!nextStep || Array.from(nextStep).length > 40)) {
+          throw new Error("next_step 去掉首尾空白后须为 1–40 字");
+        }
         const files = project.deliveryFiles(args.files);
-        turn.deliver({ id: randomUUID(), summary, files });
+        turn.deliver({ id: randomUUID(), summary, files, ...(nextStep === undefined ? {} : { next_step: nextStep }) });
         return text("已提交审阅");
       },
     }),

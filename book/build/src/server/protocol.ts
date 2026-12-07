@@ -373,9 +373,9 @@ export interface WorkspaceEventData {
   };
   question: { id: string; prompt: string; options: { id: string; label: string; description?: string }[] };
   question_answered: { id: string; option_id: string; message_id: string; next_run_id: string };
-  delivery: { id: string; summary: string; files: WorkspaceFileVersion[] };
+  delivery: { id: string; summary: string; files: WorkspaceFileVersion[]; next_step?: string };
   delivery_decided:
-    | { id: string; decision: "adopted"; snapshot_id: string }
+    | { id: string; decision: "adopted"; snapshot_id: string; next_step?: string }
     | { id: string; decision: "changes_requested"; note: string; next_run_id: string };
   card_superseded: { kind: "question" | "delivery"; id: string };
   error: { code: string; message: string; step_id?: string };

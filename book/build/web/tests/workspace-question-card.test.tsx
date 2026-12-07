@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import type { WorkspaceEvent } from "../../src/server/protocol.js";
 import {
+  ChatPane,
   DeliveryCard,
   DeliveryFileList,
   QuestionAnsweredLine,
@@ -82,6 +84,16 @@ test("交稿卡展示文件入口、常规采用与改动冲突后按当前版�
   assert.doesNotMatch(normalHtml, /board\/S01\.md/);
   assert.match(normalHtml, />采用</);
   assert.match(normalHtml, />要求修改</);
+  const deliveryEvent: WorkspaceEvent = {
+    seq: 1, at: delivery.at, type: "delivery", run_id: "r1",
+    data: { id: delivery.id, summary: delivery.summary, files: delivery.files, next_step: "把主角改名为叶澄" },
+  };
+  const { pendingCard } = aggregateTimeline([deliveryEvent]);
+  assert.ok(pendingCard?.kind === "delivery");
+  const pendingHtml = renderToStaticMarkup(
+    <DeliveryCard delivery={pendingCard} onAdopt={() => {}} onRequestChanges={() => {}} />,
+  );
+  assert.doesNotMatch(pendingHtml, /采用并继续|建议下一步/);
 
   const expandedFilesHtml = renderToStaticMarkup(
     <DeliveryFileList files={delivery.files} expanded={true} onToggle={() => {}} />,
@@ -92,7 +104,7 @@ test("交稿卡展示文件入口、常规采用与改动冲突后按当前版�
 
   const conflictHtml = renderToStaticMarkup(
     <DeliveryCard
-      delivery={delivery}
+      delivery={pendingCard}
       conflict={{
         deliveryId: "d1",
         message: "交稿后文件已被修改",
@@ -102,6 +114,7 @@ test("交稿卡展示文件入口、常规采用与改动冲突后按当前版�
         ],
       }}
       onAdopt={() => {}}
+      onCancelConflict={() => {}}
       onRequestChanges={() => {}}
     />,
   );
@@ -109,4 +122,32 @@ test("交稿卡展示文件入口、常规采用与改动冲突后按当前版�
   assert.match(conflictHtml, /已改动/);
   assert.match(conflictHtml, /已删除/);
   assert.match(conflictHtml, />按当前版本采用</);
+  assert.match(conflictHtml, />取消</);
+  assert.doesNotMatch(conflictHtml, /采用并继续|建议下一步/);
+});
+
+test("采用建议随已采用事件重放为一条系统提示", () => {
+  const nextStep = "把主角改名为叶澄";
+  const at = "2026-12-06T10:00:00Z";
+  const delivery: WorkspaceEvent = { seq: 1, at, type: "delivery", run_id: "r1",
+    data: { id: "d1", summary: "分镜与剧本已对齐", files: [], next_step: nextStep } };
+  const resolution = { seq: 2, at, run_id: "r1" };
+  const adopted: WorkspaceEvent = { ...resolution, type: "delivery_decided",
+    data: { id: "d1", decision: "adopted", snapshot_id: "s1", next_step: nextStep } };
+  function render(events: WorkspaceEvent[]) {
+    const timeline = aggregateTimeline(events);
+    assert.equal(timeline.pendingCard, null);
+    return renderToStaticMarkup(<ChatPane {...timeline} onSend={() => {}} onAnswerQuestion={() => {}}
+      onAdoptDelivery={() => {}} onRequestDeliveryChanges={() => {}} />);
+  }
+  const html = render([delivery, adopted]);
+  assert.match(html, /role="status"/);
+  assert.equal(html.match(/已采用。建议下一步：把主角改名为叶澄。需要继续请回复确认，也可以直接说想修改的地方。/g)?.length, 1);
+
+  const closedEvents: WorkspaceEvent[] = [
+    { ...resolution, type: "delivery_decided", data: { id: "d1", decision: "adopted", snapshot_id: "s1" } },
+    { ...resolution, type: "delivery_decided", data: { id: "d1", decision: "changes_requested", note: "重写结尾", next_run_id: "r2" } },
+    { ...resolution, type: "card_superseded", data: { id: "d1", kind: "delivery" } },
+  ];
+  for (const event of closedEvents) assert.doesNotMatch(render([delivery, event]), /建议下一步/);
 });

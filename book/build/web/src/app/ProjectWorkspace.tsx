@@ -50,6 +50,7 @@ export function ProjectWorkspace({
           onAbort={() => { void workspace.abort(); }}
           onAnswerQuestion={workspace.answerQuestion}
           onAdoptDelivery={workspace.adoptDelivery}
+          onCancelDeliveryConflict={workspace.cancelDeliveryConflict}
           onRequestDeliveryChanges={workspace.requestDeliveryChanges}
           onOpenFileTab={onOpenFileTab}
         />

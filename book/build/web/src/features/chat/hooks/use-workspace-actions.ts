@@ -136,5 +136,8 @@ export function useWorkspaceActions(opts: {
     }
   }
 
-  return { sending, cardBusy, send, abort, answerQuestion, adoptDelivery, requestDeliveryChanges };
+  return {
+    sending, cardBusy, send, abort, answerQuestion, adoptDelivery, requestDeliveryChanges,
+    cancelDeliveryConflict: () => setDeliveryConflict(null),
+  };
 }

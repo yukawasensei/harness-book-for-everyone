@@ -69,6 +69,32 @@ function eventOf<T extends WorkspaceEvent["type"]>(events: WorkspaceEvent[], typ
   return event as Extract<WorkspaceEvent, { type: T }>;
 }
 
+test("deliver 校验并去除 next_step 首尾空白，也接受省略字段", async t => {
+  const storage = fixture();
+  t.after(storage.cleanup);
+  const project = new WorkspaceProjects(storage.dir, String).create("交稿参数");
+  const nextStep = "改".repeat(40);
+  const args = { files: ["brief.md"], summary: "简报已完成" };
+  const runs = new WorkspaceRuns({ root: storage.dir, skills: new WorkspaceSkills(), modelLabel: "离线",
+    script: (_, message) => message.text === "验证建议" ? [
+      { call: "deliver", args: { ...args, next_step: " \n " } },
+      { call: "deliver", args: { ...args, next_step: nextStep + "改" } },
+      { call: "deliver", args: { ...args, next_step: `  ${nextStep}\n` } },
+    ] : [{ call: "deliver", args }] });
+  t.after(() => runs.close());
+
+  const first = runs.send(project, { request_id: "with-suggestion", text: "验证建议" });
+  assert.equal((await runs.wait(project))?.reason, "awaiting_review");
+  const events = project.history.events.filter(event => event.run_id === first.run_id);
+  const statuses = events.flatMap(event => event.type === "tool" && event.data.tool === "deliver" ? [event.data.status] : []);
+  assert.deepEqual(statuses, ["running", "failed", "running", "failed", "running", "succeeded"]);
+  assert.equal(eventOf(events, "delivery").data.next_step, nextStep);
+
+  const legacy = runs.send(project, { request_id: "without-suggestion", text: "交付终稿" });
+  assert.equal((await runs.wait(project))?.reason, "awaiting_review");
+  assert.equal(eventOf(project.history.events.filter(event => event.run_id === legacy.run_id), "delivery").data.next_step, undefined);
+});
+
 test("文件 API 拒绝链接和只读目录，对重命名和删除核对基准哈希", async t => {
   const { request, project, root, id } = await api(t);
   symlinkSync(join(root, "projects"), join(root, "projects", id, "alias"));
@@ -119,10 +145,53 @@ test("离线演示提问、生成分镜、改名、强制采用与恢复走同�
   assert.equal((await request("/api/projects")).data[0].attention, "delivery");
   assert.ok(generation.some(event => event.type === "validation" && event.data.scope === "all" && event.data.check.status === "ok"));
   const initial = eventOf(generation, "delivery");
-  const { data: original } = await request(project + `/deliveries/${initial.data.id}/adopt`, "POST", {});
+  assert.equal(initial.data.next_step, "把主角改名为叶澄");
+  async function replayAfter(seq: number) {
+    const stream = await fetch(origin + project + "/events?after=0", { headers: { "Last-Event-ID": String(seq) } });
+    const reader = stream.body!.getReader();
+    try {
+      const frame = new TextDecoder().decode((await reader.read()).value);
+      return JSON.parse(frame.split("\n")[1].slice("data: ".length)) as WorkspaceEvent;
+    } finally { await reader.cancel(); }
+  }
+  assert.deepEqual(await replayAfter(initial.seq - 1), initial);
+  const initialAdoptPath = project + `/deliveries/${initial.data.id}/adopt`;
+  const { data: draft } = await request(project + "/file?path=story.md");
+  const { data: changedDraft } = await request(project + "/file", "PUT",
+    { path: draft.path, base_hash: draft.hash, content: draft.content + "\n" });
+  const beforeConflict = (await request(project + "/timeline")).data as WorkspaceTimelineResponse;
+  const firstConflict = await request(initialAdoptPath, "POST", {});
+  assert.equal(firstConflict.status, 409);
+  assert.equal(firstConflict.data.code, "version_conflict");
+  assert.deepEqual((await request(project + "/timeline")).data, beforeConflict);
+  assert.equal((await request(project + "/file", "PUT",
+    { path: draft.path, base_hash: changedDraft.hash, content: draft.content })).status, 200);
+
+  const beforeAdopt = (await request(project + "/timeline")).data as WorkspaceTimelineResponse;
+  const { status: adoptedStatus, data: original } = await request(initialAdoptPath, "POST", {});
+  assert.equal(adoptedStatus, 201);
+  assert.equal((await request(initialAdoptPath, "POST", {})).status, 200);
+  const afterAdopt = (await request(project + "/timeline")).data as WorkspaceTimelineResponse;
+  const adoptedChanges = afterAdopt.events.slice(beforeAdopt.events.length);
+  const adopted = eventOf(adoptedChanges, "delivery_decided");
+  assert.deepEqual(adoptedChanges, [adopted]);
+  assert.deepEqual(adopted.data, {
+    id: initial.data.id, decision: "adopted", snapshot_id: original.id, next_step: "把主角改名为叶澄",
+  });
+  assert.deepEqual(await replayAfter(adopted.seq - 1), adopted);
   assert.equal((await request("/api/projects")).data[0].attention, null);
+  const { data: continuation } = await request(project + "/messages", "POST", { request_id: "continue", text: initial.data.next_step });
+  const continued = await finished(client, continuation.run_id);
+  const followUp = eventOf(continued, "delivery");
+  assert.match(followUp.data.summary, /主角现名叶澄/);
+  assert.equal(followUp.data.next_step, undefined);
+  const { data: continuedTrace } = await request(project + `/run-records/${continuation.run_id}`);
+  assert.equal(continuedTrace.events[0].event.prompt,
+    "（用户已采用上一次交稿，建议的下一步是：把主角改名为叶澄）\n\n把主角改名为叶澄");
   const { data: rename } = await request(project + "/messages", "POST", { request_id: "rename", text: "把主角改名为林舟，所有文件同步" });
   const edited = await finished(client, rename.run_id);
+  const { data: renameTrace } = await request(project + `/run-records/${rename.run_id}`);
+  assert.equal(renameTrace.events[0].event.prompt, "把主角改名为林舟，所有文件同步");
   const latest = eventOf(edited, "delivery");
   assert.match(latest.data.summary, /主角现名林舟/);
   assert.equal(edited.filter(event => event.type === "tool" && event.data.status === "succeeded").length, 8);
@@ -157,6 +226,14 @@ test("离线演示提问、生成分镜、改名、强制采用与恢复走同�
   assert.equal(restored.status, 200);
   assert.match(restored.data.content, /林宁/);
   const timeline = (await request(project + "/timeline")).data as WorkspaceTimelineResponse;
+  assert.deepEqual(eventOf(timeline.events.filter(event => event.run_id === rename.run_id), "delivery_decided").data, {
+    id: latest.data.id, decision: "adopted", snapshot_id: forced.data.id,
+  });
+  const continuedMessageId = eventOf(continued, "run_started").data.message_id;
+  const userMessage = timeline.events.find(event => event.type === "message" && event.data.id === continuedMessageId);
+  assert.ok(userMessage?.type === "message" && userMessage.data.role === "user");
+  assert.equal(userMessage.data.text, initial.data.next_step);
+  assert.ok(userMessage.seq > eventOf(timeline.events, "delivery_decided").seq);
   const last = timeline.events.at(-1)!;
   const stream = await fetch(origin + project + "/events?after=0", { headers: { "Last-Event-ID": String(last.seq - 1) } });
   const reader = stream.body!.getReader();

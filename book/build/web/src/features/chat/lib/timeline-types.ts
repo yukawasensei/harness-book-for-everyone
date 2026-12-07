@@ -91,6 +91,7 @@ export interface DeliveryResolvedEntry {
   files: WorkspaceFileVersion[];
   decision: "adopted" | "changes_requested" | "superseded";
   snapshotId?: string;
+  nextStep?: string;
   note?: string;
 }
 

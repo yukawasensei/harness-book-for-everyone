@@ -75,6 +75,7 @@ export class WorkspaceRuns {
     const { run_id, message_id: id } = accepted;
     const message: WorkspaceEventData["message"] = { id, text: "", role: "user" };
     const resolved: PendingEvent[] = [];
+    let adoptionContext = "";
     let context = "";
     if (intent.kind === "message") {
       const { text, skill_id, refs } = intent.input;
@@ -88,6 +89,15 @@ export class WorkspaceRuns {
         if (message.refs.length) context += "\n\n工作区引用路径：" + JSON.stringify(message.refs);
       }
       if (skill_id) context += `\n\n请按 skills/${skill_id}/SKILL.md 中的指引完成本次任务。`;
+      const events = project.history.events;
+      for (let i = events.length - 1; i >= 0; i--) {
+        const event = events[i];
+        if (event.type === "message" && event.data.role === "user") break;
+        if (event.type === "delivery_decided" && event.data.decision === "adopted") {
+          if (event.data.next_step) adoptionContext = `（用户已采用上一次交稿，建议的下一步是：${event.data.next_step}）\n\n`;
+          break;
+        }
+      }
     } else {
       const card = project.card;
       if (!card || card.data.id !== intent.id) throw new WorkspaceProblem(409, { code: "card_closed", error: "卡片已处理或已替换" });
@@ -105,7 +115,7 @@ export class WorkspaceRuns {
           data: { id: card.data.id, decision: "changes_requested", note: project.history.clean(intent.text), next_run_id: run_id } });
       } else throw new WorkspaceProblem(409, { code: "card_closed", error: "卡片类型与请求不符" });
     }
-    const prompt = message.text + context;
+    const prompt = adoptionContext + message.text + context;
     message.text = project.history.clean(message.text);
     return { message, prompt, resolved };
   }
@@ -295,7 +305,10 @@ export class WorkspaceRuns {
         card.data.prompt = clean(card.data.prompt);
         card.data.options = card.data.options.map(option => ({ ...option, label: clean(option.label),
           ...(option.description ? { description: clean(option.description) } : {}) }));
-      } else card.data.summary = clean(card.data.summary);
+      } else {
+        card.data.summary = clean(card.data.summary);
+        if (card.data.next_step) card.data.next_step = clean(card.data.next_step);
+      }
       events.push(card);
     }
     const duration_ms = Date.now() - started, usage = sumUsage(usages);

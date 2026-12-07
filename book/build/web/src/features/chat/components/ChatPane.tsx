@@ -32,6 +32,7 @@ export function ChatPane({
   onAbort,
   onAnswerQuestion,
   onAdoptDelivery,
+  onCancelDeliveryConflict,
   onRequestDeliveryChanges,
   onOpenFileTab,
 }: {
@@ -52,6 +53,7 @@ export function ChatPane({
   onAbort?: () => void;
   onAnswerQuestion: (questionId: string, optionId: string) => Promise<void> | void;
   onAdoptDelivery: (deliveryId: string, opts?: { force?: boolean }) => Promise<void> | void;
+  onCancelDeliveryConflict?: () => void;
   onRequestDeliveryChanges: (deliveryId: string, text: string) => Promise<void> | void;
   onOpenFileTab?: (request: OpenFileTabRequest) => void;
 }) {
@@ -82,6 +84,7 @@ export function ChatPane({
         busy={cardBusy || running}
         conflict={deliveryConflict}
         onAdopt={onAdoptDelivery}
+        onCancelConflict={onCancelDeliveryConflict}
         onRequestChanges={onRequestDeliveryChanges}
         onOpenFileTab={onOpenFileTab}
       />
@@ -118,7 +121,15 @@ export function ChatPane({
               ) : entry.kind === "question_resolved" ? (
                 <QuestionAnsweredLine questionId={entry.questionId} prompt={entry.prompt} optionLabel={entry.optionLabel} superseded={entry.superseded} />
               ) : entry.kind === "delivery_resolved" ? (
-                <DeliveryResolvedLine entry={entry} onOpenFileTab={onOpenFileTab} />
+                <>
+                  <DeliveryResolvedLine entry={entry} onOpenFileTab={onOpenFileTab} />
+                  {entry.nextStep ? (
+                    <SystemNotice
+                      className="mt-1.5 [&>span]:whitespace-pre-wrap [&>span]:wrap-anywhere"
+                      title={`已采用。建议下一步：${entry.nextStep}。需要继续请回复确认，也可以直接说想修改的地方。`}
+                    />
+                  ) : null}
+                </>
               ) : (
                 <SystemNotice type="error" title="执行出错" message={entry.message} />
               )}

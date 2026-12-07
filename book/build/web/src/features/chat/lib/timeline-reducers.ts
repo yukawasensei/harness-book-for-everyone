@@ -150,7 +150,9 @@ export function applyMessageOrCardEvent(s: AggregationState, event: WorkspaceEve
     s.entries.push({
       kind: "delivery_resolved", id: `d-res:${event.data.id}:${event.seq}`, deliveryId: event.data.id, at: event.at,
       summary: card?.summary ?? "交稿审阅", files: card?.files ?? [], decision: event.data.decision,
-      ...(event.data.decision === "adopted" ? { snapshotId: event.data.snapshot_id } : { note: event.data.note }),
+      ...(event.data.decision === "adopted"
+        ? { snapshotId: event.data.snapshot_id, nextStep: event.data.next_step }
+        : { note: event.data.note }),
     });
     return;
   }
