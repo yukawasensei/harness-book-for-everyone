@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { InMemoryCredentialStore, type Model } from "@earendil-works/pi-ai";
 import {
   createAgentSession, DefaultResourceLoader, ModelRuntime, SessionManager, SettingsManager,
-  type AgentSession, type ExtensionFactory,
+  type AgentSession, type CompactionSettings, type ExtensionFactory,
 } from "@earendil-works/pi-coding-agent";
 import { configuredModel, withModelCompatibility } from "../agent/model.js";
 import { createWorkspaceTools, type TurnTools } from "./tools.js";
@@ -27,6 +27,17 @@ const offlineModel: Model<"openai-completions"> = {
   reasoning: false, contextWindow: 131_072, maxTokens: 8192,
 };
 
+export function compactionForWindow(contextWindow: number): CompactionSettings {
+  if (contextWindow > 32_768) return { enabled: true };
+
+  // Compact early and leave room for the summary, tool context and the next response.
+  return {
+    enabled: true,
+    reserveTokens: Math.floor(contextWindow * 5 / 8),
+    keepRecentTokens: Math.floor(contextWindow / 8),
+  };
+}
+
 export async function createWorkspaceSession(options: {
   root: string; project: ProjectWorkspace; skills: WorkspaceSkills; turn: TurnTools; offline: boolean;
   selected?: { provider: string; id: string };
@@ -45,7 +56,7 @@ export async function createWorkspaceSession(options: {
   const configured = selected ? modelRuntime.getModel(selected.provider, selected.id) : offlineModel;
   if (!configured) throw new Error("模型未在本包 pi-agent/models.json 配置");
   const settingsManager = SettingsManager.inMemory({
-    compaction: { enabled: true },
+    compaction: compactionForWindow(configured.contextWindow),
     retry: { enabled: false, provider: { maxRetries: 0 } },
   });
   const replacePrompt: ExtensionFactory = pi => {

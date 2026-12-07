@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
+import { SettingsManager } from "@earendil-works/pi-coding-agent";
+import { compactionForWindow } from "./session.js";
 import { Workspace } from "./workspace.js";
 
 function fixture(t: TestContext) {
@@ -11,6 +13,14 @@ function fixture(t: TestContext) {
   mkdirSync(root);
   return { workspace: new Workspace(root), root, parent };
 }
+
+test("compacts 32K sessions earlier while retaining the SDK defaults for 128K", () => {
+  const settings = (contextWindow: number) => SettingsManager.inMemory({
+    compaction: compactionForWindow(contextWindow),
+  }).getCompactionSettings();
+  assert.deepEqual(settings(32_768), { enabled: true, reserveTokens: 20_480, keepRecentTokens: 4_096 });
+  assert.deepEqual(settings(131_072), { enabled: true, reserveTokens: 16_384, keepRecentTokens: 20_000 });
+});
 
 test("reads, edits, lists and searches files under the workspace", t => {
   const { workspace } = fixture(t);
