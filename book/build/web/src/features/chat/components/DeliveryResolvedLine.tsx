@@ -37,7 +37,11 @@ export function DeliveryResolvedLine({
       ) : null}
       {entry.files.length > 0 ? (
         <div className="flex flex-wrap gap-1.5 pl-5">
-          {entry.files.map(file => (
+          {entry.files.map(file => file.hash === null ? (
+            <span key={file.path} className="border-hairline text-muted-foreground rounded border px-2 py-0.5 font-mono text-2xs">
+              {file.path} · 已删除
+            </span>
+          ) : (
             <button
               key={file.path}
               type="button"

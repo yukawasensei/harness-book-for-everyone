@@ -141,7 +141,8 @@ export function applyMessageOrCardEvent(s: AggregationState, event: WorkspaceEve
     return;
   }
   if (event.type === "delivery") {
-    const card: PendingDeliveryCard = { kind: "delivery", id: event.data.id, at: event.at, summary: event.data.summary, files: event.data.files };
+    const { id, summary, files, storyboard } = event.data;
+    const card: PendingDeliveryCard = { kind: "delivery", id, at: event.at, summary, files, ...(storyboard ? { storyboard } : {}) };
     s.deliveries.set(card.id, card); s.pendingCard = card; return;
   }
   if (event.type === "delivery_decided") {

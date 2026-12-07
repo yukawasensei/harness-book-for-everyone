@@ -81,6 +81,9 @@ export function DeliveryCard({
   }
 
   const activeConflict = conflict?.deliveryId === delivery.id ? conflict : null;
+  const { storyboard } = delivery;
+  const autoListed = delivery.files.filter(file => file.auto_listed).map(file => file.path);
+  const changedSinceAdoption = delivery.files.filter(file => file.changed_since_adoption).map(file => file.path);
 
   return (
     <ComposerDock
@@ -146,6 +149,15 @@ export function DeliveryCard({
         <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap">
           {delivery.summary}
         </p>
+        {storyboard ? (
+          <p className="text-muted-foreground text-xs">{storyboard.shot_count} 镜 · {storyboard.duration_s} 秒</p>
+        ) : null}
+        {autoListed.length ? (
+          <p className="text-muted-foreground text-xs [overflow-wrap:anywhere]">程序补列：{autoListed.join("、")}</p>
+        ) : null}
+        {changedSinceAdoption.length ? (
+          <p className="text-muted-foreground text-xs [overflow-wrap:anywhere]">已采用后又修改：{changedSinceAdoption.join("、")}</p>
+        ) : null}
 
         <DeliveryFileList
           files={delivery.files}

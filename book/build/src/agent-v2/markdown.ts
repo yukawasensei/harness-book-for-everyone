@@ -88,7 +88,7 @@ export function parseScript(source: string, sceneId: string) {
       if (performanceNote) {
         const [, role, note, dialogue] = performanceNote;
         reason = `角色名后不能接括号说明。改为「${role}：${note}${dialogue}」。`;
-      } else if (/^\*\*[^*：:]+\*\*$/.test(line)) {
+      } else if (/^\*\*[^*]+\*\*$/.test(line)) {
         reason = "正文不能整行加粗。台词写成 **角色**：台词，场景信息写进 frontmatter 的 heading，强调句直接去掉加粗。";
       }
       dialogueErrors.push(`第 ${lineNumber} 行「${excerpt}」 ${reason}`);

@@ -1,6 +1,6 @@
 import type {
   WorkspaceCheck,
-  WorkspaceFileVersion,
+  WorkspaceEventData,
   WorkspaceStopReason,
 } from "@server/protocol";
 
@@ -88,7 +88,7 @@ export interface DeliveryResolvedEntry {
   deliveryId: string;
   at: string;
   summary: string;
-  files: WorkspaceFileVersion[];
+  files: WorkspaceEventData["delivery"]["files"];
   decision: "adopted" | "changes_requested" | "superseded";
   snapshotId?: string;
   nextStep?: string;
@@ -119,12 +119,9 @@ export interface PendingQuestionCard {
   options: { id: string; label: string; description?: string }[];
 }
 
-export interface PendingDeliveryCard {
+export interface PendingDeliveryCard extends Pick<WorkspaceEventData["delivery"], "id" | "summary" | "files" | "storyboard"> {
   kind: "delivery";
-  id: string;
   at: string;
-  summary: string;
-  files: WorkspaceFileVersion[];
 }
 
 export type PendingCard = PendingQuestionCard | PendingDeliveryCard;

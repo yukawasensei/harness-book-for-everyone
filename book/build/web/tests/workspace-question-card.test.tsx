@@ -86,7 +86,12 @@ test("交稿卡展示文件入口、常规采用与改动冲突后按当前版�
   assert.match(normalHtml, />要求修改</);
   const deliveryEvent: WorkspaceEvent = {
     seq: 1, at: delivery.at, type: "delivery", run_id: "r1",
-    data: { id: delivery.id, summary: delivery.summary, files: delivery.files, next_step: "把主角改名为叶澄" },
+    data: {
+      id: delivery.id, summary: delivery.summary, next_step: "把主角改名为叶澄",
+      storyboard: { shot_count: 2, duration_s: 60 },
+      files: [...delivery.files, { path: "script/S02.md", hash: "h3", auto_listed: true, changed_since_adoption: true },
+        { path: "notes/old.md", hash: null, auto_listed: true }],
+    },
   };
   const { pendingCard } = aggregateTimeline([deliveryEvent]);
   assert.ok(pendingCard?.kind === "delivery");
@@ -94,13 +99,17 @@ test("交稿卡展示文件入口、常规采用与改动冲突后按当前版�
     <DeliveryCard delivery={pendingCard} onAdopt={() => {}} onRequestChanges={() => {}} />,
   );
   assert.doesNotMatch(pendingHtml, /采用并继续|建议下一步/);
+  assert.match(pendingHtml, /2 镜 · 60 秒/);
+  assert.match(pendingHtml, /程序补列：script\/S02\.md、notes\/old\.md/);
+  assert.match(pendingHtml, /已采用后又修改：script\/S02\.md/);
 
   const expandedFilesHtml = renderToStaticMarkup(
-    <DeliveryFileList files={delivery.files} expanded={true} onToggle={() => {}} />,
+    <DeliveryFileList files={pendingCard.files} expanded={true} onToggle={() => {}} />,
   );
   assert.match(expandedFilesHtml, /story\.md/);
   assert.match(expandedFilesHtml, /board\/S01\.md/);
   assert.match(expandedFilesHtml, /打开预览/);
+  assert.match(expandedFilesHtml, /notes\/old\.md<\/span><span[^>]*>已删除/);
 
   const conflictHtml = renderToStaticMarkup(
     <DeliveryCard

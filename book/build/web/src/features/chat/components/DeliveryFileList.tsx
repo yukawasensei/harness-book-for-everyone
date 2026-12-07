@@ -35,7 +35,13 @@ export function DeliveryFileList({
       </button>
       {expanded ? (
         <ul className="space-y-1">
-          {files.map(file => (
+          {files.map(file => file.hash === null ? (
+            <li key={file.path} className="text-muted-foreground flex items-center gap-2 px-2.5 py-1.5 text-xs">
+              <FileText className="size-3.5 shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1 truncate font-mono">{file.path}</span>
+              <span className="shrink-0 text-2xs">已删除</span>
+            </li>
+          ) : (
             <li key={file.path}>
               <button
                 type="button"

@@ -5,10 +5,12 @@ import { createTwoFilesPatch } from "diff";
 import { assertId, tenantRoot } from "../project/paths.js";
 import type {
   WorkspaceCheck, WorkspaceDiffVersion, WorkspaceEntry, WorkspaceErrorResponse, WorkspaceFile, WorkspaceFileEntry,
-  WorkspaceProject, WorkspaceEvent, WorkspaceEventData,
+  WorkspaceDeliveryFile, WorkspaceProject, WorkspaceEvent, WorkspaceEventData,
 } from "../server/protocol.js";
+import { parseCompiledBoardMarkdown } from "../contracts/board-markdown.js";
 import { inspect, publicCheck, renderCompiled, scopeFor, type CheckScope } from "./check.js";
 import { WorkspaceHistory, optional, type PendingEvent, type Revision } from "./history.js";
+import { MarkdownError, parseBoardScene } from "./markdown.js";
 import { COMPILED_BOARD, Workspace, WorkspacePathError } from "./workspace.js";
 
 export const hashText = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
@@ -25,6 +27,7 @@ const boardInputPath = /^(?:brief\.md|story\.md|(?:script|bible|board)\/[^/]+\.m
 
 export class ProjectWorkspace {
   readonly history: WorkspaceHistory;
+  private runWrites?: { id: string; paths: Set<string> };
 
   constructor(readonly workspace: Workspace, readonly meta: { id: string; title: string; created_at: string; updated_at?: string },
     clean: (text: string) => string) {
@@ -89,12 +92,47 @@ export class ProjectWorkspace {
     }
   }
 
-  deliveryFiles(paths: string[]) {
-    return [...new Set(paths.map(path => this.visiblePath(path)))].map(path => {
+  deliveryFiles(paths: string[], runId: string | null): WorkspaceDeliveryFile[] {
+    const listed = new Set(paths.map(path => this.visiblePath(path)));
+    const written = this.runWrites?.id === runId ? this.runWrites.paths : new Set<string>();
+    const adopted = [...this.history.snapshots.values()].at(-1)?.summary.files ?? [];
+    const adoptedHashes = new Map(adopted.map(file => [file.path, file.hash]));
+    return [...new Set([...listed, ...written])].map(path => {
       const hash = this.stash(this.content(path));
-      if (hash === null) missing(`交稿文件不存在：${path}`);
-      return { path, hash };
+      if (hash === null && !written.has(path)) missing(`交稿文件不存在：${path}`);
+      return {
+        path, hash,
+        ...(!listed.has(path) ? { auto_listed: true } : {}),
+        ...(adoptedHashes.has(path) && adoptedHashes.get(path) !== hash ? { changed_since_adoption: true } : {}),
+      };
     });
+  }
+
+  deliveryStoryboard(files: WorkspaceDeliveryFile[]): WorkspaceEventData["delivery"]["storyboard"] {
+    const compiled = files.find(file => file.path === COMPILED_BOARD && file.hash !== null);
+    const durations: number[] = [];
+    if (compiled?.hash) {
+      const parsed = parseCompiledBoardMarkdown(this.blob(compiled.hash));
+      if (!parsed) return;
+      for (const shot of parsed.board.shots) durations.push(shot.duration_s);
+    } else {
+      for (const { path, hash } of files) {
+        const scene = /^board\/(S\d{2})\.md$/.exec(path);
+        if (!scene || hash === null) continue;
+        try {
+          const { shots } = parseBoardScene(this.blob(hash), scene[1]);
+          for (const shot of shots) {
+            const duration = "duration_s" in shot ? shot.duration_s : undefined;
+            if (typeof duration !== "number" || !Number.isFinite(duration)) return;
+            durations.push(duration);
+          }
+        } catch (error) {
+          if (error instanceof MarkdownError) return;
+          throw error;
+        }
+      }
+    }
+    if (durations.length) return { shot_count: durations.length, duration_s: durations.reduce((sum, duration) => sum + duration, 0) };
   }
 
   private stash(text: string | undefined) {
@@ -165,6 +203,11 @@ export class ProjectWorkspace {
   ) {
     const change_id = randomUUID();
     const { run_id, ...actor } = source;
+    const writingRun = run_id ?? this.activeRun?.id;
+    if (writingRun) {
+      if (this.runWrites?.id !== writingRun) this.runWrites = { id: writingRun, paths: new Set() };
+      for (const { path } of changes) this.runWrites.paths.add(path);
+    }
     const events: PendingEvent[] = changes.filter(c => c.before_hash !== c.after_hash)
       .map(change => ({ type: "file_changed", run_id, data: { ...change, ...actor, change_id } }));
     const scopes = new Set(changes.map(({ path }) => scopeFor(path)).filter((scope): scope is CheckScope => Boolean(scope)));

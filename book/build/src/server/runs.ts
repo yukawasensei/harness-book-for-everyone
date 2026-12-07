@@ -15,6 +15,7 @@ import type {
 
 const MAX_TURNS = 48;
 const TIMEOUT_MS = 600_000;
+const SMALL_WINDOW_TIMEOUT_MS = 1_200_000;
 const DEMO_STEP_DELAY_MS = 600;
 type Card = Extract<PendingEvent, { type: "question" | "delivery" }>;
 type Intent =
@@ -198,15 +199,22 @@ export class WorkspaceRuns {
     const outcome: { reason: WorkspaceStopReason } = { reason: "stop" };
     let turns = 0, assistantId = randomUUID();
     let card: Card | undefined, cleanup: (() => void) | undefined;
-    const timer = setTimeout(() => { active.timedOut = true; active.controller.abort(); }, this.options.timeoutMs ?? TIMEOUT_MS);
+    const onTimeout = () => { active.timedOut = true; active.controller.abort(); };
+    let timeoutMs = this.options.timeoutMs ?? TIMEOUT_MS;
+    let timer = setTimeout(onTimeout, timeoutMs);
     try {
       if (signal.aborted) throw new Error("运行已停止");
       const { session, control } = await this.session(project);
+      if (this.options.timeoutMs === undefined && session.model && session.model.contextWindow <= 32_768) {
+        timeoutMs = SMALL_WINDOW_TIMEOUT_MS;
+        clearTimeout(timer);
+        timer = setTimeout(onTimeout, timeoutMs - (Date.now() - started));
+      }
       const initialContext = session.messages.length;
       trace("run_start", { run_id, model: this.options.demo || this.options.script ? "offline-script" : `${session.model?.provider}/${session.model?.id}`,
         prompt: clean(prompt), system_prompt: systemPrompt, tools: session.getActiveToolNames(),
         context_notes: { messages_before: initialContext, compaction: "pi-sdk", thinking: "off",
-          context_window: session.model?.contextWindow, output_limit: session.model?.maxTokens, max_turns: MAX_TURNS } });
+          context_window: session.model?.contextWindow, output_limit: session.model?.maxTokens, max_turns: MAX_TURNS, timeout_ms: timeoutMs } });
       if (signal.aborted) throw new Error("运行已停止");
       const demo = this.options.demo && !this.options.script;
       const script = this.options.script ?? (demo ? workspaceDemo : undefined);

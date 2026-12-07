@@ -171,6 +171,13 @@ export interface WorkspaceFileVersion {
   hash: string;
 }
 
+export interface WorkspaceDeliveryFile {
+  path: string;
+  hash: string | null;
+  auto_listed?: true;
+  changed_since_adoption?: true;
+}
+
 export interface WorkspaceFileEntry extends WorkspaceFileVersion {
   kind: "file";
   read_only: boolean;
@@ -373,7 +380,13 @@ export interface WorkspaceEventData {
   };
   question: { id: string; prompt: string; options: { id: string; label: string; description?: string }[] };
   question_answered: { id: string; option_id: string; message_id: string; next_run_id: string };
-  delivery: { id: string; summary: string; files: WorkspaceFileVersion[]; next_step?: string };
+  delivery: {
+    id: string;
+    summary: string;
+    files: WorkspaceDeliveryFile[];
+    next_step?: string;
+    storyboard?: { shot_count: number; duration_s: number };
+  };
   delivery_decided:
     | { id: string; decision: "adopted"; snapshot_id: string; next_step?: string }
     | { id: string; decision: "changes_requested"; note: string; next_run_id: string };

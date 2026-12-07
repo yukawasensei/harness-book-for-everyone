@@ -20,3 +20,16 @@ export function checkFileId(value: unknown, expected: string, field: string) {
   if (value !== expected) throw new MarkdownError(field, `${field} 须与文件名一致（${expected}）`);
 }
 
+
+export function splitMarkdownSections(body: string, level = "##"): Map<string, string> {
+  const headings = [...body.matchAll(new RegExp(`^${level}[ \\t]+(.+?)[ \\t]*$`, "gm"))];
+  const map = new Map<string, string>();
+  if (!headings.length) return map;
+  headings.forEach((heading, idx) => {
+    const name = heading[1]!.trim();
+    const start = (heading.index ?? 0) + heading[0].length;
+    const end = headings[idx + 1]?.index;
+    map.set(name, body.slice(start, end).trim());
+  });
+  return map;
+}

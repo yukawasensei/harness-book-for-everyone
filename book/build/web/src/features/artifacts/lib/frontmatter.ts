@@ -133,15 +133,4 @@ export function splitFrontmatter(source: string): SplitFrontmatterResult {
   return { frontmatter, body };
 }
 
-export function splitMarkdownSections(body: string, level = "##"): Map<string, string> {
-  const headings = [...body.matchAll(new RegExp(`^${level}[ \\t]+(.+?)[ \\t]*$`, "gm"))];
-  const map = new Map<string, string>();
-  if (!headings.length) return map;
-  headings.forEach((heading, idx) => {
-    const name = heading[1]!.trim();
-    const start = (heading.index ?? 0) + heading[0].length;
-    const end = headings[idx + 1]?.index;
-    map.set(name, body.slice(start, end).trim());
-  });
-  return map;
-}
+export { splitMarkdownSections } from "@contracts/markdown-structure";

@@ -11,6 +11,7 @@ import { RunRecords } from "./project/run-records.js";
 import { workspaceDemo } from "./server/demo.js";
 import { WorkspaceRuns } from "./server/runs.js";
 import { fixture } from "./testing/fixtures.js";
+import type { Turn } from "./testing/fake-model.js";
 
 type Tester = Awaited<ReturnType<typeof api>>;
 const httpFetch = globalThis.fetch.bind(globalThis);
@@ -95,6 +96,52 @@ test("deliver 校验并去除 next_step 首尾空白，也接受省略字段", a
   assert.equal(eventOf(project.history.events.filter(event => event.run_id === legacy.run_id), "delivery").data.next_step, undefined);
 });
 
+test("交稿补列本轮改动，采用快照收录更新内容和删除结果", async t => {
+  const storage = fixture();
+  t.after(storage.cleanup);
+  const project = new WorkspaceProjects(storage.dir, String).create("交稿清单");
+  const scene = "script/S01.md", listedScene = "script/S02.md", from = "notes/source.md", to = "notes/target.md";
+  project.save(scene, "原剧本");
+  project.save(listedScene, "另一场原剧本");
+  const moved = project.save(from, "场记");
+  project.save("notes/obsolete.md", "过期场记");
+  const rewritten = project.save("notes/cue.md", "原场记");
+  const runs = new WorkspaceRuns({ root: storage.dir, skills: new WorkspaceSkills(), modelLabel: "离线",
+    script: (_, message): Turn[] => message.text === "采用初稿" ? [
+      { call: "deliver", args: { files: [scene, listedScene, from, "notes/obsolete.md"], summary: "初稿" } },
+    ] : [
+      { call: "edit_file", args: { path: scene, old_text: "原剧本", new_text: "修订剧本" } },
+      { call: "write_file", args: { path: listedScene, content: "另一场修订剧本" } },
+      { call: "delete_file", args: { path: "notes/obsolete.md" } },
+      { call: "write_file", args: { path: rewritten.path, content: rewritten.content } },
+      { call: "write_file", args: { path: "bible/C01.md", content: "设定" } },
+      { call: "deliver", args: { files: ["bible/C01.md", listedScene, "notes/obsolete.md"], summary: "设定集已整理" } },
+    ] });
+  t.after(() => runs.close());
+
+  const first = runs.send(project, { request_id: "draft", text: "采用初稿" });
+  assert.equal((await runs.wait(project))?.reason, "awaiting_review");
+  project.adopt(eventOf(project.history.events.filter(e => e.run_id === first.run_id), "delivery").data.id);
+  project.save("notes/prior.md", "本轮开始前的改动");
+
+  const revision = runs.send(project, { request_id: "bible", text: "整理设定集" });
+  project.move(from, to, moved.hash);
+  assert.equal((await runs.wait(project))?.reason, "awaiting_review");
+  const { data } = eventOf(project.history.events.filter(e => e.run_id === revision.run_id), "delivery");
+  assert.deepEqual(data.files, [
+    { path: "bible/C01.md", hash: project.file("bible/C01.md").hash },
+    { path: listedScene, hash: project.file(listedScene).hash, changed_since_adoption: true },
+    { path: "notes/obsolete.md", hash: null, changed_since_adoption: true },
+    { path: from, hash: null, auto_listed: true, changed_since_adoption: true },
+    { path: to, hash: moved.hash, auto_listed: true },
+    { path: scene, hash: project.file(scene).hash, auto_listed: true, changed_since_adoption: true },
+    { path: rewritten.path, hash: rewritten.hash, auto_listed: true },
+  ]);
+  const { snapshot } = project.adopt(data.id);
+  assert.deepEqual(snapshot.files.find(file => file.path === scene), { path: scene, hash: project.file(scene).hash });
+  assert.ok(!snapshot.files.some(file => file.path === from || file.path === "notes/obsolete.md"));
+});
+
 test("文件 API 拒绝链接和只读目录，对重命名和删除核对基准哈希", async t => {
   const { request, project, root, id } = await api(t);
   symlinkSync(join(root, "projects"), join(root, "projects", id, "alias"));
@@ -146,6 +193,7 @@ test("离线演示提问、生成分镜、改名、强制采用与恢复走同�
   assert.ok(generation.some(event => event.type === "validation" && event.data.scope === "all" && event.data.check.status === "ok"));
   const initial = eventOf(generation, "delivery");
   assert.equal(initial.data.next_step, "把主角改名为叶澄");
+  assert.deepEqual(initial.data.storyboard, { shot_count: 2, duration_s: 60 });
   async function replayAfter(seq: number) {
     const stream = await fetch(origin + project + "/events?after=0", { headers: { "Last-Event-ID": String(seq) } });
     const reader = stream.body!.getReader();

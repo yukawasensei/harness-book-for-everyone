@@ -21,6 +21,8 @@ test("reports the source and fix for each invalid script dialogue format", () =>
     ["**沈默**（声音很轻）：……", "角色名后不能接括号说明。改为「**沈默**：（声音很轻）……」。"],
     ["**守墓老人**(画外，低声念经): 唵嘛呢叭咪吽……", "角色名后不能接括号说明。改为「**守墓老人**：(画外，低声念经)唵嘛呢叭咪吽……」。"],
     ["**外景·荒山墓穴入口·同一夜（续）**", boldLineMessage],
+    ["**闪回：十年前**", boldLineMessage],
+    ["**时间: 三天后**", boldLineMessage],
     ['**"都埋了。"**', boldLineMessage],
     ["**沈默** 等一下。", "对白须写成 **角色**：台词。"],
   ]) {
