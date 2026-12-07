@@ -16,10 +16,12 @@ test("reads story beats and script actions and dialogue from the Markdown body",
 const scriptFrontmatter = "---\nscene_id: S01\nheading: 外景·车站·夜\nsummary: 末班车到站\n---\n\n";
 
 test("reports the source and fix for each invalid script dialogue format", () => {
+  const boldLineMessage = "正文不能整行加粗。台词写成 **角色**：台词，场景信息写进 frontmatter 的 heading，强调句直接去掉加粗。";
   for (const [line, message] of [
     ["**沈默**（声音很轻）：……", "角色名后不能接括号说明。改为「**沈默**：（声音很轻）……」。"],
     ["**守墓老人**(画外，低声念经): 唵嘛呢叭咪吽……", "角色名后不能接括号说明。改为「**守墓老人**：(画外，低声念经)唵嘛呢叭咪吽……」。"],
-    ["**外景·荒山墓穴入口·同一夜（续）**", "正文不能放加粗标题。场景标题写在 frontmatter 的 heading。本行请删除或改成普通动作句。"],
+    ["**外景·荒山墓穴入口·同一夜（续）**", boldLineMessage],
+    ['**"都埋了。"**', boldLineMessage],
     ["**沈默** 等一下。", "对白须写成 **角色**：台词。"],
   ]) {
     assert.throws(() => parseScript(scriptFrontmatter + line, "S01"), {

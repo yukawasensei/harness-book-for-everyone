@@ -25,6 +25,20 @@ sources:
 ---
 ```
 
+填写视觉风格时，将下面的 `sources.visual_style` 合并到已有的 `sources` 映射内。
+
+```yaml
+visual_style:
+  medium: 真人短片
+  palette: 冷蓝与暖黄
+  lighting: 低照度侧光
+  era: 当代
+sources:
+  visual_style: { medium: user, palette: suggested, lighting: suggested, era: user }
+```
+
+`visual_style` 只允许 `medium`、`palette`、`lighting`、`era` 四个短文本子字段，以及可选的 `exceptions` 数组。
+
 可选字段有 `logline_hint`、`max_locations`、`max_characters`、`visual_style`。
 字段值与 `sources` 的同名键逐项对应，来源只能是 `user`、`suggested` 或 `accepted`。省略未填写的字段及其来源。`visual_style` 的子字段也逐项对应来源。
 禁止自造字段，例如 `duration`、`tone`、`notes`。把创意说明、人物和场景细节写在 frontmatter 下方的 Markdown 正文里。
