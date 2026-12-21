@@ -26,7 +26,7 @@
 2. **PM 验收清单** → [`book/harness/chapters/appendix-pm-checklist.md`](./book/harness/chapters/appendix-pm-checklist.md)
 3. **术语表 / Glossary** → [`notes/glossary.md`](./notes/glossary.md)
 
-早期课程资料见 tag `book-v1.3`。
+版本 / Versions：当前为 `book-v3.0`（第二篇改为通用 Agent 版，10 章加附录）。第二篇旧版固定工序流水线见 tag `book-v2.0`，早期课程资料见 tag `book-v1.3`。全部版本见 [Releases](https://github.com/yukawasensei/harness-book-for-everyone/releases)。
 
 ## Quickstart · 克隆到绿基线
 
