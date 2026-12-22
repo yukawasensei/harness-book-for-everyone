@@ -1,0 +1,111 @@
+# 动手实验
+
+《写给大家看的 Harness 书》讲的是道理和故事，不需要会写代码。这里是配套的工程实验：想自己跑一遍、改一遍的人从这里开始。需要会用命令行。
+
+（The hands-on labs behind the book. They assume you are comfortable with a terminal. Chapters are in Chinese, with bilingual labels.）
+
+## 两篇实验 / Two labs
+
+- **第一篇**（[`book/harness/README.md`](./harness/README.md)）：用小实验逐个认识闸门（工程向，逐章有 git tag）。**第二篇**（[`book/build/README.md`](./build/README.md)）：用短片文本创作工具「织影」把闸门接成产品——以本地 Markdown 工作区为单一真相，由通用 Agent 借助内置 Skill 和受限文件工具协作产出分镜板（PM 向，可直接从第二篇离线演示开始，遇到不懂的闸门再回看第一篇对应章）。
+- **Part I** ([`book/harness/README.md`](./harness/README.md)) builds one gate per chapter with small experiments and git tags (engineering-focused). **Part II** ([`book/build/README.md`](./build/README.md)) wires those gates into Reelloom, a short-film writing product built around a local Markdown workspace, a general agent with built-in skills, and bounded file tools (PM-focused: start directly with its offline demo and refer back to Part I chapters as needed).
+
+**主线：跟着一个 harness 从零长大**（practice-first）。第一篇使用代码库 [`book/harness/`](./harness/)，每章打一个 git tag，`git checkout chNN` 就能看到那一章结束时的代码。
+
+1. **跟做主线** → [`book/harness/README.md`](./harness/README.md)（每章加了什么、怎么跑）
+2. **PM 验收清单** → [`book/harness/chapters/appendix-pm-checklist.md`](./harness/chapters/appendix-pm-checklist.md)
+3. **术语表 / Glossary** → [`notes/glossary.md`](../notes/glossary.md)
+
+## Quickstart · 克隆到绿基线
+
+**需要**：Git · Node.js 22.19+ · Linux 或 WSL2。**可选**：本机 [Ollama](https://ollama.com) + `qwen3.8:27b`（真跑才需要）；也可以用 DeepSeek API 代替本地 GPU（`MODEL_ID=deepseek/deepseek-flash`，key 放 `book/harness/.env`，勿提交）。
+
+```bash
+git clone https://github.com/yukawasensei/harness-book-for-everyone.git
+cd harness-book-for-everyone/book/harness
+npm ci            # 按 lockfile 安装
+npm test            # 离线全绿，不需要 Ollama
+npm run typecheck
+
+# 有 Ollama 时：全量跑（默认只写 evals/runs/local/，不改签收基线）
+NO_PROXY=127.0.0.1,localhost npm run eval
+
+# 显式更新签收基线（须未设 CASES、repeat=1、全部通过；失败保留旧基线）
+# UPDATE_BASELINE=1 MODEL_ID=ollama/qwen3.8:27b npm run eval
+
+# DeepSeek：cp .env.example .env（填 DEEPSEEK_API_KEY，勿提交）后
+# MODEL_ID=deepseek/deepseek-flash npm run eval
+```
+
+| 命令 | 需要 Ollama？ | 证明什么 |
+|---|---|---|
+| `npm test` | 否 | 闸门、验收器、隔离配置的单测全绿 |
+| `npm run eval` | **是**（或改用 DeepSeek API） | 每条 case 端到端 PASS，且相对已提交基线无回归（默认不改 `evals/baseline.json`） |
+| `npm run report` | 否 | 读已提交的 `evals/baseline.json` |
+
+harness 只读仓库里的 `book/harness/pi-agent/models.json`，**不**加载你本机 `~/.pi` 的扩展、技能或凭据（见 Ch3）。**禁止**：把密钥写进仓库（`.env` 勿提交）。两种跑法见 [`book/harness/README.md`](./harness/README.md#两种跑法--two-ways-to-run)。
+
+## 样本架构（可替换） / Sample architecture
+
+```text
+WSL / Linux  ·  pi harness · Node · evals
+        |
+        |  OpenAI-compatible API
+        v
+http://127.0.0.1:11434/v1
+        |
+        v
+Host Ollama  ·  local qwen (e.g. qwen3.8:27b)
+```
+
+- 仓库路径请用你自己的 clone 根目录（下文写作 `<repo-root>` / `workspaceRoot`）。  
+- Use your own clone path (`<repo-root>` / `workspaceRoot`); do not copy another machine’s absolute home path.
+- 默认 **NO_PROXY=127.0.0.1,localhost**，避免代理劫持本机 Ollama。
+
+## 课表速览 / Curriculum map
+
+### 主线：book/harness（Ch0–Ch11）
+
+| 章 | 主题 | 状态 |
+|---:|---|---|
+| 0 | [跑通本地栈（Ollama + pi CLI）](./harness/chapters/ch00.md) | 书内步骤 |
+| 1 | [看见循环（`pi --mode json` 事件链）](./harness/chapters/ch01.md) | 书内步骤 |
+| 2 | [从零写最小 harness](./harness/chapters/ch02.md) | tag `ch02` |
+| 3 | [自己造工具 + 隔离 `~/.pi`](./harness/chapters/ch03.md) | tag `ch03` |
+| 4 | [刹车：轮数与超时](./harness/chapters/ch04.md) | tag `ch04` |
+| 5 | [边界：白名单与路径沙箱](./harness/chapters/ch05.md) | tag `ch05` |
+| 6 | [评测基线与签字](./harness/chapters/ch06.md) | tag `ch06` |
+| 7 | [上下文预算与重试降级](./harness/chapters/ch07.md) | tag `ch07` |
+| 8 | [人机确认门 + 第一次写入](./harness/chapters/ch08.md) | tag `ch08` |
+| 9 | [成本与延迟预算](./harness/chapters/ch09.md) | tag `ch09` |
+| 10 | [综合项目：片场场记（精简版）](./harness/chapters/ch10.md) | tag `ch10` |
+| 11 | [从失败到修复](./harness/chapters/ch11.md) | tag `ch11` |
+
+### 第二篇（实操）：book/build · 织影 Reelloom
+
+用 pi SDK 做一个短片文本创作工具：每个项目都是本地 Markdown 工作区（`brief.md`、`story.md`、`script/`、`bible/`、`board/` 与只读的 `board/compiled/`）。通用 Agent 借助内置 Skill 和受限文件工具协作产出分镜板，在文件契约、路径沙箱、提问与交稿停靠、快照与防覆盖检查的约束下由人审阅采用，并支持零模型重新拼装与 Markdown 导出。入口：[`book/build/README.md`](./build/README.md)。
+
+| 章 | 主题 |
+|---:|---|
+| 1 | [工作区与文件契约](./build/chapters/p01.md) |
+| 2 | [通用工具、路径沙箱与轮数刹车](./build/chapters/p02.md) |
+| 3 | [让 Agent 自己决定下一步](./build/chapters/p03.md) |
+| 4 | [改动可见、采用即快照与人工编辑防覆盖](./build/chapters/p04.md) |
+| 5 | [上下文管理与额度配置](./build/chapters/p05.md) |
+| 6 | [按场分文件与写后校验自修](./build/chapters/p06.md) |
+| 7 | [跨文件引用与设定一致性](./build/chapters/p07.md) |
+| 8 | [固定外观由程序拼装](./build/chapters/p08.md) |
+| 9 | [来源追踪、过期只提示与零模型重拼装](./build/chapters/p09.md) |
+| 10 | [评测验收与架构取舍：流水线 vs 通用 Agent](./build/chapters/p10.md) |
+| 附录 | [搬上云端之前](./build/chapters/appendix-cloud.md) |
+
+十章共用当前代码，不再对应章节标签；旧版流水线见标签 `reelloom-pipeline-v1`。
+
+## 安全基线 / Safety baseline
+
+- 早期实验默认只读工具；危险工具必须由 **Harness allowlist** 排除，而不是靠模型“答应不用”。  
+- 文件工具必须落在 **workspaceRoot** 内（路径沙箱）；越界应产生可审计的 `path_denied`。  
+- 验收看 Trace / baseline，不看最终回复是否“听起来乖”。
+
+## 版本
+
+实验代码的历史版本：`book-v3.0`（第二篇改为通用 Agent 版）、`book-v2.0`（旧版固定工序流水线）、`book-v1.3`（早期课程资料）。见 [Releases](https://github.com/yukawasensei/harness-book-for-everyone/releases)。

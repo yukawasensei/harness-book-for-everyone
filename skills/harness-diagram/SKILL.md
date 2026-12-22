@@ -1,15 +1,16 @@
 ---
 name: harness-diagram
 description: >-
-  Generate or refresh bilingual CN+EN Harness Book process diagrams for
-  book/harness/assets. Use when adding a lesson figure, regenerating a
+  Generate or refresh bilingual CN+EN process diagrams for the engineering labs
+  (book/harness/assets, book/build/assets). Not for the book itself: chapters in
+  book/zh and book/en use book-illustration. Use when adding a lesson figure, regenerating a
   cream/ivory/dark diagram to the locked white textbook style, or when the user
   asks how course diagrams should look.
 ---
 
 # Harness diagram style (locked)
 
-Public course figures under `book/harness/assets/` share one locked look.
+Lab figures under `book/harness/assets/` share one locked look.
 Do **not** invent a new palette per lesson.
 
 ## Required look

@@ -4,6 +4,12 @@
 
 Teaching lab for **Agent Harness** concepts with local **pi + Ollama / Qwen**: tool loop, hard gates, path sandbox, traces, and evals. Primary audience: PMs learning what to demand from harness engineering, plus engineers implementing those gates.
 
+## The book vs. the labs
+
+- `book/zh/` and `book/en/` are the book: for readers with no programming background. No code, commands, file paths, version numbers, development notes, or disclaimers. Each edition is written in one language; the only exception is the small dictionary in `appendix-glossary.md`.
+- The Chinese and English editions share file names, chapter order, images (`book/images/`), and exercises. Change both together. English is written for English readers, not translated line by line.
+- `book/harness/` and `book/build/` are the engineering labs (entry: `book/labs.md`).
+
 ## Safety rules
 
 - Run harness / Node / npm / tests / trace analysis on Linux or WSL; keep the model server (e.g. Ollama) on the host if that is your sample setup.
@@ -23,5 +29,5 @@ Teaching lab for **Agent Harness** concepts with local **pi + Ollama / Qwen**: t
 ## Public curriculum
 
 - Prefer content that can be open-sourced: no private product brands, no personal absolute home paths, no private emails.
-- Diagrams: bilingual **CN + EN** labels.
+- Book illustrations carry no text, so both editions share them: `skills/book-illustration/SKILL.md`. Lab diagrams keep bilingual **CN + EN** labels: `skills/harness-diagram/SKILL.md`.
 - See root `README.md` and `OPEN_SOURCE.md`.
