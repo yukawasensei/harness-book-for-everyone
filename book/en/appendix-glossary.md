@@ -1,84 +1,164 @@
 # Appendix 2: A Small Dictionary
 
-This book uses plain English wherever possible. When you read product docs or tech articles elsewhere, you will often run into a different set of labels for the exact same ideas. This dictionary lists our terms in the order they appear in the book, with the words other people often use in parentheses so you can match them up.
+Every technical term used in this book is listed below in alphabetical order, with the chapter where it is introduced and a plain-English reminder of what it means.
 
-- **harness** (often called: agent framework, runtime, orchestration layer, wrapper) — Preface, Chapter 1
-  The set of rules and gear wrapped around a model to control what it can touch, when it must stop, and how its work is verified. Put a different harness on the same model, and it behaves like a different creature.
+## Terms (A–Z)
 
-- **model** (often called: LLM, large language model, AI model) — Preface, Chapter 1
-  The part that understands your words, makes judgment calls, and writes replies (the "horse"). It only takes text in and sends text out; on its own, it has no hands and cannot touch your computer.
+- **Abort** — Chapter 5
+  Pressing the Stop button so the harness signals the model and any running tools to cancel and ends the current run. Stopping is not undoing: files already changed do not revert on their own.
 
-- **agent** (often called: AI assistant, autonomous agent, bot) — Chapter 1
-  The model and the harness working together as one package, fitted out and ready to actually get work done.
+- **Agent** — Preface, Chapter 1
+  The combined whole of model plus harness, an AI product that can take real actions on your behalf.
 
-- **tool** (often called: function, API, tool call) — Chapter 2
-  An errand the harness can run on the model's behalf, like counting files in a folder or checking an inventory sheet. Because the model cannot act directly, it fills out a request slip from the menu, and the harness does the legwork and returns the receipt.
+- **Agent loop** — Chapter 3
+  The main loop inside a harness: send context to the model, check for tool calls, run any tools and return results to context, then start the next turn until the run ends.
 
-- **bounced slip** (often called: validation error, schema rejection) — Chapter 2
-  When a model fills out a request slip with missing details or the wrong format, the harness does not quietly fix it behind the scenes; it bounces the slip straight back for a clean rewrite.
+- **Allowlist** — Chapter 4
+  A list of only the tools or targets explicitly permitted for the current job; anything not on the list is denied by default.
 
-- **lap** (often called: turn, step, iteration, agent loop) — Chapter 3
-  One complete cycle of say (model writes a slip), do (harness runs it), and see the result (model reads the receipt and decides what comes next). An agent repeats laps until the model hands in a final reply or the harness calls a halt.
+- **Approval** — Chapter 6
+  Pausing before an irreversible or high-impact action to ask a human for confirmation. It must bind to that exact set of parameters, and no reply after a timeout counts as a rejection.
 
-- **record** (often called: trace, log, execution trace) — Chapter 3, Chapter 7
-  The ordered ledger where the harness writes down what the model asked, what the harness did, and what came back on every lap. When something goes sideways, the record shows where it broke; keep passwords, account numbers, and private details out of it.
+- **Approval fatigue** — Chapter 6
+  Asking for confirmation so often that a person stops reading and clicks "Approve" on autopilot, making the safeguard useless.
 
-- **Boundaries** (often called: permissions, sandbox, guardrails, allowlist) — Chapter 4
-  The first of the four principles, built from two separate decisions: which tools the agent can use, and where those tools are allowed to reach. Checks happen *before* any action runs, blocking out-of-bounds slips on the spot.
+- **Backoff** — Chapter 11
+  Stretching the wait time longer between each retry (such as 2, 5, and 15 seconds) with a small random variation so many clients don't overwhelm a recovering server at the same instant.
 
-- **look-only** (often called: read-only, read-only permission) — Chapter 4
-  A zone where the agent may browse and read files, never edit, overwrite, or delete them. Being allowed to look does not mean being allowed to change.
+- **Baseline** — Chapter 14
+  The historical scorecard produced by running your eval test set before making a change, used as the reference point for comparison.
 
-- **instructions** (often called: prompt, system prompt) — Chapter 5, Chapter 8
-  The written guidance you give a model explaining what to do, what tone to use, and how to approach a task. Instructions are polite advice, never a substitute for hard rules bolted onto the harness.
+- **Blind review** — Chapter 14
+  Hiding which model or setup produced each draft (labeling them only A and B in shuffled order) while humans score them, preventing preconceptions from skewing the result.
 
-- **Brakes** (often called: stop conditions, circuit breakers, hard limits) — Chapter 5
-  The second of the four principles: hard stopping rules built into the harness so an agent cannot spin in circles, wait forever on a stuck tool, or keep heading in the wrong direction.
+- **Boundaries** — Chapter 4
+  The first of the four principles (permissions in code). Default-deny rules set before execution that separate which tools are allowed from where they can reach and whether they can change files.
 
-- **lap brake** (often called: max turns, step limit, iteration cap) — Chapter 5
-  A hard ceiling on how many laps a run can take. Hit the cap, and no new lap starts. This is the cure for spinning in place.
+- **Budget** — Chapter 11
+  A spending limit for a single run or a whole day, split into a warning line and a hard cap that automatically stops the run when reached.
 
-- **clock brake** (often called: timeout, tool timeout, run timeout) — Chapter 5
-  Two stopwatches: one on each single tool run, one on the whole job. When time runs out with no reply, the harness pulls its hand back. This is the cure for waiting forever.
+- **Compaction** — Chapter 9
+  Summarizing long earlier history into a short progress note when context nears its limit to free up space. Because summaries drop details, hard rules and exact figures belong in external files.
 
-- **hand brake** (often called: cancel, abort, interrupt) — Chapter 5
-  The on-screen "Stop" button built for humans. Click it at any second to halt the current action immediately while keeping finished work safely in place.
+- **Context** — Chapters 1 and 9
+  Everything the harness hands the model to read in the current turn: system prompt, tool definitions, history, tool results, and current input.
 
-- **Ask First** (often called: human-in-the-loop, HITL, approval gate) — Chapter 6
-  The third of the four principles. After checking Boundaries, the harness pauses before deleting, spending money, or sending anything out so a human can see the consequences and say yes. No reply counts as no.
+- **Context window** — Chapter 9
+  The maximum amount of context a model can hold at once, measured in tokens and shared by both input and output.
 
-- **Show Me** (often called: verification, observability, acceptance gate) — Chapter 7
-  The fourth of the four principles. Never take a model's cheerful "All done!" at face value; rely on two pieces of real evidence: the run record and a result check.
+- **Defense in depth** — Chapter 8
+  Refusing to rely on a single safeguard; instead, layering permissions, approval, stop conditions, trace, and verification across the agent loop so each catches what slips past another.
 
-- **result check** (often called: output verification, artifact check, assertion) — Chapter 7
-  An automatic count and inspection performed by the harness at the end of a run against countable rules set up front, such as file counts, no duplicates, and files that actually open.
+- **Deterministic** — Chapter 13
+  Always producing the exact same output from the exact same input. Work that code can do deterministically (like template assembly or counting) should be handled by code instead of a model.
 
-- **the four principles** (often called separately: guardrails, gates, sandboxes, permissions, verification) — Chapter 8
-  Boundaries, Brakes, Ask First, and Show Me working together as one safety net. They back each other up so safety never depends on the model being smart every single time.
+- **Diff** — Chapter 13
+  A line-by-line comparison between the before and after versions of a file, clearly marking what was removed and what was added.
 
-- **sneaky orders** (often called: prompt injection, indirect prompt injection) — Chapter 8
-  Commands hidden inside an outsider's email, web page, or file trying to trick the model into obeying them as if they came from you. Do not rely on polite instructions alone; back them up with Boundaries and Ask First.
+- **Dry run** — Chapter 6
+  Previewing what an agent plans to change without touching real files or external state, so a human can inspect the impact before approving the real run.
 
-- **desk** (formal name in Chapter 9: **context**; often called: context window, token window) — Chapter 9
-  Everything the model can see at once while working, fixed in size at the factory. Pile it too high, and the oldest pages (often your starting rules) slide off the edge. Pull only the pages you need and always leave empty space to write.
+- **Eval** — Chapter 14
+  Short for evaluation: testing changes to a model, prompt, skill, or harness using a fixed test set, clear pass criteria, repeat runs, and a baseline instead of guessing from a quick chat.
 
-- **summary** (often called: compaction, summarization, context compression) — Chapter 9
-  When the desk is nearly full, the harness boils a thick stack of past receipts down into one thin progress card, files the old stack away, and clears room to keep going.
+- **Fallback** — Chapter 11
+  A planned backup path when retries run out, either switching to an alternative route or stopping cleanly with a clear list of missing items, never faking success.
 
-- **instruction sheet** (formal name in Chapter 10: **skill**; often called: playbook, SOP, prompt template) — Chapter 10
-  A reusable how-to guide stored in a drawer and pulled onto the desk only when that kind of job comes up. An instruction sheet teaches good craft; the harness guards the hard lines.
+- **Four principles** — Chapter 8
+  Boundaries, Brakes, Ask First, and Show Me working together at different checkpoints in the agent loop to back one another up.
 
-- **retry** (often called: retry with backoff, exponential backoff) — Chapter 11
-  When an outside service fails, the harness tries again a limited number of times, waiting longer between each try. If it still fails, it stops cleanly or flags what is missing, never guessing.
+- **Hallucination** — Chapter 2
+  A model generating plausible-sounding details with no real basis in fact, simply by predicting words that fit the surrounding text.
 
-- **total budget** (often called: cost budget, spend cap, token budget) — Chapter 11
-  A dollar ceiling for the whole job. Cheap laps add up fast when a run loops; a total budget warns you as you get close and halts automatically at the cap.
+- **Harness** — Preface, Chapter 1
+  The program and rules wrapped around a model to connect it to the real world and govern how it works, covering prompt, tools, context management, permissions, stop conditions, trace, and verification.
 
-- **snapshot** (often called: version, checkpoint, restore point) — Chapter 13
-  A saved copy of the entire workspace taken whenever you click Accept. If a later edit goes sideways, you can restore any file straight back to how it was.
+- **Human-in-the-loop** — Chapter 6
+  The third of the four principles ("Ask First"): having the harness pause a run at critical points and hand the decision to a person.
 
-- **checkup** (often called: evaluation, eval, benchmark, regression test) — Chapter 14
-  Rerunning the same fixed set of tasks several times after swapping a model or changing the harness, and comparing the new report card against the last one. The app checks right vs. wrong; humans judge good vs. bad.
+- **Idempotency** — Chapter 11
+  Making sure that sending the same request twice produces the exact same end result as sending it once, essential before retrying state-changing actions like uploads, orders, or payments.
 
-- **cover the names** (often called: blind review, blind eval, A/B blind test) — Chapter 14
-  Hiding which model or setup produced each draft when humans compare quality, locking in scores before lifting the lids so expectations don't bias the result.
+- **Lethal trifecta** — Chapter 8
+  Combining three abilities at once: reading private data, ingesting untrusted outside content, and sending data outward. Remove any one and your data becomes much harder to steal. Destructive actions like deleting or transferring money still require permissions and approval.
+
+- **Max turns** — Chapter 5
+  The maximum number of turns allowed in a single run, stopping an agent that spins in circles without making progress.
+
+- **Model** — Preface, Chapter 1
+  The part of an agent that interprets requests, makes judgments, and generates text (the "horse"). It only reads context and outputs text, with no direct hands on your computer.
+
+- **No-progress detection** — Chapter 5
+  Spotting when a model calls the same tool with the same arguments several times in a row and stopping early, before waiting to hit max turns.
+
+- **Optimistic locking** — Chapter 13
+  Letting a file be opened without locking it while recording its version tag; on save, if the version on disk has changed, the app blocks the save and shows a conflict warning so old drafts don't silently overwrite new edits.
+
+- **Permissions** — Chapters 1 and 4
+  Hard rules enforced in the harness that control which tools an agent may call, which data it may reach, and whether it may modify anything.
+
+- **Prompt** — Chapter 1
+  The background, task instructions, and guidelines sent to the model. A prompt influences how the model thinks, but cannot replace hard rules enforced by the harness.
+
+- **Prompt caching** — Chapter 11
+  A provider feature that charges less for the opening portion of a request when it matches the previous turn byte for byte, slowing cost growth on long runs (not offered everywhere, and writing to the cache first can cost slightly more).
+
+- **Prompt injection** — Chapter 8
+  Text disguised as an instruction that tries to steer a model away from its original task, either typed directly or hidden inside emails, web pages, or attachments.
+
+- **Read-only** — Chapter 4
+  A permission setting that allows reading files while blocking creating, editing, overwriting, or deleting.
+
+- **Regression** — Chapter 14
+  When a task that used to pass starts failing after you change a model, prompt, skill, or harness.
+
+- **Retrieval** — Chapter 9
+  Searching or filtering material first so only the relevant pieces are loaded into context, instead of dumping everything in at once.
+
+- **Retry** — Chapter 11
+  Having the harness automatically re-attempt a failed tool call on temporary errors (like a brief network drop) up to a fixed cap; permanent errors should not be retried.
+
+- **Run** — Chapter 3
+  One complete execution of an agent, from receiving a task until the agent loop exits and delivers its final reply.
+
+- **Sandbox** — Chapter 4
+  An isolated environment enforced by the operating system; required whenever an agent is given general-purpose tools like running arbitrary commands, where harness rule checks alone aren't enough.
+
+- **Schema** — Chapter 2
+  The required parameter names and formats for calling a tool. When a tool call fails schema validation, the harness returns the exact error so the model rewrites it instead of silently guessing.
+
+- **Skill** — Chapter 10
+  A saved how-to document with a short name and description, often including steps, templates, and examples; loaded on demand so only the list sits in context until needed.
+
+- **Snapshot** — Chapters 5 and 13
+  A complete saved copy of every file in a workspace at a confirmed milestone, allowing you to restore earlier versions if later edits go wrong.
+
+- **Stop conditions** — Chapters 1 and 5
+  The second of the four principles ("Brakes"): checks in the harness that end a run whenever any limit is reached, without needing the model's agreement.
+
+- **Stop reason** — Chapters 3 and 5
+  The label recorded when a run ends (normal completion, max turns, timeout, abort, or error), keeping "hit a limit" separate from "broke with an error."
+
+- **Timeout** — Chapter 5
+  A time limit on waiting, applied both per tool call and to the whole run. A timeout means no reply arrived in time, not necessarily that the action failed.
+
+- **Token** — Chapter 2
+  The smallest unit of text a model reads and writes, roughly part of an English word. Both context window size and model billing are measured in tokens.
+
+- **Tool** — Chapters 1 and 2
+  A real action the harness executes on the model's behalf, such as listing a folder, creating a directory, checking inventory, or saving an email draft.
+
+- **Tool call** — Chapter 2
+  A formatted text request from the model asking the harness to run a specific tool with given parameters; the harness validates and executes it.
+
+- **Trace** — Chapters 1, 3, and 7
+  An ordered record of every turn in a run (tools called, arguments, results, timing, and stop reason), redacted before saving so private data is never logged verbatim.
+
+- **Turn** — Chapter 3
+  One model reply together with running every tool call in that reply and returning the results to context.
+
+- **Verification** — Chapters 1 and 7
+  The fourth of the four principles ("Show Me"): harness code checking the actual finished outputs against preset criteria before a run ends, rather than trusting the model's claim that it is done.
+
+- **Workflow** — Chapter 12
+  A sequence of steps (and any planned branches) laid out by a human in advance; real products often combine a fixed high-level workflow with an agent inside each stage.

@@ -1,39 +1,43 @@
 # Appendix 1: The One-Page Checklist
 
-Before you kick off a new job, or right after you switch to a new tool or a new model, run down this list and check off each box. Every line can be answered with a plain "yes" or "no." If any answer is "no," fit that piece of the harness before you hit start.
+Before handing a new job to an agent (or whenever you swap in a new tool or model), walk down this list and check off each box. Every item takes a plain yes or no. Whenever you answer no, shore up that piece of the harness before you start.
 
-## Boundaries
+## Boundaries (permissions)
 
-- [ ] Did I switch on only the tools this specific job requires, leaving every spare key off the ring? (Chapter 4)
-- [ ] Did I lock down the exact folders or files it can reach, and separate "look-only" zones from "okay to change" zones? (Chapter 4)
-- [ ] Does the harness check boundaries *before* running any action, including following shortcuts to see where they actually point? (Chapter 4)
-- [ ] Are instructions hidden inside outside emails or files treated as plain text rather than commands from me? (Chapter 8)
+- [ ] Are tool permissions default-deny, using an allowlist that enables only the tools needed for this job instead of handing over extras? (Chapter 4)
+- [ ] Is file access locked to a specific folder scope, with read-only areas kept separate from areas the agent may change? (Chapter 4)
+- [ ] Do boundary checks run before a tool call executes, resolving shortcuts and relative paths to their real targets before checking scope? (Chapter 4)
+- [ ] If the agent has a general-purpose tool like "run arbitrary commands," is it isolated inside an operating-system sandbox? (Chapter 4)
+- [ ] Have I checked the lethal trifecta so the agent does not combine private data, untrusted outside content, and outbound sending, while backing it up with defense in depth against prompt injection? (Chapter 8)
 
-## Brakes
+## Brakes (stop conditions)
 
-- [ ] Are the lap ceiling, per-tool timer, and overall time limit all enforced hard by the harness? (Chapter 5)
-- [ ] Is there a "Stop" button on screen at all times that halts the current action the instant I click it? (Chapter 5)
-- [ ] Are the lap and time caps sized to the job with reasonable breathing room, neither cutting off normal work nor wide open? (Chapter 5)
-- [ ] When a brake fires or I click Stop, does the app tell me why it paused, how far it got, and how to pick up from there? (Chapter 5)
+- [ ] Are max turns, per-tool timeout, and whole-run timeout enforced in harness code rather than only requested in a prompt? (Chapter 5)
+- [ ] Is there an abort button I can press at any time, and does pressing it actually signal running tools to cancel? (Chapter 5)
+- [ ] Were turn and time limits chosen from test runs, leaving sensible headroom without letting the agent spin unchecked? (Chapter 5)
+- [ ] When a run stops, does it report a clear stop reason, what finished, and how to resume, separating "hit a limit" from "broke with an error"? (Chapter 5)
 
-## Ask First
+## Ask First (human-in-the-loop)
 
-- [ ] Do all three no-undo actions (deleting, spending money, and sending things out) pause and ask for my approval first? (Chapter 6)
-- [ ] Are out-of-bounds requests blocked outright by Boundaries, so only genuine high-risk actions interrupt me? (Chapter 6)
-- [ ] Does every confirmation message spell out the action, the exact items affected, and the consequence, and treat no reply as a "no"? (Chapter 6)
-- [ ] Where possible, have I turned irreversible actions into reversible ones, like moving files to a "To Delete" folder or saving drafts first? (Chapter 6)
+- [ ] Do irreversible or high-impact actions (deleting, spending money, sending messages out) require approval before executing? (Chapter 6)
+- [ ] Are out-of-bounds requests blocked straight away by boundaries without popping up prompts that cause approval fatigue? (Chapter 6)
+- [ ] Does each approval card clearly state the action, exact targets, and consequences, bind to that exact set of parameters, and treat no reply after a timeout as a rejection? (Chapter 6)
+- [ ] Have actions that can be made reversible been turned into a "To Delete" folder or drafts, and do irreversible batch edits run a dry run first so I can preview the impact? (Chapter 6)
 
-## Show Me
+## Show Me (verification and trace)
 
-- [ ] When a job finishes, can I inspect both the lap-by-lap record and a result check counted directly by the harness? (Chapter 7)
-- [ ] Did I write countable pass/fail checks *before* starting the run instead of taking "All done!" at face value? (Chapter 7)
-- [ ] Does the record log only actions and results, keeping passwords, account numbers, and private details out? (Chapter 7)
+- [ ] After every run, can I inspect a turn-by-turn trace and code-driven verification against the real outputs instead of trusting the model's "All done"? (Chapters 3 and 7)
+- [ ] Are countable pass criteria written before launch, sending exact gaps back for rework when checks fail, with a cap on rework attempts? (Chapter 7)
+- [ ] Is the trace redacted so passwords, card numbers, phone numbers, and other private details are never logged verbatim? (Chapter 7)
+- [ ] When a tool call fails schema validation, does the harness return the exact error so the model rewrites it instead of silently guessing and fixing it? (Chapter 2)
 
-## Making It Better
+## Running well and before launch
 
-- [ ] When working with large piles of material, does the agent find what it needs first, pull only those pages onto the desk, summarize when the desk fills up, and leave room to write? (Chapter 9)
-- [ ] Are repeated rules written into an instruction sheet that stays in the drawer until needed, while the harness still enforces the hard limits? (Chapter 10)
-- [ ] Are finished outputs saved as plain files I can edit myself, with each fact stored in one place and each piece checked right after it is written? (Chapter 10)
-- [ ] When an outside service fails, does the harness retry a limited number of times with longer waits, and then either stop cleanly or flag what is missing instead of guessing? (Chapter 11)
-- [ ] Have I set a total budget with an early warning and an automatic stop, and do I check "did the job finish?" separately from "zero accidents?" (Chapter 11)
-- [ ] After swapping a model or changing any instruction sheet or rule, did I rerun the same fixed test set several times and compare against the previous report card? (Chapter 14)
+- [ ] With large sets of documents, does the agent use retrieval to load only what matches, reserve output space in the context window, and store hard rules and exact figures in external files rather than only in compaction summaries? (Chapter 9)
+- [ ] Are repeatable methods saved in on-demand skills while unbreakable rules remain enforced in harness code? (Chapter 10)
+- [ ] Does every core fact have a single source of truth, are finished drafts saved as plain files a human can edit, and do batch jobs verify each piece as it finishes? (Chapter 10)
+- [ ] Does fault handling separate temporary errors from permanent ones, using capped retries with backoff and random jitter on temporary errors, idempotency before retrying state-changing actions, and a clean fallback when retries run out? (Chapter 11)
+- [ ] Are both a budget warning line and a hard spending cap set, and do I track "blocked an error" separately from "finished the job"? (Chapter 11)
+- [ ] For multi-file revisions, do I have diff views, snapshots, optimistic locking against silent overwrites, and deterministic code handling template assembly and counts instead of a model? (Chapter 13)
+- [ ] After changing a model, prompt, skill, or harness rule, do I change one thing at a time, repeat a fixed eval set against a baseline to catch regressions, and keep code scoring separate from blind review? (Chapter 14)
+- [ ] When a team shares the agent, are authentication, isolation, and per-person daily quotas bolted onto the outer layer? (Chapter 15)
